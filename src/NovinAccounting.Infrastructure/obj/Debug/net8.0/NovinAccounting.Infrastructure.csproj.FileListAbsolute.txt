@@ -1,0 +1,17 @@
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.csproj.AssemblyReference.cache
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.AssemblyInfoInputs.cache
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.AssemblyInfo.cs
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.csproj.CoreCompileInputs.cache
+/home/project/src/NovinAccounting.Infrastructure/bin/Debug/net8.0/NovinAccounting.Infrastructure.deps.json
+/home/project/src/NovinAccounting.Infrastructure/bin/Debug/net8.0/NovinAccounting.Infrastructure.runtimeconfig.json
+/home/project/src/NovinAccounting.Infrastructure/bin/Debug/net8.0/NovinAccounting.Infrastructure.dll
+/home/project/src/NovinAccounting.Infrastructure/bin/Debug/net8.0/NovinAccounting.Infrastructure.pdb
+/home/project/src/NovinAccounting.Infrastructure/bin/Debug/net8.0/NovinAccounting.Domain.dll
+/home/project/src/NovinAccounting.Infrastructure/bin/Debug/net8.0/NovinAccounting.Domain.pdb
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAcc.4E390DEA.Up2Date
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.dll
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/refint/NovinAccounting.Infrastructure.dll
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.pdb
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/NovinAccounting.Infrastructure.genruntimeconfig.cache
+/home/project/src/NovinAccounting.Infrastructure/obj/Debug/net8.0/ref/NovinAccounting.Infrastructure.dll

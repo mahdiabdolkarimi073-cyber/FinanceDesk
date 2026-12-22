@@ -1,0 +1,11 @@
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.AssemblyInfoInputs.cache
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.AssemblyInfo.cs
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.csproj.CoreCompileInputs.cache
+/home/project/src/NovinAccounting.Domain/bin/Debug/net8.0/NovinAccounting.Domain.deps.json
+/home/project/src/NovinAccounting.Domain/bin/Debug/net8.0/NovinAccounting.Domain.dll
+/home/project/src/NovinAccounting.Domain/bin/Debug/net8.0/NovinAccounting.Domain.pdb
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.dll
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/refint/NovinAccounting.Domain.dll
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.pdb
+/home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/ref/NovinAccounting.Domain.dll

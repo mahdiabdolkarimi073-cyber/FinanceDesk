@@ -1,0 +1,16 @@
+<Window x:Class="NovinAccounting.Desktop.Dialogs.AccountPickDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="انتخاب حساب" Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FlowDirection="RightToLeft" Background="{StaticResource SurfaceBrush}">
+    <StackPanel Margin="20">
+        <TextBlock Text="انتخاب حساب" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+        <TextBlock Text="حساب" Style="{StaticResource FormLabel}"/>
+        <ComboBox x:Name="AccountBox"/>
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+            <Button Content="تایید" Click="OnSave" Margin="0,0,8,0"/>
+            <Button Content="انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
