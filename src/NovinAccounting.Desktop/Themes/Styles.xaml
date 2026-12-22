@@ -386,14 +386,14 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource NavyHoverBrush}"/>
                             <Setter TargetName="label" Property="Foreground" Value="White"/>
-                            <Setter TargetName="icon" Property="Foreground" Value="#5EEAD4"/>
+                            <Setter TargetName="icon" Property="Foreground" Value="#FBD38D"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource TurquoiseDarkBrush}"/>
-                            <Setter TargetName="accent" Property="Background" Value="#5EEAD4"/>
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource BrandBlueBrush}"/>
+                            <Setter TargetName="accent" Property="Background" Value="{StaticResource BrandOrangeBrush}"/>
                             <Setter TargetName="label" Property="Foreground" Value="White"/>
                             <Setter TargetName="label" Property="FontWeight" Value="SemiBold"/>
-                            <Setter TargetName="icon" Property="Foreground" Value="White"/>
+                            <Setter TargetName="icon" Property="Foreground" Value="{StaticResource BrandOrangeBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

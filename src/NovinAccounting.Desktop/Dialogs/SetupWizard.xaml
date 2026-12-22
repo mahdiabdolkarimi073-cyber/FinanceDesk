@@ -1,7 +1,9 @@
 <Window x:Class="NovinAccounting.Desktop.Dialogs.SetupWizard"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="راه‌اندازی اولیه" Width="460" SizeToContent="Height" MaxHeight="660"
+        Title="راه‌اندازی اولیه | NovinBin"
+        Icon="pack://application:,,,/Assets/Images/novinbin.ico"
+        Width="460" SizeToContent="Height" MaxHeight="660"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         FlowDirection="RightToLeft"
         FontFamily="{StaticResource AppFontFamily}"
@@ -12,10 +14,17 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="{StaticResource NavyBrush}" Padding="20,16">
-            <StackPanel>
-                <TextBlock Text="راه‌اندازی اولیه شرکت" FontSize="16" FontWeight="Bold" Foreground="White"/>
-                <TextBlock Text="اطلاعات پایه مجموعه و سال مالی را وارد کنید" FontSize="12" Foreground="{StaticResource SidebarMutedBrush}" Margin="0,3,0,0"/>
+        <Border Grid.Row="0" Background="{StaticResource NavyBrush}" Padding="20,14" BorderBrush="{StaticResource BrandOrangeBrush}" BorderThickness="0,0,0,3">
+            <StackPanel Orientation="Horizontal">
+                <Border Background="{StaticResource WhiteBrush}" CornerRadius="8" Padding="6,4" Margin="0,0,12,0">
+                    <Image Source="pack://application:,,,/Assets/Images/novinbin-logo.png"
+                           Height="36" Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="راه‌اندازی اولیه شرکت" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="نوین حسابداری • NovinBin" FontSize="11.5" Foreground="{StaticResource SidebarMutedBrush}" Margin="0,2,0,0"/>
+                </StackPanel>
             </StackPanel>
         </Border>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="480" Background="{StaticResource WhiteBrush}">

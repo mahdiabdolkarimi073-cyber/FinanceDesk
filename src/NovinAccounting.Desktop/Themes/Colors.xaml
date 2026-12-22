@@ -5,29 +5,46 @@
     <FontFamily x:Key="AppFontFamily">Vazirmatn, IRANSans, Tahoma, Segoe UI</FontFamily>
     <FontFamily x:Key="IconFontFamily">Segoe MDL2 Assets</FontFamily>
 
-    <!-- Commercial Light Accounting Palette (Navy / White / Turquoise) -->
-    <Color x:Key="NavyColor">#0F2942</Color>
-    <Color x:Key="NavyLightColor">#1B3B5A</Color>
-    <Color x:Key="NavyHoverColor">#1D4266</Color>
-    <Color x:Key="TurquoiseColor">#0D9488</Color>
-    <Color x:Key="TurquoiseDarkColor">#0F766E</Color>
-    <Color x:Key="TurquoiseSoftColor">#E6F7F5</Color>
+    <!-- Official NovinBin Brand Palette (sampled directly from novinbin-logo.png) -->
+    <!-- Brand Blue: #21448E | Brand Orange: #F59922 -->
+    <Color x:Key="NavyColor">#152B5C</Color>
+    <Color x:Key="NavyLightColor">#21448E</Color>
+    <Color x:Key="NavyHoverColor">#1D3A7A</Color>
+    <Color x:Key="BrandBlueColor">#21448E</Color>
+    <Color x:Key="BrandBlueDarkColor">#18336B</Color>
+    <Color x:Key="BrandBlueSoftColor">#EEF2FA</Color>
+    <Color x:Key="BrandOrangeColor">#F59922</Color>
+    <Color x:Key="BrandOrangeDarkColor">#D97E0A</Color>
+    <Color x:Key="BrandOrangeSoftColor">#FEF3E2</Color>
+
+    <!-- Existing resource keys mapped harmoniously to NovinBin Blue & Orange -->
+    <Color x:Key="TurquoiseColor">#21448E</Color>
+    <Color x:Key="TurquoiseDarkColor">#18336B</Color>
+    <Color x:Key="TurquoiseSoftColor">#EEF2FA</Color>
+
     <Color x:Key="WhiteColor">#FFFFFF</Color>
-    <Color x:Key="SurfaceColor">#F4F6F9</Color>
-    <Color x:Key="SurfaceAltColor">#EDF2F7</Color>
+    <Color x:Key="SurfaceColor">#F5F7FB</Color>
+    <Color x:Key="SurfaceAltColor">#EDF1F7</Color>
     <Color x:Key="TextColor">#1E293B</Color>
     <Color x:Key="TextLightColor">#64748B</Color>
-    <Color x:Key="SidebarTextColor">#E2E8F0</Color>
-    <Color x:Key="SidebarMutedColor">#94A3B8</Color>
+    <Color x:Key="SidebarTextColor">#E8EEF8</Color>
+    <Color x:Key="SidebarMutedColor">#A7B8D6</Color>
     <Color x:Key="DangerColor">#DC2626</Color>
     <Color x:Key="DangerDarkColor">#B91C1C</Color>
-    <Color x:Key="WarningColor">#D97706</Color>
+    <Color x:Key="WarningColor">#E08312</Color>
     <Color x:Key="SuccessColor">#059669</Color>
-    <Color x:Key="InfoColor">#2563EB</Color>
+    <Color x:Key="InfoColor">#21448E</Color>
 
     <SolidColorBrush x:Key="NavyBrush" Color="{StaticResource NavyColor}"/>
     <SolidColorBrush x:Key="NavyLightBrush" Color="{StaticResource NavyLightColor}"/>
     <SolidColorBrush x:Key="NavyHoverBrush" Color="{StaticResource NavyHoverColor}"/>
+    <SolidColorBrush x:Key="BrandBlueBrush" Color="{StaticResource BrandBlueColor}"/>
+    <SolidColorBrush x:Key="BrandBlueDarkBrush" Color="{StaticResource BrandBlueDarkColor}"/>
+    <SolidColorBrush x:Key="BrandBlueSoftBrush" Color="{StaticResource BrandBlueSoftColor}"/>
+    <SolidColorBrush x:Key="BrandOrangeBrush" Color="{StaticResource BrandOrangeColor}"/>
+    <SolidColorBrush x:Key="BrandOrangeDarkBrush" Color="{StaticResource BrandOrangeDarkColor}"/>
+    <SolidColorBrush x:Key="BrandOrangeSoftBrush" Color="{StaticResource BrandOrangeSoftColor}"/>
+
     <SolidColorBrush x:Key="TurquoiseBrush" Color="{StaticResource TurquoiseColor}"/>
     <SolidColorBrush x:Key="TurquoiseDarkBrush" Color="{StaticResource TurquoiseDarkColor}"/>
     <SolidColorBrush x:Key="TurquoiseSoftBrush" Color="{StaticResource TurquoiseSoftColor}"/>
@@ -46,6 +63,6 @@
     <SolidColorBrush x:Key="BorderBrush" Color="#E2E8F0"/>
     <SolidColorBrush x:Key="BorderStrongBrush" Color="#CBD5E1"/>
     <SolidColorBrush x:Key="HoverBrush" Color="#E2E8F0"/>
-    <SolidColorBrush x:Key="RowSelectedBrush" Color="#E0F2FE"/>
-    <SolidColorBrush x:Key="RowHoverBrush" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="#E6ECF8"/>
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#F1F5FA"/>
 </ResourceDictionary>

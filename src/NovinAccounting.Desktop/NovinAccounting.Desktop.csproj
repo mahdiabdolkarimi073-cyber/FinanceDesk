@@ -10,11 +10,16 @@
     <Version>1.0.0</Version>
     <FileVersion>1.0.0.0</FileVersion>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <Company>Novin Accounting</Company>
-    <Product>حسابداری نوین - Novin Accounting</Product>
+    <Company>NovinBin</Company>
+    <Product>نوین حسابداری - Novin Accounting</Product>
+    <ApplicationIcon>Assets\Images\novinbin.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Images\novinbin-logo.png" />
+    <Resource Include="Assets\Images\novinbin.ico" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
   </ItemGroup>
