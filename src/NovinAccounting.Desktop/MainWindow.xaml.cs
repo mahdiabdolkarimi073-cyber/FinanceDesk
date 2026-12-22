@@ -87,9 +87,10 @@ public partial class MainWindow : Window
         _fiscalYear ??= _fiscalYearService.GetDefault();
         if (_fiscalYear is null)
         {
-            var start = PersianCalendarHelper.StartOfJalaliYear(1404);
-            var end = PersianCalendarHelper.EndOfJalaliYear(1404);
-            _fiscalYear = _fiscalYearService.Create("سال مالی ۱۴۰۴", start, end, true, 0m);
+            var currentJYear = PersianCalendarHelper.ToJalali(DateTime.Today).Year;
+            var start = PersianCalendarHelper.StartOfJalaliYear(currentJYear);
+            var end = PersianCalendarHelper.EndOfJalaliYear(currentJYear);
+            _fiscalYear = _fiscalYearService.Create($"سال مالی {currentJYear}", start, end, true, 0m);
         }
         var (y, m, d) = PersianCalendarHelper.ToJalali(_fiscalYear.StartDate);
         FiscalYearLabel.Text = $"سال مالی: {_fiscalYear.Title} ({y:0000}/{m:00}/{d:00})";
@@ -108,6 +109,7 @@ public partial class MainWindow : Window
         LoadTreasury();
         LoadChecks();
         LoadProducts();
+        LoadExpensesAndIncomes();
     }
 
     private void NavChanged(object sender, RoutedEventArgs e)
@@ -150,7 +152,7 @@ public partial class MainWindow : Window
         var docs = _documentService.GetAll(_fiscalYear.Id);
         DocsGrid.ItemsSource = docs.Select(d => new
         {
-            d.DocumentNumber, d.Date, d.Description,
+            d.Id, d.DocumentNumber, d.Date, d.Description,
             Status = d.Status switch
             {
                 DocumentStatus.Posted => "ثبت شده",
@@ -188,8 +190,9 @@ public partial class MainWindow : Window
         if (_fiscalYear is null) return;
         SalesGrid.ItemsSource = _salesService.GetAll(_fiscalYear.Id).Select(s => new
         {
-            s.InvoiceNumber, s.Date, Customer = s.Customer.Name,
+            s.Id, s.InvoiceNumber, s.Date, Customer = s.Customer.Name,
             Type = s.Type == InvoiceType.Cash ? "نقدی" : "نسیه",
+            Status = s.Status == InvoiceStatus.Confirmed ? "تایید شده" : "لغو شده",
             s.Total,
         }).ToList();
     }
@@ -208,11 +211,21 @@ public partial class MainWindow : Window
     private void LoadTreasury()
     {
         _treasuryAccounts = _treasuryService.GetAccounts();
-        TreasuryGrid.ItemsSource = _treasuryAccounts.Select(t => new
+        if (_fiscalYear is null) return;
+        TreasuryGrid.ItemsSource = _treasuryService.GetAccountsWithBalances(_fiscalYear.Id).Select(x => new
         {
-            t.Name,
-            Type = t.Type == TreasuryAccountType.Cash ? "صندوق" : "بانک",
-            t.OpeningBalance,
+            x.Account.Name,
+            Type = x.Account.Type == TreasuryAccountType.Cash ? "صندوق" : "بانک",
+            x.Account.OpeningBalance,
+            CurrentBalance = x.Balance,
+        }).ToList();
+        ReceiptsGrid.ItemsSource = _treasuryService.GetReceipts(_fiscalYear.Id).Select(r => new
+        {
+            r.ReceiptNumber, r.Date, AccountName = r.TreasuryAccount.Name, r.Description, r.Amount,
+        }).ToList();
+        PaymentsGrid.ItemsSource = _treasuryService.GetPayments(_fiscalYear.Id).Select(p => new
+        {
+            p.PaymentNumber, p.Date, AccountName = p.TreasuryAccount.Name, p.Description, p.Amount,
         }).ToList();
     }
 
@@ -236,9 +249,25 @@ public partial class MainWindow : Window
 
     private void LoadProducts()
     {
-        ProductsGrid.ItemsSource = _inventoryService.GetProducts().Select(p => new
+        ProductsGrid.ItemsSource = _inventoryService.GetProductsWithStock().Select(x => new
         {
-            p.Code, p.Name, p.UnitName, p.SalesPrice, p.AverageCost, p.MinimumStock,
+            x.Product.Code, x.Product.Name, x.Product.UnitName, Stock = x.Stock,
+            x.Product.SalesPrice, x.Product.AverageCost, x.Product.MinimumStock,
+        }).ToList();
+    }
+
+    private void LoadExpensesAndIncomes()
+    {
+        if (_fiscalYear is null) return;
+        ExpensesGrid.ItemsSource = _expenseIncomeService.GetExpenses(_fiscalYear.Id).Select(e => new
+        {
+            e.ExpenseNumber, e.Date, CategoryName = e.Category.Name, AccountName = e.TreasuryAccount.Name,
+            e.Description, e.Amount,
+        }).ToList();
+        IncomesGrid.ItemsSource = _expenseIncomeService.GetIncomes(_fiscalYear.Id).Select(i => new
+        {
+            i.IncomeNumber, i.Date, CategoryName = i.Category.Name, AccountName = i.TreasuryAccount.Name,
+            i.Description, i.Amount,
         }).ToList();
     }
 
@@ -267,13 +296,13 @@ public partial class MainWindow : Window
 
     private void OnReverseDocument(object sender, RoutedEventArgs e)
     {
+        if (_fiscalYear is null) return;
         if (DocsGrid.SelectedItem is not { } row) { ShowInfo("یک سند را انتخاب کنید."); return; }
-        var docNumberProp = row!.GetType().GetProperty("DocumentNumber");
-        var number = (int)docNumberProp!.GetValue(row)!;
-        var doc = _documentService.GetAll(_fiscalYear!.Id).First(d => d.DocumentNumber == number);
+        var idProp = row.GetType().GetProperty("Id");
+        var docId = (int)idProp!.GetValue(row)!;
         try
         {
-            _documentService.Reverse(doc.Id, DateTime.Today);
+            _documentService.Reverse(docId, DateTime.Today);
             RefreshAll();
             ShowInfo("سند برگشتی ثبت شد.");
         }
@@ -285,7 +314,10 @@ public partial class MainWindow : Window
         if (_fiscalYear is null) return;
         var rows = _documentService.GetTrialBalance(_fiscalYear.Id);
         ReportTitle.Text = "تراز آزمایشی";
-        ReportGrid.ItemsSource = rows.Select(r => new { A = r.AccountCode, B = r.AccountName, C = r.BalanceDebit - r.BalanceCredit }).ToList();
+        ReportColA.Header = "کد حساب";
+        ReportColB.Header = "نام حساب";
+        ReportColC.Header = "مانده (بدهکار - بستانکار)";
+        ReportGrid.ItemsSource = rows.Select(r => new { A = r.AccountCode, B = r.AccountName, C = PersianNumberHelper.FormatMoney(r.BalanceDebit - r.BalanceCredit) }).ToList();
         NavReports.IsChecked = true;
     }
 
@@ -347,6 +379,23 @@ public partial class MainWindow : Window
                 dlg.CashAccountId, dlg.GetItems(), dlg.Discount, dlg.TaxRate, dlg.Shipping);
             RefreshAll();
             ShowInfo("فاکتور فروش و سند حسابداری آن ثبت شد.");
+        }
+        catch (Exception ex) { ShowError(ex.Message); }
+    }
+
+    private void OnCancelSalesInvoice(object sender, RoutedEventArgs e)
+    {
+        if (_fiscalYear is null) return;
+        if (SalesGrid.SelectedItem is not { } row) { ShowInfo("یک فاکتور فروش را انتخاب کنید."); return; }
+        var idProp = row.GetType().GetProperty("Id");
+        var invoiceId = (int)idProp!.GetValue(row)!;
+        if (MessageBox.Show(this, "آیا از لغو این فاکتور و ثبت سند برگشتی اطمینان دارید؟", "تایید لغو",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try
+        {
+            _salesService.Cancel(invoiceId);
+            RefreshAll();
+            ShowInfo("فاکتور فروش لغو شد و سند برگشتی ثبت گردید.");
         }
         catch (Exception ex) { ShowError(ex.Message); }
     }
@@ -456,7 +505,10 @@ public partial class MainWindow : Window
 
     private void OnClearCheck(object sender, RoutedEventArgs e)
     {
-        var dlg = new Dialogs.PickCheckDialog(_checkService.GetAll(_fiscalYear!.Id).Where(c => c.Status is CheckStatus.Deposited or CheckStatus.InHand).ToList()) { Owner = this };
+        if (_fiscalYear is null) return;
+        var checks = _checkService.GetAll(_fiscalYear.Id).Where(c => c.Status is CheckStatus.Deposited or CheckStatus.InHand).ToList();
+        if (checks.Count == 0) { ShowInfo("چکی برای وصول وجود ندارد."); return; }
+        var dlg = new Dialogs.PickCheckDialog(checks) { Owner = this };
         if (dlg.ShowDialog() != true) return;
         try
         {
@@ -468,7 +520,10 @@ public partial class MainWindow : Window
 
     private void OnReturnCheck(object sender, RoutedEventArgs e)
     {
-        var dlg = new Dialogs.PickCheckDialog(_checkService.GetAll(_fiscalYear!.Id).Where(c => c.Type == CheckType.Received && c.Status is CheckStatus.InHand or CheckStatus.Deposited).ToList()) { Owner = this };
+        if (_fiscalYear is null) return;
+        var checks = _checkService.GetAll(_fiscalYear.Id).Where(c => c.Type == CheckType.Received && c.Status is CheckStatus.InHand or CheckStatus.Deposited).ToList();
+        if (checks.Count == 0) { ShowInfo("چک دریافتی قابل برگشت وجود ندارد."); return; }
+        var dlg = new Dialogs.PickCheckDialog(checks) { Owner = this };
         if (dlg.ShowDialog() != true) return;
         try
         {
@@ -557,7 +612,10 @@ public partial class MainWindow : Window
         var rows = _reportService.GetGeneralLedger(_fiscalYear.Id, dlg.AccountId, null, null);
         var account = _accountService.GetAll(_fiscalYear.Id).First(a => a.Id == dlg.AccountId);
         ReportTitle.Text = $"دفتر کل - {account.Name}";
-        ReportGrid.ItemsSource = rows.Select(r => new { A = r.DocNumber.ToString(), B = r.Description, C = r.Balance }).ToList();
+        ReportColA.Header = "شماره سند";
+        ReportColB.Header = "شرح";
+        ReportColC.Header = "مانده";
+        ReportGrid.ItemsSource = rows.Select(r => new { A = r.DocNumber.ToString(), B = r.Description, C = PersianNumberHelper.FormatMoney(r.Balance) }).ToList();
         NavReports.IsChecked = true;
     }
 
@@ -566,7 +624,10 @@ public partial class MainWindow : Window
         if (_fiscalYear is null) return;
         var rows = _reportService.GetProfitAndLoss(_fiscalYear.Id);
         ReportTitle.Text = "صورت سود و زیان";
-        ReportGrid.ItemsSource = rows.Select(r => new { A = r.Label, B = "", C = r.Amount }).ToList();
+        ReportColA.Header = "عنوان";
+        ReportColB.Header = "توضیحات";
+        ReportColC.Header = "مبلغ (ریال)";
+        ReportGrid.ItemsSource = rows.Select(r => new { A = r.Label, B = "", C = PersianNumberHelper.FormatMoney(r.Amount) }).ToList();
         NavReports.IsChecked = true;
     }
 
@@ -576,14 +637,17 @@ public partial class MainWindow : Window
         var (assets, liabilities, equity, netProfit) = _reportService.GetBalanceSheet(_fiscalYear.Id);
         var list = new List<object>();
         list.Add(new { A = "دارایی‌ها", B = "", C = "" });
-        foreach (var a in assets) list.Add(new { A = a.Code, B = a.Name, C = a.Amount });
+        foreach (var a in assets) list.Add(new { A = a.Code, B = a.Name, C = PersianNumberHelper.FormatMoney(a.Amount) });
         list.Add(new { A = "بدهی‌ها", B = "", C = "" });
-        foreach (var l in liabilities) list.Add(new { A = l.Code, B = l.Name, C = l.Amount });
+        foreach (var l in liabilities) list.Add(new { A = l.Code, B = l.Name, C = PersianNumberHelper.FormatMoney(l.Amount) });
         list.Add(new { A = "حقوق صاحبان سهام", B = "", C = "" });
-        foreach (var eq in equity) list.Add(new { A = eq.Code, B = eq.Name, C = eq.Amount });
-        list.Add(new { A = "سود خالص دوره", B = "", C = netProfit });
+        foreach (var eq in equity) list.Add(new { A = eq.Code, B = eq.Name, C = PersianNumberHelper.FormatMoney(eq.Amount) });
+        list.Add(new { A = "سود خالص دوره", B = "", C = PersianNumberHelper.FormatMoney(netProfit) });
 
         ReportTitle.Text = "ترازنامه";
+        ReportColA.Header = "کد / بخش";
+        ReportColB.Header = "نام حساب";
+        ReportColC.Header = "مبلغ (ریال)";
         ReportGrid.ItemsSource = list;
         NavReports.IsChecked = true;
     }

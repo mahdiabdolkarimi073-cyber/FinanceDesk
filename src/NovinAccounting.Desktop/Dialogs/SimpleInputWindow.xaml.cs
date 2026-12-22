@@ -67,17 +67,31 @@ public partial class SimpleInputWindow : Window
     public DateTime GetJalaliDate(int index)
     {
         var panel = (StackPanel)_controls[index];
-        var stack = (StackPanel)panel.Children[1];
-        var y = ((TextBox)stack.Children[0]).Text;
-        var m = ((TextBox)stack.Children[2]).Text;
-        var d = ((TextBox)stack.Children[4]).Text;
+        var wrapper = (StackPanel)panel.Children[1];
+        var stack = wrapper.Children[0] is StackPanel inner ? inner : wrapper;
+        var y = NormalizeDigits(((TextBox)stack.Children[0]).Text);
+        var m = NormalizeDigits(((TextBox)stack.Children[2]).Text);
+        var d = NormalizeDigits(((TextBox)stack.Children[4]).Text);
         if (!int.TryParse(y, out var yy) || !int.TryParse(m, out var mm) || !int.TryParse(d, out var dd))
             throw new InvalidOperationException("تاریخ نامعتبر است.");
         return PersianCalendarHelper.ToGregorian(yy, mm, dd);
     }
 
-    public decimal Decimal(int index) => decimal.TryParse(Text(index), out var v) ? v : 0m;
-    public int Int(int index) => int.TryParse(Text(index), out var v) ? v : 0;
+    public decimal Decimal(int index)
+    {
+        var normalized = NormalizeDigits(Text(index)).Replace(",", "").Replace("،", "").Trim();
+        return decimal.TryParse(normalized, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0m;
+    }
+
+    public int Int(int index)
+    {
+        var normalized = NormalizeDigits(Text(index)).Replace(",", "").Replace("،", "").Trim();
+        return int.TryParse(normalized, out var v) ? v : 0;
+    }
+
+    private static string NormalizeDigits(string input) =>
+        input.Replace('۰', '0').Replace('۱', '1').Replace('۲', '2').Replace('۳', '3').Replace('۴', '4')
+             .Replace('۵', '5').Replace('۶', '6').Replace('۷', '7').Replace('۸', '8').Replace('۹', '9');
 
     public T Combo<T>(int index, IReadOnlyList<T> items) where T : class
     {

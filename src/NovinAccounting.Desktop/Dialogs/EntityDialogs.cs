@@ -22,7 +22,7 @@ public class AccountDialog : SimpleInputWindow
 public class CustomerDialog : SimpleInputWindow
 {
     public string Code => Text(0).Trim();
-    public string Name => Text(1).Trim();
+    public new string Name => Text(1).Trim();
     public string? Phone => string.IsNullOrWhiteSpace(Text(2)) ? null : Text(2).Trim();
     public string? Address => string.IsNullOrWhiteSpace(Text(3)) ? null : Text(3).Trim();
     public decimal CreditLimit => Decimal(4);
@@ -40,7 +40,7 @@ public class CustomerDialog : SimpleInputWindow
 public class SupplierDialog : SimpleInputWindow
 {
     public string Code => Text(0).Trim();
-    public string Name => Text(1).Trim();
+    public new string Name => Text(1).Trim();
     public string? Phone => string.IsNullOrWhiteSpace(Text(2)) ? null : Text(2).Trim();
     public string? Address => string.IsNullOrWhiteSpace(Text(3)) ? null : Text(3).Trim();
 
@@ -56,7 +56,7 @@ public class SupplierDialog : SimpleInputWindow
 public class ProductDialog : SimpleInputWindow
 {
     public string Code => Text(0).Trim();
-    public string Name => Text(1).Trim();
+    public new string Name => Text(1).Trim();
     public string? Barcode => string.IsNullOrWhiteSpace(Text(2)) ? null : Text(2).Trim();
     public int? CategoryId => ComboIndex(3) < 0 ? null : _categories[ComboIndex(3)].Id;
     public string UnitName => Text(4);
@@ -103,13 +103,13 @@ public class StockAdjustmentDialog : SimpleInputWindow
 
 public class ExpenseCategoryDialog : SimpleInputWindow
 {
-    public string Name => Text(0).Trim();
+    public new string Name => Text(0).Trim();
     public ExpenseCategoryDialog() : base("گروه هزینه جدید") => AddTextBox("نام گروه هزینه");
 }
 
 public class IncomeCategoryDialog : SimpleInputWindow
 {
-    public string Name => Text(0).Trim();
+    public new string Name => Text(0).Trim();
     public IncomeCategoryDialog() : base("گروه درآمد جدید") => AddTextBox("نام گروه درآمد");
 }
 
@@ -283,6 +283,14 @@ public class DepositCheckDialog : SimpleInputWindow
         AddCombo("چک", checks.Select(c => $"#{c.CheckNumber} - {c.Amount:N0}").ToList());
         AddCombo("بانک مقصد", accounts.Select(a => a.Name).ToList());
     }
+
+    public new bool? ShowDialog()
+    {
+        var result = base.ShowDialog();
+        if (result == true && _checks.Count > 0 && ComboIndex(0) >= 0)
+            CheckId = _checks[ComboIndex(0)].Id;
+        return result;
+    }
 }
 
 public class PickCheckDialog : SimpleInputWindow
@@ -299,7 +307,7 @@ public class PickCheckDialog : SimpleInputWindow
     public new bool? ShowDialog()
     {
         var result = base.ShowDialog();
-        if (result == true && _checks.Count > 0)
+        if (result == true && _checks.Count > 0 && ComboIndex(0) >= 0)
             CheckId = _checks[ComboIndex(0)].Id;
         return result;
     }

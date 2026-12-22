@@ -60,12 +60,17 @@ public partial class JournalEntryDialog : Window
         {
             if (vm.SelectedAccount is null)
                 throw new InvalidOperationException("همه ردیف‌ها باید حساب داشته باشند.");
-            decimal.TryParse(vm.Debit, out var debit);
-            decimal.TryParse(vm.Credit, out var credit);
+            decimal.TryParse(NormalizeAmount(vm.Debit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var debit);
+            decimal.TryParse(NormalizeAmount(vm.Credit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var credit);
             result.Add(new AccountingEngine.JournalLine(vm.SelectedAccount.Id, debit, credit, Description));
         }
         return result;
     }
+
+    private static string NormalizeAmount(string input) =>
+        input.Replace('۰', '0').Replace('۱', '1').Replace('۲', '2').Replace('۳', '3').Replace('۴', '4')
+             .Replace('۵', '5').Replace('۶', '6').Replace('۷', '7').Replace('۸', '8').Replace('۹', '9')
+             .Replace(",", "").Replace("،", "").Trim();
 
     private void OnSave(object sender, RoutedEventArgs e)
     {

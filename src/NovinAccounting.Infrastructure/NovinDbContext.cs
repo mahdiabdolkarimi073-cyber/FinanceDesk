@@ -56,7 +56,7 @@ public class NovinDbContext : DbContext
         mb.Entity<Account>().HasIndex(a => new { a.FiscalYearId, a.Code }).IsUnique();
         mb.Entity<Account>().HasIndex(a => a.Code);
 
-        mb.Entity<AccountingDocument>().HasIndex(d => d.DocumentNumber).IsUnique();
+        mb.Entity<AccountingDocument>().HasIndex(d => new { d.FiscalYearId, d.DocumentNumber }).IsUnique();
         mb.Entity<AccountingDocument>().HasMany(d => d.Lines).WithOne(l => l.Document).HasForeignKey(l => l.DocumentId).OnDelete(DeleteBehavior.Cascade);
 
         mb.Entity<Customer>().HasIndex(c => c.Code).IsUnique();

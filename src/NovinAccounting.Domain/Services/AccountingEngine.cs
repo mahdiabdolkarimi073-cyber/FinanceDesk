@@ -75,11 +75,11 @@ public class AccountingEngine
             throw new InvalidOperationException("Only posted documents can be reversed.");
 
         var lines = original.Lines
-            .Select(l => new JournalLine(l.AccountId, l.Credit, l.Debit, $" reversal - {l.Description}"))
+            .Select(l => new JournalLine(l.AccountId, l.Credit, l.Debit, $"برگشت - {l.Description}"))
             .ToList();
 
         var reversal = CreateDocument(
-            documentNumber, date, $" reversal - {original.Description}", original.FiscalYearId,
+            documentNumber, date, $"برگشت - {original.Description}", original.FiscalYearId,
             lines, isAutomatic: true, referenceType: original.ReferenceType,
             referenceId: original.ReferenceId, reversalOfDocumentId: original.Id);
 

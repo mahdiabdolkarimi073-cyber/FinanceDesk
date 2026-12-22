@@ -50,7 +50,7 @@
                 <!-- Dashboard -->
                 <StackPanel x:Name="PanelDashboard">
                     <TextBlock Text="داشبورد مالی" Style="{StaticResource H1}" Margin="0,0,0,16"/>
-                    <UniformGrid Columns="4" Rows="2">
+                    <UniformGrid Columns="4">
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="موجودی صندوق" Style="{StaticResource Muted}"/>
@@ -137,7 +137,7 @@
                             <DataGridTextColumn Header="شماره" Binding="{Binding DocumentNumber}" Width="70"/>
                             <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="100"/>
                             <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
-                            <DataGridTextColumn Header="وضعیت" Width="90"/>
+                            <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="90"/>
                             <DataGridTextColumn Header="بدهکار" Binding="{Binding TotalDebit, Converter={StaticResource Money}}" Width="130"/>
                             <DataGridTextColumn Header="بستانکار" Binding="{Binding TotalCredit, Converter={StaticResource Money}}" Width="130"/>
                         </DataGrid.Columns>
@@ -152,7 +152,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="کد" Binding="{Binding Code}" Width="90"/>
                             <DataGridTextColumn Header="نام" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="نوع" Width="120"/>
+                            <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="120"/>
                             <DataGridCheckBoxColumn Header="گروه" Binding="{Binding IsGroup}" Width="70"/>
                         </DataGrid.Columns>
                     </DataGrid>
@@ -188,13 +188,17 @@
                 <!-- Sales -->
                 <StackPanel x:Name="PanelSales" Visibility="Collapsed">
                     <TextBlock Text="فاکتورهای فروش" Style="{StaticResource H1}" Margin="0,0,0,12"/>
-                    <Button Content="فاکتور فروش جدید" Click="OnNewSalesInvoice" Margin="0,0,0,10" HorizontalAlignment="Left"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="فاکتور فروش جدید" Click="OnNewSalesInvoice" Margin="0,0,8,0"/>
+                        <Button Content="لغو فاکتور انتخاب‌شده" Click="OnCancelSalesInvoice" Style="{StaticResource DangerButton}"/>
+                    </StackPanel>
                     <DataGrid x:Name="SalesGrid" MinHeight="420">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="شماره" Binding="{Binding InvoiceNumber}" Width="70"/>
                             <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="100"/>
-                            <DataGridTextColumn Header="مشتری" Binding="{Binding Customer.Name}" Width="160"/>
-                            <DataGridTextColumn Header="نوع" Width="80"/>
+                            <DataGridTextColumn Header="مشتری" Binding="{Binding Customer}" Width="160"/>
+                            <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="80"/>
+                            <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="90"/>
                             <DataGridTextColumn Header="جمع کل" Binding="{Binding Total, Converter={StaticResource Money}}" Width="130"/>
                         </DataGrid.Columns>
                     </DataGrid>
@@ -208,8 +212,8 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="شماره" Binding="{Binding InvoiceNumber}" Width="70"/>
                             <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="100"/>
-                            <DataGridTextColumn Header="تامین‌کننده" Binding="{Binding Supplier.Name}" Width="160"/>
-                            <DataGridTextColumn Header="نوع" Width="80"/>
+                            <DataGridTextColumn Header="تامین‌کننده" Binding="{Binding Supplier}" Width="160"/>
+                            <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="80"/>
                             <DataGridTextColumn Header="جمع کل" Binding="{Binding Total, Converter={StaticResource Money}}" Width="130"/>
                         </DataGrid.Columns>
                     </DataGrid>
@@ -219,18 +223,39 @@
                 <StackPanel x:Name="PanelTreasury" Visibility="Collapsed">
                     <TextBlock Text="خزانه‌داری" Style="{StaticResource H1}" Margin="0,0,0,12"/>
                     <TextBlock Text="حساب‌های صندوق و بانک" Style="{StaticResource H2}" Margin="0,0,0,8"/>
-                    <DataGrid x:Name="TreasuryGrid" MinHeight="150" Margin="0,0,0,16">
+                    <DataGrid x:Name="TreasuryGrid" MinHeight="130" Margin="0,0,0,12">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="نام" Binding="{Binding Name}" Width="200"/>
-                            <DataGridTextColumn Header="نوع" Width="100"/>
+                            <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="100"/>
                             <DataGridTextColumn Header="موجودی اول دوره" Binding="{Binding OpeningBalance, Converter={StaticResource Money}}" Width="140"/>
+                            <DataGridTextColumn Header="موجودی فعلی" Binding="{Binding CurrentBalance, Converter={StaticResource Money}}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <Button Content="دریافت جدید" Click="OnNewReceipt" Margin="0,0,8,0"/>
                         <Button Content="پرداخت جدید" Click="OnNewPayment" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
                         <Button Content="انتقال وجه" Click="OnNewTransfer" Style="{StaticResource SecondaryButton}"/>
                     </StackPanel>
+                    <TextBlock Text="دریافت‌ها" Style="{StaticResource H2}" Margin="0,4,0,6"/>
+                    <DataGrid x:Name="ReceiptsGrid" MinHeight="140" Margin="0,0,0,12">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="شماره" Binding="{Binding ReceiptNumber}" Width="70"/>
+                            <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="100"/>
+                            <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="150"/>
+                            <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="پرداخت‌ها" Style="{StaticResource H2}" Margin="0,4,0,6"/>
+                    <DataGrid x:Name="PaymentsGrid" MinHeight="140">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="شماره" Binding="{Binding PaymentNumber}" Width="70"/>
+                            <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="100"/>
+                            <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="150"/>
+                            <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </StackPanel>
 
                 <!-- Checks -->
@@ -246,11 +271,11 @@
                     <DataGrid x:Name="ChecksGrid" MinHeight="420">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="شماره چک" Binding="{Binding CheckNumber}" Width="110"/>
-                            <DataGridTextColumn Header="بانک" Binding="{Binding BankName}" Width="140"/>
+                            <DataGridTextColumn Header="بانک" Binding="{Binding Bank}" Width="140"/>
                             <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="130"/>
                             <DataGridTextColumn Header="سررسید" Binding="{Binding DueDate, Converter={StaticResource PersianDate}}" Width="110"/>
-                            <DataGridTextColumn Header="نوع" Width="90"/>
-                            <DataGridTextColumn Header="وضعیت" Width="110"/>
+                            <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="90"/>
+                            <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="110"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>
@@ -267,6 +292,7 @@
                             <DataGridTextColumn Header="کد" Binding="{Binding Code}" Width="90"/>
                             <DataGridTextColumn Header="نام" Binding="{Binding Name}" Width="*"/>
                             <DataGridTextColumn Header="واحد" Binding="{Binding UnitName}" Width="80"/>
+                            <DataGridTextColumn Header="موجودی فعلی" Binding="{Binding Stock, Converter={StaticResource Money}}" Width="100"/>
                             <DataGridTextColumn Header="قیمت فروش" Binding="{Binding SalesPrice, Converter={StaticResource Money}}" Width="120"/>
                             <DataGridTextColumn Header="قیمت تمام‌شده" Binding="{Binding AverageCost, Converter={StaticResource Money}}" Width="120"/>
                             <DataGridTextColumn Header="حداقل موجودی" Binding="{Binding MinimumStock, Converter={StaticResource Money}}" Width="120"/>
@@ -277,10 +303,32 @@
                 <!-- Expenses -->
                 <StackPanel x:Name="PanelExpenses" Visibility="Collapsed">
                     <TextBlock Text="هزینه‌ها و درآمدها" Style="{StaticResource H1}" Margin="0,0,0,12"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <Button Content="ثبت هزینه" Click="OnNewExpense" Margin="0,0,8,0"/>
                         <Button Content="ثبت درآمد" Click="OnNewIncome" Style="{StaticResource SecondaryButton}"/>
                     </StackPanel>
+                    <TextBlock Text="هزینه‌های ثبت‌شده" Style="{StaticResource H2}" Margin="0,4,0,6"/>
+                    <DataGrid x:Name="ExpensesGrid" MinHeight="180" Margin="0,0,0,14">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="شماره" Binding="{Binding ExpenseNumber}" Width="70"/>
+                            <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="100"/>
+                            <DataGridTextColumn Header="گروه" Binding="{Binding CategoryName}" Width="140"/>
+                            <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="140"/>
+                            <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="درآمدهای ثبت‌شده" Style="{StaticResource H2}" Margin="0,4,0,6"/>
+                    <DataGrid x:Name="IncomesGrid" MinHeight="180">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="شماره" Binding="{Binding IncomeNumber}" Width="70"/>
+                            <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="100"/>
+                            <DataGridTextColumn Header="گروه" Binding="{Binding CategoryName}" Width="140"/>
+                            <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="140"/>
+                            <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </StackPanel>
 
                 <!-- Reports -->
@@ -295,9 +343,9 @@
                     <TextBlock x:Name="ReportTitle" Style="{StaticResource H2}" Margin="0,12,0,8"/>
                     <DataGrid x:Name="ReportGrid" MinHeight="380">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="ستون ۱" Binding="{Binding A}" Width="200"/>
-                            <DataGridTextColumn Header="ستون ۲" Binding="{Binding B}" Width="*"/>
-                            <DataGridTextColumn Header="ستون ۳" Binding="{Binding C}" Width="150"/>
+                            <DataGridTextColumn x:Name="ReportColA" Header="ستون ۱" Binding="{Binding A}" Width="200"/>
+                            <DataGridTextColumn x:Name="ReportColB" Header="ستون ۲" Binding="{Binding B}" Width="*"/>
+                            <DataGridTextColumn x:Name="ReportColC" Header="ستون ۳" Binding="{Binding C}" Width="160"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>

@@ -50,6 +50,7 @@ public class SalesService
         foreach (var (productId, qty, unitPrice) in items)
         {
             if (qty <= 0m) throw new InvalidOperationException("تعداد باید بیشتر از صفر باشد.");
+            if (unitPrice < 0m) throw new InvalidOperationException("قیمت واحد نمی‌تواند منفی باشد.");
             var product = db.Products.First(p => p.Id == productId);
             if (product.TrackInventory && StockOf(product.Id) < qty)
                 throw new InvalidOperationException($"موجودی کافی برای '{product.Name}' نیست.");
@@ -63,21 +64,22 @@ public class SalesService
         db.SaveChanges();
 
         var total = invoice.Total;
+        if (discount < 0m) throw new InvalidOperationException("تخفیف نمی‌تواند منفی باشد.");
+        if (total < 0m) throw new InvalidOperationException("مبلغ کل فاکتور نمی‌تواند منفی باشد.");
+        var netSales = subTotal - discount;
         var journal = new List<AccountingEngine.JournalLine>();
-        if (type == InvoiceType.Cash)
-        {
-            journal.Add(new(cash.LedgerAccountId, total, 0m, $"فروش نقدی به {customer.Name} - فاکتور {invoiceNumber}"));
-            journal.Add(new(salesAccount.Id, 0m, subTotal, $"فروش نقدی به {customer.Name} - فاکتور {invoiceNumber}"));
-            if (taxAmount > 0m) journal.Add(new(taxAccount.Id, taxAmount, 0m, $"مالیات بر ارزش افزوده فاکتور {invoiceNumber}"));
-            if (shipping > 0m) journal.Add(new(shippingAccount.Id, shipping, 0m, $"هزینه ارسال فاکتور {invoiceNumber}"));
-        }
-        else
-        {
-            journal.Add(new(arAccount.Id, total, 0m, $"فروش نسیه به {customer.Name} - فاکتور {invoiceNumber}"));
-            journal.Add(new(salesAccount.Id, 0m, subTotal, $"فروش نسیه به {customer.Name} - فاکتور {invoiceNumber}"));
-            if (taxAmount > 0m) journal.Add(new(taxAccount.Id, taxAmount, 0m, $"مالیات بر ارزش افزوده فاکتور {invoiceNumber}"));
-            if (shipping > 0m) journal.Add(new(shippingAccount.Id, shipping, 0m, $"هزینه ارسال فاکتور {invoiceNumber}"));
-        }
+        var debitAccountId = type == InvoiceType.Cash ? cash.LedgerAccountId : arAccount.Id;
+        var saleLabel = type == InvoiceType.Cash ? "فروش نقدی" : "فروش نسیه";
+        if (total > 0m)
+            journal.Add(new(debitAccountId, total, 0m, $"{saleLabel} به {customer.Name} - فاکتور {invoiceNumber}"));
+        if (netSales > 0m)
+            journal.Add(new(salesAccount.Id, 0m, netSales, $"{saleLabel} به {customer.Name} - فاکتور {invoiceNumber}"));
+        else if (netSales < 0m)
+            journal.Add(new(salesAccount.Id, Math.Abs(netSales), 0m, $"تخفیف {saleLabel} به {customer.Name} - فاکتور {invoiceNumber}"));
+        if (taxAmount > 0m)
+            journal.Add(new(taxAccount.Id, 0m, taxAmount, $"مالیات بر ارزش افزوده فاکتور {invoiceNumber}"));
+        if (shipping > 0m)
+            journal.Add(new(shippingAccount.Id, 0m, shipping, $"هزینه ارسال فاکتور {invoiceNumber}"));
 
         var cogs = 0m;
         foreach (var line in invoice.Lines)
@@ -106,16 +108,6 @@ public class SalesService
         var doc = engine.CreateDocument(docNumber, date, $"سند فروش - فاکتور {invoiceNumber}", fiscalYearId, journal, isAutomatic: true, "SalesInvoice", invoice.Id);
         db.Documents.Add(doc);
         db.SaveChanges();
-
-        foreach (var line in invoice.Lines)
-        {
-            var product = db.Products.First(p => p.Id == line.ProductId);
-            if (product.TrackInventory)
-            {
-                db.SaveChanges();
-            }
-        }
-
         tx.Commit();
         return invoice;
     }
@@ -130,8 +122,9 @@ public class SalesService
         if (db.Receipts.Any(r => r.SalesInvoiceId == invoiceId))
             throw new InvalidOperationException("برای فاکتورهایی که پرداخت دارند امکان لغو نیست.");
 
-        var doc = db.Documents.FirstOrDefault(d => d.ReferenceType == "SalesInvoice" && d.ReferenceId == invoice.Id);
-        if (doc is not null)
+        var doc = db.Documents.Include(d => d.Lines)
+            .FirstOrDefault(d => d.ReferenceType == "SalesInvoice" && d.ReferenceId == invoice.Id);
+        if (doc is not null && !db.Documents.Any(d => d.ReversalOfDocumentId == doc.Id))
         {
             var engine = new AccountingEngine();
             var number = db.Documents.Where(d => d.FiscalYearId == invoice.FiscalYearId).Max(d => (int?)d.DocumentNumber) + 1 ?? 1;
@@ -160,6 +153,7 @@ public class SalesService
 
     public void AddPayment(int invoiceId, DateTime date, int treasuryAccountId, decimal amount, ReceiptPaymentType type, string description)
     {
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ دریافت باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
@@ -209,6 +203,9 @@ public class PurchaseService
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
+        var stockMap = db.InventoryMovements.ToList()
+            .GroupBy(m => m.ProductId)
+            .ToDictionary(g => g.Key, g => g.Sum(m => m.Type == InventoryMovementType.Receipt ? m.Quantity : -m.Quantity));
 
         var supplier = db.Suppliers.First(s => s.Id == supplierId);
         var cash = db.TreasuryAccounts.First(t => t.Id == cashAccountId);
@@ -229,6 +226,7 @@ public class PurchaseService
         foreach (var (productId, qty, unitPrice) in items)
         {
             if (qty <= 0m) throw new InvalidOperationException("تعداد باید بیشتر از صفر باشد.");
+            if (unitPrice < 0m) throw new InvalidOperationException("قیمت واحد نمی‌تواند منفی باشد.");
             invoice.Lines.Add(new PurchaseInvoiceLine { ProductId = productId, Quantity = qty, UnitPrice = unitPrice });
             subTotal += qty * unitPrice;
         }
@@ -276,6 +274,7 @@ public class PurchaseService
 
     public void AddPayment(int invoiceId, DateTime date, int treasuryAccountId, decimal amount, ReceiptPaymentType type, string description)
     {
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ پرداخت باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
@@ -317,6 +316,20 @@ public class TreasuryService
         return db.TreasuryAccounts.Include(t => t.LedgerAccount).ToList();
     }
 
+    public List<(TreasuryAccount Account, decimal Balance)> GetAccountsWithBalances(int fiscalYearId)
+    {
+        using var db = new NovinDbContext(_dbPath);
+        var accounts = db.TreasuryAccounts.Include(t => t.LedgerAccount).ToList();
+        var lines = db.DocumentLines
+            .Where(l => l.Document!.FiscalYearId == fiscalYearId && l.Document!.Status == DocumentStatus.Posted)
+            .ToList();
+        return accounts.Select(t =>
+        {
+            var net = lines.Where(l => l.AccountId == t.LedgerAccountId).Sum(l => l.Debit - l.Credit);
+            return (t, t.OpeningBalance + net);
+        }).ToList();
+    }
+
     public List<Receipt> GetReceipts(int fiscalYearId)
     {
         using var db = new NovinDbContext(_dbPath);
@@ -334,6 +347,7 @@ public class TreasuryService
     public Receipt CreateGeneralReceipt(int fiscalYearId, DateTime date, int treasuryAccountId, decimal amount,
         ReceiptPaymentType type, string description, int? customerId)
     {
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ دریافت باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
@@ -365,6 +379,7 @@ public class TreasuryService
     public Payment CreateGeneralPayment(int fiscalYearId, DateTime date, int treasuryAccountId, decimal amount,
         ReceiptPaymentType type, string description, int? supplierId)
     {
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ پرداخت باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
@@ -395,6 +410,7 @@ public class TreasuryService
 
     public void Transfer(int fiscalYearId, DateTime date, int fromAccountId, int toAccountId, decimal amount, string description)
     {
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ انتقال باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
@@ -409,7 +425,7 @@ public class TreasuryService
         var payment = new Payment
         {
             PaymentNumber = paymentNumber, Date = date, TreasuryAccountId = fromAccountId, Amount = amount,
-            Type = ReceiptPaymentType.BankTransfer, Description = $"انتخاب وجه به {to.Name}: {description}",
+            Type = ReceiptPaymentType.BankTransfer, Description = $"انتقال وجه به {to.Name}: {description}",
             FiscalYearId = fiscalYearId,
         };
         var receipt = new Receipt
@@ -446,6 +462,19 @@ public class InventoryItemService
         return db.Products.Include(p => p.Category).Include(p => p.InventoryAccount).OrderBy(p => p.Code).ToList();
     }
 
+    public List<(Product Product, decimal Stock)> GetProductsWithStock()
+    {
+        using var db = new NovinDbContext(_dbPath);
+        var products = db.Products.Include(p => p.Category).Include(p => p.InventoryAccount).OrderBy(p => p.Code).ToList();
+        var movements = db.InventoryMovements.ToList();
+        return products.Select(p =>
+        {
+            var stock = movements.Where(m => m.ProductId == p.Id)
+                .Sum(m => m.Type == InventoryMovementType.Receipt ? m.Quantity : -m.Quantity);
+            return (p, stock);
+        }).ToList();
+    }
+
     public List<ProductCategory> GetCategories()
     {
         using var db = new NovinDbContext(_dbPath);
@@ -477,6 +506,9 @@ public class InventoryItemService
         var inventoryAccount = db.Accounts.First(a => a.FiscalYearId == fiscalYearId && a.Code == "1310");
         var adjustmentAccount = db.Accounts.First(a => a.FiscalYearId == fiscalYearId && a.Code == "5200");
 
+        var currentStock = db.InventoryMovements.Where(m => m.ProductId == productId).ToList()
+            .Sum(m => m.Type == InventoryMovementType.Receipt ? m.Quantity : -m.Quantity);
+
         var movement = new InventoryMovement
         {
             ProductId = productId, Type = isReceipt ? InventoryMovementType.Receipt : InventoryMovementType.Issue,
@@ -484,17 +516,20 @@ public class InventoryItemService
             ReferenceType = "Adjustment",
         };
         db.InventoryMovements.Add(movement);
+        db.SaveChanges();
 
         var value = AccountingEngine.Round(quantity * unitCost);
         var journal = new List<AccountingEngine.JournalLine>();
         if (isReceipt)
         {
-            InventoryService.ApplyReceipt(product, quantity, unitCost);
+            InventoryService.ApplyReceipt(product, quantity, unitCost, currentStock);
             journal.Add(new(inventoryAccount.Id, value, 0m, description));
             journal.Add(new(adjustmentAccount.Id, 0m, value, description));
         }
         else
         {
+            if (currentStock < quantity)
+                throw new InvalidOperationException($"موجودی کافی برای '{product.Name}' جهت حواله نیست.");
             var cost = InventoryService.GetIssueCost(product, quantity);
             journal.Add(new(adjustmentAccount.Id, cost, 0m, description));
             journal.Add(new(inventoryAccount.Id, 0m, cost, description));
@@ -543,6 +578,22 @@ public class ExpenseIncomeService
         return db.IncomeCategories.Include(c => c.LedgerAccount).OrderBy(c => c.Name).ToList();
     }
 
+    public List<Expense> GetExpenses(int fiscalYearId)
+    {
+        using var db = new NovinDbContext(_dbPath);
+        return db.Expenses.Include(e => e.Category).Include(e => e.TreasuryAccount)
+            .Where(e => e.FiscalYearId == fiscalYearId)
+            .OrderByDescending(e => e.Date).ThenByDescending(e => e.ExpenseNumber).ToList();
+    }
+
+    public List<Income> GetIncomes(int fiscalYearId)
+    {
+        using var db = new NovinDbContext(_dbPath);
+        return db.Incomes.Include(i => i.Category).Include(i => i.TreasuryAccount)
+            .Where(i => i.FiscalYearId == fiscalYearId)
+            .OrderByDescending(i => i.Date).ThenByDescending(i => i.IncomeNumber).ToList();
+    }
+
     public ExpenseCategory AddExpenseCategory(int fiscalYearId, string name)
     {
         using var db = new NovinDbContext(_dbPath);
@@ -565,6 +616,7 @@ public class ExpenseIncomeService
 
     public Expense CreateExpense(int fiscalYearId, DateTime date, int categoryId, int treasuryAccountId, decimal amount, string description)
     {
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ هزینه باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
@@ -595,6 +647,7 @@ public class ExpenseIncomeService
 
     public Income CreateIncome(int fiscalYearId, DateTime date, int categoryId, int treasuryAccountId, decimal amount, string description)
     {
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ درآمد باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
         var engine = new AccountingEngine();
@@ -639,6 +692,8 @@ public class CheckService
     public Check CreateReceived(int fiscalYearId, DateTime issueDate, DateTime dueDate, string checkNumber,
         string? bankName, decimal amount, int customerId, string? description)
     {
+        if (string.IsNullOrWhiteSpace(checkNumber)) throw new InvalidOperationException("شماره چک الزامی است.");
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ چک باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         var customer = db.Customers.First(c => c.Id == customerId);
         var check = new Check
@@ -655,6 +710,8 @@ public class CheckService
     public Check CreatePayable(int fiscalYearId, DateTime issueDate, DateTime dueDate, string checkNumber,
         string? bankName, decimal amount, int supplierId, string? description)
     {
+        if (string.IsNullOrWhiteSpace(checkNumber)) throw new InvalidOperationException("شماره چک الزامی است.");
+        if (amount <= 0m) throw new InvalidOperationException("مبلغ چک باید بیشتر از صفر باشد.");
         using var db = new NovinDbContext(_dbPath);
         var supplier = db.Suppliers.First(s => s.Id == supplierId);
         var check = new Check
@@ -726,10 +783,13 @@ public class ReportService
         if (to.HasValue) lines = lines.Where(l => l.Document!.Date <= to.Value).ToList();
 
         var rows = new List<LedgerRow>();
-        decimal balance = account.OpeningDebit - account.OpeningCredit;
+        var isDebitNature = AccountingEngine.IsDebitNature(account);
+        decimal balance = isDebitNature
+            ? account.OpeningDebit - account.OpeningCredit
+            : account.OpeningCredit - account.OpeningDebit;
         foreach (var line in lines)
         {
-            balance += line.Debit - line.Credit;
+            balance += isDebitNature ? line.Debit - line.Credit : line.Credit - line.Debit;
             rows.Add(new LedgerRow(line.Document!.Date, line.Document.DocumentNumber, line.Description, line.Debit, line.Credit, balance));
         }
         return rows;
@@ -758,7 +818,7 @@ public class ReportService
 
         var revenue = SumBy(AccountType.Revenue);
         var cogs = SumBy(AccountType.Expense, "5100");
-        var operating = SumBy(AccountType.Expense, "52") - cogs;
+        var operating = SumBy(AccountType.Expense, "52");
         var financial = SumBy(AccountType.Expense, "53");
         var grossProfit = revenue - cogs;
         var netProfit = grossProfit - operating - financial;

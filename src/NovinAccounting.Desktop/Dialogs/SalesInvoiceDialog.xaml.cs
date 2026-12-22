@@ -51,6 +51,11 @@ public partial class SalesInvoiceDialog : Window
             _lines.Remove(vm);
     }
 
+    private static string NormalizeNumber(string input) =>
+        input.Replace('۰', '0').Replace('۱', '1').Replace('۲', '2').Replace('۳', '3').Replace('۴', '4')
+             .Replace('۵', '5').Replace('۶', '6').Replace('۷', '7').Replace('۸', '8').Replace('۹', '9')
+             .Replace(",", "").Replace("،", "").Trim();
+
     public List<(int ProductId, decimal Qty, decimal UnitPrice)> GetItems()
     {
         var result = new List<(int, decimal, decimal)>();
@@ -58,9 +63,9 @@ public partial class SalesInvoiceDialog : Window
         {
             if (line.SelectedProduct is null)
                 throw new InvalidOperationException("همه ردیف‌ها باید کالا داشته باشند.");
-            if (!decimal.TryParse(line.Quantity, out var qty) || qty <= 0)
+            if (!decimal.TryParse(NormalizeNumber(line.Quantity), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var qty) || qty <= 0)
                 throw new InvalidOperationException("تعداد معتبر نیست.");
-            if (!decimal.TryParse(line.UnitPrice, out var price) || price < 0)
+            if (!decimal.TryParse(NormalizeNumber(line.UnitPrice), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var price) || price < 0)
                 throw new InvalidOperationException("قیمت واحد معتبر نیست.");
             result.Add((line.SelectedProduct.Id, qty, price));
         }
@@ -74,7 +79,7 @@ public partial class SalesInvoiceDialog : Window
             MessageBox.Show(this, "مشتری را انتخاب کنید.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (!int.TryParse(JYearBox.Text, out var y) || !int.TryParse(JMonthBox.Text, out var m) || !int.TryParse(JDayBox.Text, out var d))
+        if (!int.TryParse(NormalizeNumber(JYearBox.Text), out var y) || !int.TryParse(NormalizeNumber(JMonthBox.Text), out var m) || !int.TryParse(NormalizeNumber(JDayBox.Text), out var d))
         {
             MessageBox.Show(this, "تاریخ نامعتبر است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
@@ -92,9 +97,9 @@ public partial class SalesInvoiceDialog : Window
         }
         CustomerId = ((Customer)CustomerBox.SelectedItem).Id;
         CashAccountId = ((TreasuryAccount)TreasuryBox.SelectedItem).Id;
-        decimal.TryParse(DiscountBox.Text, out var discount);
-        decimal.TryParse(TaxBox.Text, out var tax);
-        decimal.TryParse(ShippingBox.Text, out var shipping);
+        decimal.TryParse(NormalizeNumber(DiscountBox.Text), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var discount);
+        decimal.TryParse(NormalizeNumber(TaxBox.Text), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var tax);
+        decimal.TryParse(NormalizeNumber(ShippingBox.Text), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var shipping);
         Discount = discount;
         TaxRate = tax;
         Shipping = shipping;
