@@ -48,7 +48,14 @@ public class NovinDbContext : DbContext
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
-        => options.UseSqlite($"Data Source={_dbPath}");
+        => options.UseSqlite($"Data Source={_dbPath};Default Timeout=5;Pooling=True");
+
+    public void ApplyPragmas()
+    {
+        Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+        Database.ExecuteSqlRaw("PRAGMA busy_timeout=5000;");
+        Database.ExecuteSqlRaw("PRAGMA synchronous=NORMAL;");
+    }
 
     protected override void OnModelCreating(ModelBuilder mb)
     {

@@ -1,23 +1,50 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using NovinAccounting.Domain.Entities;
 using NovinAccounting.Domain.Services;
 
 namespace NovinAccounting.Desktop.Dialogs;
 
-public class JournalLineVm
+public class JournalLineVm : INotifyPropertyChanged
 {
-    public string Code { get; set; } = "";
+    private Account? _selectedAccount;
+    private string _debit = "";
+    private string _credit = "";
+
     public List<Account> Accounts { get; set; } = new();
-    public Account? SelectedAccount { get; set; }
-    public string Debit { get; set; } = "";
-    public string Credit { get; set; } = "";
+
+    public Account? SelectedAccount
+    {
+        get => _selectedAccount;
+        set { _selectedAccount = value; OnPropertyChanged(); }
+    }
+
+    public string Debit
+    {
+        get => _debit;
+        set { _debit = value; OnPropertyChanged(); }
+    }
+
+    public string Credit
+    {
+        get => _credit;
+        set { _credit = value; OnPropertyChanged(); }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
 public partial class JournalEntryDialog : Window
 {
     public DateTime DocumentDate { get; private set; }
     public string Description => DescriptionBox.Text.Trim();
+
+    private readonly ObservableCollection<JournalLineVm> _lines = new();
+    private readonly List<Account> _accounts;
 
     public JournalEntryDialog(List<Account> accounts)
     {
@@ -27,36 +54,55 @@ public partial class JournalEntryDialog : Window
         JMonthBox.Text = today.Month.ToString();
         JDayBox.Text = today.Day.ToString();
         _accounts = accounts;
+        LinesControl.ItemsSource = _lines;
         AddLine();
         AddLine();
+        UpdateTotals();
     }
-
-    private readonly List<Account> _accounts;
 
     private void AddLine()
     {
-        var lines = LinesControl.ItemsSource as ObservableCollection<JournalLineVm> ?? new ObservableCollection<JournalLineVm>();
-        lines.Add(new JournalLineVm { Accounts = _accounts });
-        LinesControl.ItemsSource = lines;
+        var vm = new JournalLineVm { Accounts = _accounts };
+        vm.PropertyChanged += (_, _) => UpdateTotals();
+        _lines.Add(vm);
     }
 
-    private void OnAddLine(object sender, RoutedEventArgs e) => AddLine();
+    private void OnAddLine(object sender, RoutedEventArgs e)
+    {
+        AddLine();
+        UpdateTotals();
+    }
 
     private void OnRemoveLine(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is JournalLineVm vm
-            && LinesControl.ItemsSource is ObservableCollection<JournalLineVm> lines
-            && lines.Count > 2)
+        if ((sender as FrameworkElement)?.DataContext is JournalLineVm vm && _lines.Count > 2)
         {
-            lines.Remove(vm);
+            _lines.Remove(vm);
+            UpdateTotals();
         }
+    }
+
+    private void UpdateTotals()
+    {
+        decimal totalDebit = 0m, totalCredit = 0m;
+        foreach (var vm in _lines)
+        {
+            decimal.TryParse(NormalizeAmount(vm.Debit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d);
+            decimal.TryParse(NormalizeAmount(vm.Credit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var c);
+            totalDebit += d;
+            totalCredit += c;
+        }
+        TotalDebitLabel.Text = $"جمع بدهکار: {PersianNumberHelper.FormatMoneyRial(totalDebit)}";
+        TotalCreditLabel.Text = $"جمع بستانکار: {PersianNumberHelper.FormatMoneyRial(totalCredit)}";
+        var balanced = totalDebit > 0m && totalDebit == totalCredit;
+        BalanceStatusLabel.Text = balanced ? "تراز است" : "نامتوازن";
+        BalanceStatusLabel.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, balanced ? "SuccessBrush" : "DangerBrush");
     }
 
     public List<AccountingEngine.JournalLine> GetLines()
     {
-        var lines = (LinesControl.ItemsSource as ObservableCollection<JournalLineVm>) ?? new();
         var result = new List<AccountingEngine.JournalLine>();
-        foreach (var vm in lines)
+        foreach (var vm in _lines)
         {
             if (vm.SelectedAccount is null)
                 throw new InvalidOperationException("همه ردیف‌ها باید حساب داشته باشند.");
@@ -74,7 +120,9 @@ public partial class JournalEntryDialog : Window
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (!int.TryParse(JYearBox.Text, out var y) || !int.TryParse(JMonthBox.Text, out var m) || !int.TryParse(JDayBox.Text, out var d))
+        if (!int.TryParse(NormalizeAmount(JYearBox.Text), out var y)
+            || !int.TryParse(NormalizeAmount(JMonthBox.Text), out var m)
+            || !int.TryParse(NormalizeAmount(JDayBox.Text), out var d))
         {
             MessageBox.Show(this, "تاریخ نامعتبر است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;

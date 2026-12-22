@@ -3,14 +3,29 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="انتخاب حساب" Width="420" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        FlowDirection="RightToLeft" Background="{StaticResource SurfaceBrush}">
-    <StackPanel Margin="20">
-        <TextBlock Text="انتخاب حساب" Style="{StaticResource H2}" Margin="0,0,0,10"/>
-        <TextBlock Text="حساب" Style="{StaticResource FormLabel}"/>
-        <ComboBox x:Name="AccountBox"/>
-        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-            <Button Content="تایید" Click="OnSave" Margin="0,0,8,0"/>
-            <Button Content="انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
+        FlowDirection="RightToLeft"
+        FontFamily="{StaticResource AppFontFamily}"
+        Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource NavyBrush}" Padding="20,14">
+            <TextBlock Text="انتخاب حساب" FontSize="15" FontWeight="SemiBold" Foreground="White"/>
+        </Border>
+        <StackPanel Grid.Row="1" Background="{StaticResource WhiteBrush}" Margin="0" >
+            <StackPanel Margin="20,14,20,18">
+                <TextBlock Text="حساب مورد نظر را انتخاب کنید" Style="{StaticResource FormLabel}"/>
+                <ComboBox x:Name="AccountBox"/>
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="تایید" Click="OnSave" IsDefault="True" MinWidth="100" Margin="0,0,8,0"/>
+                <Button Content="انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="90"/>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>

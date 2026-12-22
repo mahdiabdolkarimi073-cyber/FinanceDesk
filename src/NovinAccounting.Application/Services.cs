@@ -17,8 +17,9 @@ public class DatabaseInitializationService
 
     public void Initialize()
     {
-        using var db = new NovinDbContext(DatabasePath);
+        using var db = new NovinDbContext(_dbPath);
         db.Database.EnsureCreated();
+        try { db.ApplyPragmas(); } catch { /* Non-fatal on restricted filesystems */ }
         if (!db.Companies.Any())
         {
             db.Companies.Add(new Company { Name = "شرکت من", IsConfigured = false });
@@ -28,13 +29,13 @@ public class DatabaseInitializationService
 
     public bool HasAdminUser()
     {
-        using var db = new NovinDbContext(DatabasePath);
+        using var db = new NovinDbContext(_dbPath);
         return db.Users.Any(u => u.IsAdmin && u.IsActive);
     }
 
     public void CreateDefaultAdmin(string username, string password)
     {
-        using var db = new NovinDbContext(DatabasePath);
+        using var db = new NovinDbContext(_dbPath);
         if (db.Users.Any(u => u.IsAdmin && u.IsActive)) return;
         db.Users.Add(new AppUser
         {
@@ -49,13 +50,26 @@ public class DatabaseInitializationService
 
     public bool VerifyLogin(string username, string password)
     {
-        using var db = new NovinDbContext(DatabasePath);
+        using var db = new NovinDbContext(_dbPath);
         var user = db.Users.FirstOrDefault(u => u.Username == username && u.IsActive);
         if (user is null) return false;
         if (!NovinDbContext.VerifyPassword(password, user.PasswordHash)) return false;
         user.LastLoginAt = DateTime.UtcNow;
         db.SaveChanges();
         return true;
+    }
+
+    public void ChangePassword(string username, string currentPassword, string newPassword)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 4)
+            throw new InvalidOperationException("رمز عبور جدید باید حداقل ۴ کاراکتر باشد.");
+        using var db = new NovinDbContext(_dbPath);
+        var user = db.Users.FirstOrDefault(u => u.Username == username && u.IsActive)
+            ?? throw new InvalidOperationException("کاربر یافت نشد.");
+        if (!NovinDbContext.VerifyPassword(currentPassword, user.PasswordHash))
+            throw new InvalidOperationException("رمز عبور فعلی نادرست است.");
+        user.PasswordHash = NovinDbContext.HashPassword(newPassword);
+        db.SaveChanges();
     }
 }
 
@@ -118,6 +132,7 @@ public class FiscalYearService
     {
         using var db = new NovinDbContext(_dbPath);
         db.Database.EnsureCreated();
+        try { db.ApplyPragmas(); } catch { }
         if (!db.Companies.Any())
             db.Companies.Add(new Company { Name = "شرکت من", IsConfigured = false });
         db.SaveChanges();
@@ -217,9 +232,28 @@ public class FiscalYearService
             capitalAccount.OpeningCredit += openingBalance;
         }
 
-        var cash = new TreasuryAccount { Name = "صندوق اصلی", Type = TreasuryAccountType.Cash, LedgerAccountId = cashAccount.Id, OpeningBalance = openingBalance, IsActive = true };
-        var bank = new TreasuryAccount { Name = "حساب بانکی اصلی", Type = TreasuryAccountType.Bank, LedgerAccountId = bankAccount.Id, OpeningBalance = 0m, IsActive = true };
-        db.TreasuryAccounts.AddRange(cash, bank);
+        var existingCash = db.TreasuryAccounts.FirstOrDefault(t => t.Name == "صندوق اصلی");
+        if (existingCash is null)
+        {
+            db.TreasuryAccounts.Add(new TreasuryAccount
+            {
+                Name = "صندوق اصلی", Type = TreasuryAccountType.Cash, LedgerAccountId = cashAccount.Id,
+                OpeningBalance = openingBalance, IsActive = true,
+            });
+        }
+        else if (openingBalance > 0m && existingCash.OpeningBalance == 0m)
+        {
+            existingCash.OpeningBalance = openingBalance;
+        }
+
+        if (!db.TreasuryAccounts.Any(t => t.Name == "حساب بانکی اصلی"))
+        {
+            db.TreasuryAccounts.Add(new TreasuryAccount
+            {
+                Name = "حساب بانکی اصلی", Type = TreasuryAccountType.Bank, LedgerAccountId = bankAccount.Id,
+                OpeningBalance = 0m, IsActive = true,
+            });
+        }
         db.SaveChanges();
     }
 }
@@ -385,9 +419,10 @@ public class DashboardService
 
         var products = db.Products.ToList();
         var movements = db.InventoryMovements.ToList();
-        InventoryService.StockLookup = pid => movements.Where(m => m.ProductId == pid)
-            .Sum(m => m.Type == InventoryMovementType.Receipt ? m.Quantity : -m.Quantity);
-        var inventoryValue = InventoryService.GetInventoryValue(products);
+        var stockByProduct = movements
+            .GroupBy(m => m.ProductId)
+            .ToDictionary(g => g.Key, g => g.Sum(m => m.Type == InventoryMovementType.Receipt ? m.Quantity : -m.Quantity));
+        var inventoryValue = products.Sum(p => (stockByProduct.TryGetValue(p.Id, out var qty) ? qty : 0m) * p.AverageCost);
 
         var recentDocs = db.Documents
             .Include(d => d.Lines)

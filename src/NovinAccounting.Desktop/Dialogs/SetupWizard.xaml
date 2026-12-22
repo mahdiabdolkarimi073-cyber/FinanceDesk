@@ -1,30 +1,48 @@
 <Window x:Class="NovinAccounting.Desktop.Dialogs.SetupWizard"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="راه‌اندازی اولیه" Width="440" SizeToContent="Height"
+        Title="راه‌اندازی اولیه" Width="460" SizeToContent="Height" MaxHeight="660"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        FlowDirection="RightToLeft" Background="{StaticResource SurfaceBrush}">
-    <StackPanel Margin="20">
-        <TextBlock Text="تنظیمات شرکت" Style="{StaticResource H2}" Margin="0,0,0,10"/>
-        <TextBlock Text="نام شرکت" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="CompanyNameBox"/>
-        <TextBlock Text="کد اقتصادی" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="EconomicCodeBox"/>
-        <TextBlock Text="شناسه ملی" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="NationalIdBox"/>
-        <TextBlock Text="تلفن" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="PhoneBox"/>
-        <TextBlock Text="آدرس" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="AddressBox"/>
-        <TextBlock Text="سرمایه اولیه (ریال)" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="CapitalBox" Text="0"/>
-        <TextBlock Text="سال مالی (شمسی، مثال: 1404)" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="JYearBox" Text="1404"/>
-        <TextBlock Text="موجودی اولیه صندوق (ریال)" Style="{StaticResource FormLabel}"/>
-        <TextBox x:Name="OpeningCashBox" Text="0"/>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
-            <Button Content="ذخیره" Click="OnSave" Margin="0,0,8,0"/>
-            <Button Content="انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
-        </StackPanel>
-    </StackPanel>
+        FlowDirection="RightToLeft"
+        FontFamily="{StaticResource AppFontFamily}"
+        Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource NavyBrush}" Padding="20,16">
+            <StackPanel>
+                <TextBlock Text="راه‌اندازی اولیه شرکت" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="اطلاعات پایه مجموعه و سال مالی را وارد کنید" FontSize="12" Foreground="{StaticResource SidebarMutedBrush}" Margin="0,3,0,0"/>
+            </StackPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="480" Background="{StaticResource WhiteBrush}">
+            <StackPanel Margin="20,10,20,18">
+                <TextBlock Text="نام شرکت" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="CompanyNameBox"/>
+                <TextBlock Text="کد اقتصادی" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="EconomicCodeBox"/>
+                <TextBlock Text="شناسه ملی" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="NationalIdBox"/>
+                <TextBlock Text="تلفن" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="PhoneBox"/>
+                <TextBlock Text="آدرس" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="AddressBox"/>
+                <TextBlock Text="سرمایه اولیه (ریال)" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="CapitalBox" Text="0"/>
+                <TextBlock Text="سال مالی (شمسی، مثال: 1405)" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="JYearBox" Text="1405"/>
+                <TextBlock Text="موجودی اولیه صندوق (ریال)" Style="{StaticResource FormLabel}"/>
+                <TextBox x:Name="OpeningCashBox" Text="0"/>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="ذخیره و شروع" Click="OnSave" IsDefault="True" MinWidth="120" Margin="0,0,8,0"/>
+                <Button Content="فعلاً انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="100"/>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>
