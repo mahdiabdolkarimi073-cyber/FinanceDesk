@@ -729,8 +729,8 @@ public partial class MainWindow
         public AccountOffsetListRow Row { get; } = row;
         public string NumberText => PersianNumberHelper.ToPersianDigits(Row.Entity.OffsetNumber.ToString());
         public string DateText => BankHelper.FormatJalali(Row.Entity.Date);
-        public string FirstPartyName => Row.FirstPartyName;
-        public string SecondPartyName => Row.SecondPartyName;
+        public string FirstPartyName => Row.PartyOneName;
+        public string SecondPartyName => Row.PartyTwoName;
         public string AmountText => PersianNumberHelper.FormatMoney(Row.Entity.Amount);
         public string LineCount => PersianNumberHelper.ToPersianDigits(Row.LineCount.ToString());
         public string DocNumberText => Row.DocumentNumber.HasValue ? PersianNumberHelper.ToPersianDigits(Row.DocumentNumber.Value.ToString()) : "—";

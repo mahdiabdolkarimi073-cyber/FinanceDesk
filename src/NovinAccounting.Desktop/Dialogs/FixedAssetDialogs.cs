@@ -32,7 +32,7 @@ public sealed class AssetGroupManageDialog : Window
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
 
-        foreach (var a in new AccountService(dbPath).GetAccounts(fiscalYearId).Where(a => !a.IsGroup && (a.Type == AccountType.Asset || a.Code.StartsWith("14"))).OrderBy(a => a.Code))
+        foreach (var a in new AccountService(dbPath).GetAll(fiscalYearId).Where(a => !a.IsGroup && (a.Type == AccountType.Asset || a.Code.StartsWith("14"))).OrderBy(a => a.Code))
             _ledgerBox.Items.Add(new VoucherComboOption<Account> { Value = a, Label = $"{a.Code} — {a.Name}" });
         var defAcc = _ledgerBox.Items.OfType<VoucherComboOption<Account>>().FirstOrDefault(o => o.Value.Code == "1410");
         if (defAcc is not null) _ledgerBox.SelectedItem = defAcc;

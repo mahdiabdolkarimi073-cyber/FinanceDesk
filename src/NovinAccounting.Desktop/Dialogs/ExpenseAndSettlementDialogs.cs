@@ -54,7 +54,7 @@ public sealed class ExpenseCategoryManageDialog : Window
             }
         };
 
-        var accounts = new AccountService(dbPath).GetAccounts(fiscalYearId)
+        var accounts = new AccountService(dbPath).GetAll(fiscalYearId)
             .Where(a => !a.IsGroup && (a.Type == AccountType.Expense || a.Code.StartsWith("5")))
             .OrderBy(a => a.Code).ToList();
         foreach (var a in accounts)
@@ -808,7 +808,7 @@ public sealed class AccountOffsetDetailsDialog : Window
         var o = details.Offset;
         var hdrBlock = new TextBlock
         {
-            Text = $"شماره: {PersianNumberHelper.ToPersianDigits(o.OffsetNumber.ToString())}   |   تاریخ: {BankHelper.FormatJalali(o.Date)}   |   مبلغ: {PersianNumberHelper.FormatMoneyRial(o.Amount)}\nطرف اول: {details.FirstPartyName}   |   طرف دوم: {details.SecondPartyName}   |   وضعیت: {(o.IsCancelled ? "ابطال‌شده" : "تأییدشده")}",
+            Text = $"شماره: {PersianNumberHelper.ToPersianDigits(o.OffsetNumber.ToString())}   |   تاریخ: {BankHelper.FormatJalali(o.Date)}   |   مبلغ: {PersianNumberHelper.FormatMoneyRial(o.Amount)}\nطرف اول: {details.PartyOneName}   |   طرف دوم: {details.PartyTwoName}   |   وضعیت: {(o.IsCancelled ? "ابطال‌شده" : "تأییدشده")}",
             FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10),
         };
         Grid.SetRow(hdrBlock, 0);

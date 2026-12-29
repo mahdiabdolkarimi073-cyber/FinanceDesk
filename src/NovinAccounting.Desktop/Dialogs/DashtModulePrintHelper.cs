@@ -93,11 +93,11 @@ public static class DashtModulePrintHelper
 
         if (rows.Count == 0)
         {
-            rows.Add(new[] { "۱", details.FirstPartyName, "کاهش مطالبه (بستانکار)", "تهاتر کلی", o.Description, PersianNumberHelper.FormatMoney(o.Amount) });
-            rows.Add(new[] { "۲", details.SecondPartyName, "کاهش بدهی (بدهکار)", "تهاتر کلی", o.Description, PersianNumberHelper.FormatMoney(o.Amount) });
+            rows.Add(new[] { "۱", details.PartyOneName, "کاهش مطالبه (بستانکار)", "تهاتر کلی", o.Description, PersianNumberHelper.FormatMoney(o.Amount) });
+            rows.Add(new[] { "۲", details.PartyTwoName, "کاهش بدهی (بدهکار)", "تهاتر کلی", o.Description, PersianNumberHelper.FormatMoney(o.Amount) });
         }
 
-        var subtitle = $"تاریخ: {BankHelper.FormatJalali(o.Date)} | طرف اول: {details.FirstPartyName} | طرف دوم: {details.SecondPartyName} | وضعیت: {(o.IsCancelled ? "ابطال‌شده" : "تأییدشده")}"
+        var subtitle = $"تاریخ: {BankHelper.FormatJalali(o.Date)} | طرف اول: {details.PartyOneName} | طرف دوم: {details.PartyTwoName} | وضعیت: {(o.IsCancelled ? "ابطال‌شده" : "تأییدشده")}"
                        + (details.DocumentNumber.HasValue ? $" | سند حسابداری: {PersianNumberHelper.ToPersianDigits(details.DocumentNumber.Value.ToString())}" : "");
         var footer = $"مبلغ کل تهاتر: {PersianNumberHelper.FormatMoneyRial(o.Amount)}";
         BankPrintHelper.ShowTableReportPreview(owner, company,
