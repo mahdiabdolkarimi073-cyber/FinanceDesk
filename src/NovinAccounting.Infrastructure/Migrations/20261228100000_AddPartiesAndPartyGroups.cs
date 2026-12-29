@@ -11,6 +11,8 @@ namespace NovinAccounting.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
+
             migrationBuilder.CreateTable(
                 name: "PartyGroups",
                 columns: table => new
@@ -122,58 +124,6 @@ namespace NovinAccounting.Infrastructure.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.AddColumn<bool>(
-                name: "AllowCheckReceipt",
-                table: "Customers",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "CreditLimitBehavior",
-                table: "Customers",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: 1);
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsActive",
-                table: "Customers",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "PartyId",
-                table: "Customers",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsActive",
-                table: "Suppliers",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "PartyId",
-                table: "Suppliers",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "PartyId",
-                table: "DocumentLines",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "SellerPartyId",
-                table: "SalesInvoices",
-                type: "INTEGER",
-                nullable: true);
-
             migrationBuilder.CreateIndex(
                 name: "IX_PartyGroups_Code",
                 table: "PartyGroups",
@@ -216,77 +166,115 @@ namespace NovinAccounting.Infrastructure.Migrations
                 table: "PartyPhones",
                 column: "PartyId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Customers_PartyId",
-                table: "Customers",
-                column: "PartyId");
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_Customers" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Customers" PRIMARY KEY AUTOINCREMENT,
+                    "Code" TEXT NOT NULL,
+                    "Name" TEXT NOT NULL,
+                    "Phone" TEXT NULL,
+                    "Address" TEXT NULL,
+                    "EconomicCode" TEXT NULL,
+                    "CreditLimit" TEXT NOT NULL,
+                    "ReceivableAccountId" INTEGER NOT NULL,
+                    "AllowCheckReceipt" INTEGER NOT NULL DEFAULT 1,
+                    "CreditLimitBehavior" INTEGER NOT NULL DEFAULT 1,
+                    "IsActive" INTEGER NOT NULL DEFAULT 1,
+                    "PartyId" INTEGER NULL,
+                    CONSTRAINT "FK_Customers_Accounts_ReceivableAccountId" FOREIGN KEY ("ReceivableAccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_Customers_Parties_PartyId" FOREIGN KEY ("PartyId") REFERENCES "Parties" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_Customers" ("Id", "Code", "Name", "Phone", "Address", "EconomicCode", "CreditLimit", "ReceivableAccountId", "AllowCheckReceipt", "CreditLimitBehavior", "IsActive", "PartyId")
+                SELECT "Id", "Code", "Name", "Phone", "Address", "EconomicCode", "CreditLimit", "ReceivableAccountId", 1, 1, 1, NULL FROM "Customers";
+                DROP TABLE "Customers";
+                ALTER TABLE "__ef_new_Customers" RENAME TO "Customers";
+                CREATE UNIQUE INDEX "IX_Customers_Code" ON "Customers" ("Code");
+                CREATE INDEX "IX_Customers_PartyId" ON "Customers" ("PartyId");
+                CREATE INDEX "IX_Customers_ReceivableAccountId" ON "Customers" ("ReceivableAccountId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Suppliers_PartyId",
-                table: "Suppliers",
-                column: "PartyId");
+                CREATE TABLE "__ef_new_Suppliers" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Suppliers" PRIMARY KEY AUTOINCREMENT,
+                    "Code" TEXT NOT NULL,
+                    "Name" TEXT NOT NULL,
+                    "Phone" TEXT NULL,
+                    "Address" TEXT NULL,
+                    "EconomicCode" TEXT NULL,
+                    "PayableAccountId" INTEGER NOT NULL,
+                    "IsActive" INTEGER NOT NULL DEFAULT 1,
+                    "PartyId" INTEGER NULL,
+                    CONSTRAINT "FK_Suppliers_Accounts_PayableAccountId" FOREIGN KEY ("PayableAccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_Suppliers_Parties_PartyId" FOREIGN KEY ("PartyId") REFERENCES "Parties" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_Suppliers" ("Id", "Code", "Name", "Phone", "Address", "EconomicCode", "PayableAccountId", "IsActive", "PartyId")
+                SELECT "Id", "Code", "Name", "Phone", "Address", "EconomicCode", "PayableAccountId", 1, NULL FROM "Suppliers";
+                DROP TABLE "Suppliers";
+                ALTER TABLE "__ef_new_Suppliers" RENAME TO "Suppliers";
+                CREATE UNIQUE INDEX "IX_Suppliers_Code" ON "Suppliers" ("Code");
+                CREATE INDEX "IX_Suppliers_PartyId" ON "Suppliers" ("PartyId");
+                CREATE INDEX "IX_Suppliers_PayableAccountId" ON "Suppliers" ("PayableAccountId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_DocumentLines_PartyId",
-                table: "DocumentLines",
-                column: "PartyId");
+                CREATE TABLE "__ef_new_DocumentLines" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_DocumentLines" PRIMARY KEY AUTOINCREMENT,
+                    "DocumentId" INTEGER NOT NULL,
+                    "AccountId" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "Debit" TEXT NOT NULL,
+                    "Credit" TEXT NOT NULL,
+                    "CustomerId" INTEGER NULL,
+                    "SupplierId" INTEGER NULL,
+                    "PartyId" INTEGER NULL,
+                    CONSTRAINT "FK_DocumentLines_Accounts_AccountId" FOREIGN KEY ("AccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_DocumentLines_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_DocumentLines_Documents_DocumentId" FOREIGN KEY ("DocumentId") REFERENCES "Documents" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_DocumentLines_Parties_PartyId" FOREIGN KEY ("PartyId") REFERENCES "Parties" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_DocumentLines_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_DocumentLines" ("Id", "DocumentId", "AccountId", "Description", "Debit", "Credit", "CustomerId", "SupplierId", "PartyId")
+                SELECT "Id", "DocumentId", "AccountId", "Description", "Debit", "Credit", "CustomerId", "SupplierId", NULL FROM "DocumentLines";
+                DROP TABLE "DocumentLines";
+                ALTER TABLE "__ef_new_DocumentLines" RENAME TO "DocumentLines";
+                CREATE INDEX "IX_DocumentLines_AccountId" ON "DocumentLines" ("AccountId");
+                CREATE INDEX "IX_DocumentLines_CustomerId" ON "DocumentLines" ("CustomerId");
+                CREATE INDEX "IX_DocumentLines_DocumentId" ON "DocumentLines" ("DocumentId");
+                CREATE INDEX "IX_DocumentLines_PartyId" ON "DocumentLines" ("PartyId");
+                CREATE INDEX "IX_DocumentLines_SupplierId" ON "DocumentLines" ("SupplierId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_SalesInvoices_SellerPartyId",
-                table: "SalesInvoices",
-                column: "SellerPartyId");
+                CREATE TABLE "__ef_new_SalesInvoices" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_SalesInvoices" PRIMARY KEY AUTOINCREMENT,
+                    "InvoiceNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "CustomerId" INTEGER NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Status" INTEGER NOT NULL,
+                    "CashAccountId" INTEGER NOT NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    "Discount" TEXT NOT NULL,
+                    "TaxRate" TEXT NOT NULL,
+                    "TaxAmount" TEXT NOT NULL,
+                    "ShippingCost" TEXT NOT NULL,
+                    "DiscountPercent" TEXT NOT NULL DEFAULT '0.0',
+                    "SaleTypeId" INTEGER NULL,
+                    "SellerPartyId" INTEGER NULL,
+                    CONSTRAINT "FK_SalesInvoices_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_SalesInvoices_Parties_SellerPartyId" FOREIGN KEY ("SellerPartyId") REFERENCES "Parties" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_SalesInvoices_SaleTypes_SaleTypeId" FOREIGN KEY ("SaleTypeId") REFERENCES "SaleTypes" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_SalesInvoices" ("Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent", "SaleTypeId", "SellerPartyId")
+                SELECT "Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent", "SaleTypeId", NULL FROM "SalesInvoices";
+                DROP TABLE "SalesInvoices";
+                ALTER TABLE "__ef_new_SalesInvoices" RENAME TO "SalesInvoices";
+                CREATE INDEX "IX_SalesInvoices_CustomerId" ON "SalesInvoices" ("CustomerId");
+                CREATE UNIQUE INDEX "IX_SalesInvoices_InvoiceNumber" ON "SalesInvoices" ("InvoiceNumber");
+                CREATE INDEX "IX_SalesInvoices_SaleTypeId" ON "SalesInvoices" ("SaleTypeId");
+                CREATE INDEX "IX_SalesInvoices_SellerPartyId" ON "SalesInvoices" ("SellerPartyId");
+                """);
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Customers_Parties_PartyId",
-                table: "Customers",
-                column: "PartyId",
-                principalTable: "Parties",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Suppliers_Parties_PartyId",
-                table: "Suppliers",
-                column: "PartyId",
-                principalTable: "Parties",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_DocumentLines_Parties_PartyId",
-                table: "DocumentLines",
-                column: "PartyId",
-                principalTable: "Parties",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_SalesInvoices_Parties_SellerPartyId",
-                table: "SalesInvoices",
-                column: "SellerPartyId",
-                principalTable: "Parties",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Customers_Parties_PartyId",
-                table: "Customers");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_Suppliers_Parties_PartyId",
-                table: "Suppliers");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_DocumentLines_Parties_PartyId",
-                table: "DocumentLines");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_SalesInvoices_Parties_SellerPartyId",
-                table: "SalesInvoices");
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
             migrationBuilder.DropTable(
                 name: "PartyBankAccounts");
@@ -300,53 +288,93 @@ namespace NovinAccounting.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "PartyGroups");
 
-            migrationBuilder.DropIndex(
-                name: "IX_Customers_PartyId",
-                table: "Customers");
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_Customers" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Customers" PRIMARY KEY AUTOINCREMENT,
+                    "Code" TEXT NOT NULL,
+                    "Name" TEXT NOT NULL,
+                    "Phone" TEXT NULL,
+                    "Address" TEXT NULL,
+                    "EconomicCode" TEXT NULL,
+                    "CreditLimit" TEXT NOT NULL,
+                    "ReceivableAccountId" INTEGER NOT NULL,
+                    CONSTRAINT "FK_Customers_Accounts_ReceivableAccountId" FOREIGN KEY ("ReceivableAccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_Customers" ("Id", "Code", "Name", "Phone", "Address", "EconomicCode", "CreditLimit", "ReceivableAccountId")
+                SELECT "Id", "Code", "Name", "Phone", "Address", "EconomicCode", "CreditLimit", "ReceivableAccountId" FROM "Customers";
+                DROP TABLE "Customers";
+                ALTER TABLE "__ef_new_Customers" RENAME TO "Customers";
+                CREATE UNIQUE INDEX "IX_Customers_Code" ON "Customers" ("Code");
+                CREATE INDEX "IX_Customers_ReceivableAccountId" ON "Customers" ("ReceivableAccountId");
 
-            migrationBuilder.DropIndex(
-                name: "IX_Suppliers_PartyId",
-                table: "Suppliers");
+                CREATE TABLE "__ef_new_Suppliers" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Suppliers" PRIMARY KEY AUTOINCREMENT,
+                    "Code" TEXT NOT NULL,
+                    "Name" TEXT NOT NULL,
+                    "Phone" TEXT NULL,
+                    "Address" TEXT NULL,
+                    "EconomicCode" TEXT NULL,
+                    "PayableAccountId" INTEGER NOT NULL,
+                    CONSTRAINT "FK_Suppliers_Accounts_PayableAccountId" FOREIGN KEY ("PayableAccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_Suppliers" ("Id", "Code", "Name", "Phone", "Address", "EconomicCode", "PayableAccountId")
+                SELECT "Id", "Code", "Name", "Phone", "Address", "EconomicCode", "PayableAccountId" FROM "Suppliers";
+                DROP TABLE "Suppliers";
+                ALTER TABLE "__ef_new_Suppliers" RENAME TO "Suppliers";
+                CREATE UNIQUE INDEX "IX_Suppliers_Code" ON "Suppliers" ("Code");
+                CREATE INDEX "IX_Suppliers_PayableAccountId" ON "Suppliers" ("PayableAccountId");
 
-            migrationBuilder.DropIndex(
-                name: "IX_DocumentLines_PartyId",
-                table: "DocumentLines");
+                CREATE TABLE "__ef_new_DocumentLines" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_DocumentLines" PRIMARY KEY AUTOINCREMENT,
+                    "DocumentId" INTEGER NOT NULL,
+                    "AccountId" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "Debit" TEXT NOT NULL,
+                    "Credit" TEXT NOT NULL,
+                    "CustomerId" INTEGER NULL,
+                    "SupplierId" INTEGER NULL,
+                    CONSTRAINT "FK_DocumentLines_Accounts_AccountId" FOREIGN KEY ("AccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_DocumentLines_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_DocumentLines_Documents_DocumentId" FOREIGN KEY ("DocumentId") REFERENCES "Documents" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_DocumentLines_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_DocumentLines" ("Id", "DocumentId", "AccountId", "Description", "Debit", "Credit", "CustomerId", "SupplierId")
+                SELECT "Id", "DocumentId", "AccountId", "Description", "Debit", "Credit", "CustomerId", "SupplierId" FROM "DocumentLines";
+                DROP TABLE "DocumentLines";
+                ALTER TABLE "__ef_new_DocumentLines" RENAME TO "DocumentLines";
+                CREATE INDEX "IX_DocumentLines_AccountId" ON "DocumentLines" ("AccountId");
+                CREATE INDEX "IX_DocumentLines_CustomerId" ON "DocumentLines" ("CustomerId");
+                CREATE INDEX "IX_DocumentLines_DocumentId" ON "DocumentLines" ("DocumentId");
+                CREATE INDEX "IX_DocumentLines_SupplierId" ON "DocumentLines" ("SupplierId");
 
-            migrationBuilder.DropIndex(
-                name: "IX_SalesInvoices_SellerPartyId",
-                table: "SalesInvoices");
+                CREATE TABLE "__ef_new_SalesInvoices" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_SalesInvoices" PRIMARY KEY AUTOINCREMENT,
+                    "InvoiceNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "CustomerId" INTEGER NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Status" INTEGER NOT NULL,
+                    "CashAccountId" INTEGER NOT NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    "Discount" TEXT NOT NULL,
+                    "TaxRate" TEXT NOT NULL,
+                    "TaxAmount" TEXT NOT NULL,
+                    "ShippingCost" TEXT NOT NULL,
+                    "DiscountPercent" TEXT NOT NULL DEFAULT '0.0',
+                    "SaleTypeId" INTEGER NULL,
+                    CONSTRAINT "FK_SalesInvoices_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_SalesInvoices_SaleTypes_SaleTypeId" FOREIGN KEY ("SaleTypeId") REFERENCES "SaleTypes" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_SalesInvoices" ("Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent", "SaleTypeId")
+                SELECT "Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent", "SaleTypeId" FROM "SalesInvoices";
+                DROP TABLE "SalesInvoices";
+                ALTER TABLE "__ef_new_SalesInvoices" RENAME TO "SalesInvoices";
+                CREATE INDEX "IX_SalesInvoices_CustomerId" ON "SalesInvoices" ("CustomerId");
+                CREATE UNIQUE INDEX "IX_SalesInvoices_InvoiceNumber" ON "SalesInvoices" ("InvoiceNumber");
+                CREATE INDEX "IX_SalesInvoices_SaleTypeId" ON "SalesInvoices" ("SaleTypeId");
+                """);
 
-            migrationBuilder.DropColumn(
-                name: "AllowCheckReceipt",
-                table: "Customers");
-
-            migrationBuilder.DropColumn(
-                name: "CreditLimitBehavior",
-                table: "Customers");
-
-            migrationBuilder.DropColumn(
-                name: "IsActive",
-                table: "Customers");
-
-            migrationBuilder.DropColumn(
-                name: "PartyId",
-                table: "Customers");
-
-            migrationBuilder.DropColumn(
-                name: "IsActive",
-                table: "Suppliers");
-
-            migrationBuilder.DropColumn(
-                name: "PartyId",
-                table: "Suppliers");
-
-            migrationBuilder.DropColumn(
-                name: "PartyId",
-                table: "DocumentLines");
-
-            migrationBuilder.DropColumn(
-                name: "SellerPartyId",
-                table: "SalesInvoices");
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
     }
 }

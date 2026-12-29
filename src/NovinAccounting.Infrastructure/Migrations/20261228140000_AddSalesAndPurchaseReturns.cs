@@ -11,43 +11,7 @@ namespace NovinAccounting.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "SupplierId",
-                table: "Receipts",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "PurchaseReturnId",
-                table: "Receipts",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsCancelled",
-                table: "Receipts",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: false);
-
-            migrationBuilder.AddColumn<int>(
-                name: "CustomerId",
-                table: "Payments",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "SalesReturnId",
-                table: "Payments",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsCancelled",
-                table: "Payments",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: false);
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
             migrationBuilder.CreateTable(
                 name: "Warehouses",
@@ -358,26 +322,6 @@ namespace NovinAccounting.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Receipts_SupplierId",
-                table: "Receipts",
-                column: "SupplierId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Receipts_PurchaseReturnId",
-                table: "Receipts",
-                column: "PurchaseReturnId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Payments_CustomerId",
-                table: "Payments",
-                column: "CustomerId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Payments_SalesReturnId",
-                table: "Payments",
-                column: "SalesReturnId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Warehouses_Code",
                 table: "Warehouses",
                 column: "Code",
@@ -495,33 +439,78 @@ namespace NovinAccounting.Infrastructure.Migrations
                 table: "PurchaseReturnSettlements",
                 column: "TreasuryAccountId");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Receipts_Suppliers_SupplierId",
-                table: "Receipts",
-                column: "SupplierId",
-                principalTable: "Suppliers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_Receipts" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Receipts" PRIMARY KEY AUTOINCREMENT,
+                    "ReceiptNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "TreasuryAccountId" INTEGER NOT NULL,
+                    "Amount" TEXT NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "CustomerId" INTEGER NULL,
+                    "SalesInvoiceId" INTEGER NULL,
+                    "CheckId" INTEGER NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    "SupplierId" INTEGER NULL,
+                    "PurchaseReturnId" INTEGER NULL,
+                    "IsCancelled" INTEGER NOT NULL DEFAULT 0,
+                    CONSTRAINT "FK_Receipts_Checks_CheckId" FOREIGN KEY ("CheckId") REFERENCES "Checks" ("Id"),
+                    CONSTRAINT "FK_Receipts_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id"),
+                    CONSTRAINT "FK_Receipts_SalesInvoices_SalesInvoiceId" FOREIGN KEY ("SalesInvoiceId") REFERENCES "SalesInvoices" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_Receipts_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_Receipts_TreasuryAccounts_TreasuryAccountId" FOREIGN KEY ("TreasuryAccountId") REFERENCES "TreasuryAccounts" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_Receipts" ("Id", "ReceiptNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "CustomerId", "SalesInvoiceId", "CheckId", "FiscalYearId", "SupplierId", "PurchaseReturnId", "IsCancelled")
+                SELECT "Id", "ReceiptNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "CustomerId", "SalesInvoiceId", "CheckId", "FiscalYearId", NULL, NULL, 0 FROM "Receipts";
+                DROP TABLE "Receipts";
+                ALTER TABLE "__ef_new_Receipts" RENAME TO "Receipts";
+                CREATE INDEX "IX_Receipts_CheckId" ON "Receipts" ("CheckId");
+                CREATE INDEX "IX_Receipts_CustomerId" ON "Receipts" ("CustomerId");
+                CREATE INDEX "IX_Receipts_PurchaseReturnId" ON "Receipts" ("PurchaseReturnId");
+                CREATE UNIQUE INDEX "IX_Receipts_ReceiptNumber" ON "Receipts" ("ReceiptNumber");
+                CREATE INDEX "IX_Receipts_SalesInvoiceId" ON "Receipts" ("SalesInvoiceId");
+                CREATE INDEX "IX_Receipts_SupplierId" ON "Receipts" ("SupplierId");
+                CREATE INDEX "IX_Receipts_TreasuryAccountId" ON "Receipts" ("TreasuryAccountId");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Payments_Customers_CustomerId",
-                table: "Payments",
-                column: "CustomerId",
-                principalTable: "Customers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+                CREATE TABLE "__ef_new_Payments" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Payments" PRIMARY KEY AUTOINCREMENT,
+                    "PaymentNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "TreasuryAccountId" INTEGER NOT NULL,
+                    "Amount" TEXT NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "SupplierId" INTEGER NULL,
+                    "PurchaseInvoiceId" INTEGER NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    "CustomerId" INTEGER NULL,
+                    "SalesReturnId" INTEGER NULL,
+                    "IsCancelled" INTEGER NOT NULL DEFAULT 0,
+                    CONSTRAINT "FK_Payments_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_Payments_PurchaseInvoices_PurchaseInvoiceId" FOREIGN KEY ("PurchaseInvoiceId") REFERENCES "PurchaseInvoices" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_Payments_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id"),
+                    CONSTRAINT "FK_Payments_TreasuryAccounts_TreasuryAccountId" FOREIGN KEY ("TreasuryAccountId") REFERENCES "TreasuryAccounts" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_Payments" ("Id", "PaymentNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "SupplierId", "PurchaseInvoiceId", "FiscalYearId", "CustomerId", "SalesReturnId", "IsCancelled")
+                SELECT "Id", "PaymentNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "SupplierId", "PurchaseInvoiceId", "FiscalYearId", NULL, NULL, 0 FROM "Payments";
+                DROP TABLE "Payments";
+                ALTER TABLE "__ef_new_Payments" RENAME TO "Payments";
+                CREATE INDEX "IX_Payments_CustomerId" ON "Payments" ("CustomerId");
+                CREATE UNIQUE INDEX "IX_Payments_PaymentNumber" ON "Payments" ("PaymentNumber");
+                CREATE INDEX "IX_Payments_PurchaseInvoiceId" ON "Payments" ("PurchaseInvoiceId");
+                CREATE INDEX "IX_Payments_SalesReturnId" ON "Payments" ("SalesReturnId");
+                CREATE INDEX "IX_Payments_SupplierId" ON "Payments" ("SupplierId");
+                CREATE INDEX "IX_Payments_TreasuryAccountId" ON "Payments" ("TreasuryAccountId");
+                """);
+
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Receipts_Suppliers_SupplierId",
-                table: "Receipts");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_Payments_Customers_CustomerId",
-                table: "Payments");
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
             migrationBuilder.DropTable(
                 name: "PurchaseReturnLines");
@@ -547,45 +536,60 @@ namespace NovinAccounting.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "Warehouses");
 
-            migrationBuilder.DropIndex(
-                name: "IX_Receipts_SupplierId",
-                table: "Receipts");
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_Receipts" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Receipts" PRIMARY KEY AUTOINCREMENT,
+                    "ReceiptNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "TreasuryAccountId" INTEGER NOT NULL,
+                    "Amount" TEXT NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "CustomerId" INTEGER NULL,
+                    "SalesInvoiceId" INTEGER NULL,
+                    "CheckId" INTEGER NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    CONSTRAINT "FK_Receipts_Checks_CheckId" FOREIGN KEY ("CheckId") REFERENCES "Checks" ("Id"),
+                    CONSTRAINT "FK_Receipts_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id"),
+                    CONSTRAINT "FK_Receipts_SalesInvoices_SalesInvoiceId" FOREIGN KEY ("SalesInvoiceId") REFERENCES "SalesInvoices" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_Receipts_TreasuryAccounts_TreasuryAccountId" FOREIGN KEY ("TreasuryAccountId") REFERENCES "TreasuryAccounts" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_Receipts" ("Id", "ReceiptNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "CustomerId", "SalesInvoiceId", "CheckId", "FiscalYearId")
+                SELECT "Id", "ReceiptNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "CustomerId", "SalesInvoiceId", "CheckId", "FiscalYearId" FROM "Receipts";
+                DROP TABLE "Receipts";
+                ALTER TABLE "__ef_new_Receipts" RENAME TO "Receipts";
+                CREATE INDEX "IX_Receipts_CheckId" ON "Receipts" ("CheckId");
+                CREATE INDEX "IX_Receipts_CustomerId" ON "Receipts" ("CustomerId");
+                CREATE UNIQUE INDEX "IX_Receipts_ReceiptNumber" ON "Receipts" ("ReceiptNumber");
+                CREATE INDEX "IX_Receipts_SalesInvoiceId" ON "Receipts" ("SalesInvoiceId");
+                CREATE INDEX "IX_Receipts_TreasuryAccountId" ON "Receipts" ("TreasuryAccountId");
 
-            migrationBuilder.DropIndex(
-                name: "IX_Receipts_PurchaseReturnId",
-                table: "Receipts");
+                CREATE TABLE "__ef_new_Payments" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Payments" PRIMARY KEY AUTOINCREMENT,
+                    "PaymentNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "TreasuryAccountId" INTEGER NOT NULL,
+                    "Amount" TEXT NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "SupplierId" INTEGER NULL,
+                    "PurchaseInvoiceId" INTEGER NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    CONSTRAINT "FK_Payments_PurchaseInvoices_PurchaseInvoiceId" FOREIGN KEY ("PurchaseInvoiceId") REFERENCES "PurchaseInvoices" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_Payments_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id"),
+                    CONSTRAINT "FK_Payments_TreasuryAccounts_TreasuryAccountId" FOREIGN KEY ("TreasuryAccountId") REFERENCES "TreasuryAccounts" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_Payments" ("Id", "PaymentNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "SupplierId", "PurchaseInvoiceId", "FiscalYearId")
+                SELECT "Id", "PaymentNumber", "Date", "TreasuryAccountId", "Amount", "Type", "Description", "SupplierId", "PurchaseInvoiceId", "FiscalYearId" FROM "Payments";
+                DROP TABLE "Payments";
+                ALTER TABLE "__ef_new_Payments" RENAME TO "Payments";
+                CREATE UNIQUE INDEX "IX_Payments_PaymentNumber" ON "Payments" ("PaymentNumber");
+                CREATE INDEX "IX_Payments_PurchaseInvoiceId" ON "Payments" ("PurchaseInvoiceId");
+                CREATE INDEX "IX_Payments_SupplierId" ON "Payments" ("SupplierId");
+                CREATE INDEX "IX_Payments_TreasuryAccountId" ON "Payments" ("TreasuryAccountId");
+                """);
 
-            migrationBuilder.DropIndex(
-                name: "IX_Payments_CustomerId",
-                table: "Payments");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Payments_SalesReturnId",
-                table: "Payments");
-
-            migrationBuilder.DropColumn(
-                name: "SupplierId",
-                table: "Receipts");
-
-            migrationBuilder.DropColumn(
-                name: "PurchaseReturnId",
-                table: "Receipts");
-
-            migrationBuilder.DropColumn(
-                name: "IsCancelled",
-                table: "Receipts");
-
-            migrationBuilder.DropColumn(
-                name: "CustomerId",
-                table: "Payments");
-
-            migrationBuilder.DropColumn(
-                name: "SalesReturnId",
-                table: "Payments");
-
-            migrationBuilder.DropColumn(
-                name: "IsCancelled",
-                table: "Payments");
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
     }
 }

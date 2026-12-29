@@ -10,71 +10,61 @@ namespace NovinAccounting.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "CustomerId",
-                table: "DocumentLines",
-                type: "INTEGER",
-                nullable: true);
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
-            migrationBuilder.AddColumn<int>(
-                name: "SupplierId",
-                table: "DocumentLines",
-                type: "INTEGER",
-                nullable: true);
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_DocumentLines" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_DocumentLines" PRIMARY KEY AUTOINCREMENT,
+                    "DocumentId" INTEGER NOT NULL,
+                    "AccountId" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "Debit" TEXT NOT NULL,
+                    "Credit" TEXT NOT NULL,
+                    "CustomerId" INTEGER NULL,
+                    "SupplierId" INTEGER NULL,
+                    CONSTRAINT "FK_DocumentLines_Accounts_AccountId" FOREIGN KEY ("AccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_DocumentLines_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE SET NULL,
+                    CONSTRAINT "FK_DocumentLines_Documents_DocumentId" FOREIGN KEY ("DocumentId") REFERENCES "Documents" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_DocumentLines_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_DocumentLines" ("Id", "DocumentId", "AccountId", "Description", "Debit", "Credit", "CustomerId", "SupplierId")
+                SELECT "Id", "DocumentId", "AccountId", "Description", "Debit", "Credit", NULL, NULL FROM "DocumentLines";
+                DROP TABLE "DocumentLines";
+                ALTER TABLE "__ef_new_DocumentLines" RENAME TO "DocumentLines";
+                CREATE INDEX "IX_DocumentLines_AccountId" ON "DocumentLines" ("AccountId");
+                CREATE INDEX "IX_DocumentLines_CustomerId" ON "DocumentLines" ("CustomerId");
+                CREATE INDEX "IX_DocumentLines_DocumentId" ON "DocumentLines" ("DocumentId");
+                CREATE INDEX "IX_DocumentLines_SupplierId" ON "DocumentLines" ("SupplierId");
+                """);
 
-            migrationBuilder.CreateIndex(
-                name: "IX_DocumentLines_CustomerId",
-                table: "DocumentLines",
-                column: "CustomerId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_DocumentLines_SupplierId",
-                table: "DocumentLines",
-                column: "SupplierId");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_DocumentLines_Customers_CustomerId",
-                table: "DocumentLines",
-                column: "CustomerId",
-                principalTable: "Customers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_DocumentLines_Suppliers_SupplierId",
-                table: "DocumentLines",
-                column: "SupplierId",
-                principalTable: "Suppliers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_DocumentLines_Customers_CustomerId",
-                table: "DocumentLines");
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_DocumentLines_Suppliers_SupplierId",
-                table: "DocumentLines");
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_DocumentLines" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_DocumentLines" PRIMARY KEY AUTOINCREMENT,
+                    "DocumentId" INTEGER NOT NULL,
+                    "AccountId" INTEGER NOT NULL,
+                    "Description" TEXT NOT NULL,
+                    "Debit" TEXT NOT NULL,
+                    "Credit" TEXT NOT NULL,
+                    CONSTRAINT "FK_DocumentLines_Accounts_AccountId" FOREIGN KEY ("AccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_DocumentLines_Documents_DocumentId" FOREIGN KEY ("DocumentId") REFERENCES "Documents" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_DocumentLines" ("Id", "DocumentId", "AccountId", "Description", "Debit", "Credit")
+                SELECT "Id", "DocumentId", "AccountId", "Description", "Debit", "Credit" FROM "DocumentLines";
+                DROP TABLE "DocumentLines";
+                ALTER TABLE "__ef_new_DocumentLines" RENAME TO "DocumentLines";
+                CREATE INDEX "IX_DocumentLines_AccountId" ON "DocumentLines" ("AccountId");
+                CREATE INDEX "IX_DocumentLines_DocumentId" ON "DocumentLines" ("DocumentId");
+                """);
 
-            migrationBuilder.DropIndex(
-                name: "IX_DocumentLines_CustomerId",
-                table: "DocumentLines");
-
-            migrationBuilder.DropIndex(
-                name: "IX_DocumentLines_SupplierId",
-                table: "DocumentLines");
-
-            migrationBuilder.DropColumn(
-                name: "CustomerId",
-                table: "DocumentLines");
-
-            migrationBuilder.DropColumn(
-                name: "SupplierId",
-                table: "DocumentLines");
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
     }
 }

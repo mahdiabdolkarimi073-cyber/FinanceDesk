@@ -11,55 +11,7 @@ namespace NovinAccounting.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "BankId",
-                table: "TreasuryAccounts",
-                type: "INTEGER",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "Iban",
-                table: "TreasuryAccounts",
-                type: "TEXT",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "CardNumber",
-                table: "TreasuryAccounts",
-                type: "TEXT",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "BranchName",
-                table: "TreasuryAccounts",
-                type: "TEXT",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "AccountHolderName",
-                table: "TreasuryAccounts",
-                type: "TEXT",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "Description",
-                table: "TreasuryAccounts",
-                type: "TEXT",
-                nullable: true);
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsDefaultReceipt",
-                table: "TreasuryAccounts",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: false);
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsDefaultPayment",
-                table: "TreasuryAccounts",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: false);
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "ReferenceNumber",
@@ -261,11 +213,6 @@ namespace NovinAccounting.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_TreasuryAccounts_BankId",
-                table: "TreasuryAccounts",
-                column: "BankId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_BankTransactions_AccountingDocumentId",
                 table: "BankTransactions",
                 column: "AccountingDocumentId");
@@ -351,21 +298,43 @@ namespace NovinAccounting.Infrastructure.Migrations
                 table: "BankReconciliationEntries",
                 column: "TreasuryAccountId");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_TreasuryAccounts_Banks_BankId",
-                table: "TreasuryAccounts",
-                column: "BankId",
-                principalTable: "Banks",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_TreasuryAccounts" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_TreasuryAccounts" PRIMARY KEY AUTOINCREMENT,
+                    "Name" TEXT NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "BankName" TEXT NULL,
+                    "AccountNumber" TEXT NULL,
+                    "OpeningBalance" TEXT NOT NULL,
+                    "IsActive" INTEGER NOT NULL,
+                    "LedgerAccountId" INTEGER NOT NULL,
+                    "BankId" INTEGER NULL,
+                    "Iban" TEXT NULL,
+                    "CardNumber" TEXT NULL,
+                    "BranchName" TEXT NULL,
+                    "AccountHolderName" TEXT NULL,
+                    "Description" TEXT NULL,
+                    "IsDefaultReceipt" INTEGER NOT NULL DEFAULT 0,
+                    "IsDefaultPayment" INTEGER NOT NULL DEFAULT 0,
+                    CONSTRAINT "FK_TreasuryAccounts_Accounts_LedgerAccountId" FOREIGN KEY ("LedgerAccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_TreasuryAccounts_Banks_BankId" FOREIGN KEY ("BankId") REFERENCES "Banks" ("Id") ON DELETE RESTRICT
+                );
+                INSERT INTO "__ef_new_TreasuryAccounts" ("Id", "Name", "Type", "BankName", "AccountNumber", "OpeningBalance", "IsActive", "LedgerAccountId", "BankId", "Iban", "CardNumber", "BranchName", "AccountHolderName", "Description", "IsDefaultReceipt", "IsDefaultPayment")
+                SELECT "Id", "Name", "Type", "BankName", "AccountNumber", "OpeningBalance", "IsActive", "LedgerAccountId", NULL, NULL, NULL, NULL, NULL, NULL, 0, 0 FROM "TreasuryAccounts";
+                DROP TABLE "TreasuryAccounts";
+                ALTER TABLE "__ef_new_TreasuryAccounts" RENAME TO "TreasuryAccounts";
+                CREATE INDEX "IX_TreasuryAccounts_BankId" ON "TreasuryAccounts" ("BankId");
+                CREATE INDEX "IX_TreasuryAccounts_LedgerAccountId" ON "TreasuryAccounts" ("LedgerAccountId");
+                CREATE UNIQUE INDEX "IX_TreasuryAccounts_Name" ON "TreasuryAccounts" ("Name");
+                """);
+
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_TreasuryAccounts_Banks_BankId",
-                table: "TreasuryAccounts");
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
             migrationBuilder.DropTable(
                 name: "BankReconciliationEntries");
@@ -379,41 +348,25 @@ namespace NovinAccounting.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "Banks");
 
-            migrationBuilder.DropIndex(
-                name: "IX_TreasuryAccounts_BankId",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "BankId",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "Iban",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "CardNumber",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "BranchName",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "AccountHolderName",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "Description",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "IsDefaultReceipt",
-                table: "TreasuryAccounts");
-
-            migrationBuilder.DropColumn(
-                name: "IsDefaultPayment",
-                table: "TreasuryAccounts");
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_TreasuryAccounts" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_TreasuryAccounts" PRIMARY KEY AUTOINCREMENT,
+                    "Name" TEXT NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "BankName" TEXT NULL,
+                    "AccountNumber" TEXT NULL,
+                    "OpeningBalance" TEXT NOT NULL,
+                    "IsActive" INTEGER NOT NULL,
+                    "LedgerAccountId" INTEGER NOT NULL,
+                    CONSTRAINT "FK_TreasuryAccounts_Accounts_LedgerAccountId" FOREIGN KEY ("LedgerAccountId") REFERENCES "Accounts" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_TreasuryAccounts" ("Id", "Name", "Type", "BankName", "AccountNumber", "OpeningBalance", "IsActive", "LedgerAccountId")
+                SELECT "Id", "Name", "Type", "BankName", "AccountNumber", "OpeningBalance", "IsActive", "LedgerAccountId" FROM "TreasuryAccounts";
+                DROP TABLE "TreasuryAccounts";
+                ALTER TABLE "__ef_new_TreasuryAccounts" RENAME TO "TreasuryAccounts";
+                CREATE INDEX "IX_TreasuryAccounts_LedgerAccountId" ON "TreasuryAccounts" ("LedgerAccountId");
+                CREATE UNIQUE INDEX "IX_TreasuryAccounts_Name" ON "TreasuryAccounts" ("Name");
+                """);
 
             migrationBuilder.DropColumn(
                 name: "ReferenceNumber",
@@ -430,6 +383,8 @@ namespace NovinAccounting.Infrastructure.Migrations
             migrationBuilder.DropColumn(
                 name: "AttachmentPath",
                 table: "Payments");
+
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
     }
 }

@@ -11,6 +11,8 @@ namespace NovinAccounting.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
+
             migrationBuilder.AddColumn<int>(
                 name: "SaleTypeId",
                 table: "SalesInvoices",
@@ -204,11 +206,6 @@ namespace NovinAccounting.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_SalesInvoices_SaleTypeId",
-                table: "SalesInvoices",
-                column: "SaleTypeId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_DiscountRuleCustomers_CustomerId",
                 table: "DiscountRuleCustomers",
                 column: "CustomerId");
@@ -269,21 +266,41 @@ namespace NovinAccounting.Infrastructure.Migrations
                 column: "SlotNumber",
                 unique: true);
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_SalesInvoices_SaleTypes_SaleTypeId",
-                table: "SalesInvoices",
-                column: "SaleTypeId",
-                principalTable: "SaleTypes",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_SalesInvoices" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_SalesInvoices" PRIMARY KEY AUTOINCREMENT,
+                    "InvoiceNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "CustomerId" INTEGER NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Status" INTEGER NOT NULL,
+                    "CashAccountId" INTEGER NOT NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    "Discount" TEXT NOT NULL,
+                    "TaxRate" TEXT NOT NULL,
+                    "TaxAmount" TEXT NOT NULL,
+                    "ShippingCost" TEXT NOT NULL,
+                    "DiscountPercent" TEXT NOT NULL DEFAULT '0.0',
+                    "SaleTypeId" INTEGER NULL,
+                    CONSTRAINT "FK_SalesInvoices_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE CASCADE,
+                    CONSTRAINT "FK_SalesInvoices_SaleTypes_SaleTypeId" FOREIGN KEY ("SaleTypeId") REFERENCES "SaleTypes" ("Id") ON DELETE SET NULL
+                );
+                INSERT INTO "__ef_new_SalesInvoices" ("Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent", "SaleTypeId")
+                SELECT "Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent", "SaleTypeId" FROM "SalesInvoices";
+                DROP TABLE "SalesInvoices";
+                ALTER TABLE "__ef_new_SalesInvoices" RENAME TO "SalesInvoices";
+                CREATE INDEX "IX_SalesInvoices_CustomerId" ON "SalesInvoices" ("CustomerId");
+                CREATE UNIQUE INDEX "IX_SalesInvoices_InvoiceNumber" ON "SalesInvoices" ("InvoiceNumber");
+                CREATE INDEX "IX_SalesInvoices_SaleTypeId" ON "SalesInvoices" ("SaleTypeId");
+                """);
+
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_SalesInvoices_SaleTypes_SaleTypeId",
-                table: "SalesInvoices");
+            migrationBuilder.Sql("PRAGMA foreign_keys = OFF;", suppressTransaction: true);
 
             migrationBuilder.DropTable(
                 name: "DiscountRuleCustomers");
@@ -306,13 +323,30 @@ namespace NovinAccounting.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "SaleTypes");
 
-            migrationBuilder.DropIndex(
-                name: "IX_SalesInvoices_SaleTypeId",
-                table: "SalesInvoices");
-
-            migrationBuilder.DropColumn(
-                name: "SaleTypeId",
-                table: "SalesInvoices");
+            migrationBuilder.Sql("""
+                CREATE TABLE "__ef_new_SalesInvoices" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_SalesInvoices" PRIMARY KEY AUTOINCREMENT,
+                    "InvoiceNumber" INTEGER NOT NULL,
+                    "Date" TEXT NOT NULL,
+                    "CustomerId" INTEGER NOT NULL,
+                    "Type" INTEGER NOT NULL,
+                    "Status" INTEGER NOT NULL,
+                    "CashAccountId" INTEGER NOT NULL,
+                    "FiscalYearId" INTEGER NOT NULL,
+                    "Discount" TEXT NOT NULL,
+                    "TaxRate" TEXT NOT NULL,
+                    "TaxAmount" TEXT NOT NULL,
+                    "ShippingCost" TEXT NOT NULL,
+                    "DiscountPercent" TEXT NOT NULL DEFAULT '0.0',
+                    CONSTRAINT "FK_SalesInvoices_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE CASCADE
+                );
+                INSERT INTO "__ef_new_SalesInvoices" ("Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent")
+                SELECT "Id", "InvoiceNumber", "Date", "CustomerId", "Type", "Status", "CashAccountId", "FiscalYearId", "Discount", "TaxRate", "TaxAmount", "ShippingCost", "DiscountPercent" FROM "SalesInvoices";
+                DROP TABLE "SalesInvoices";
+                ALTER TABLE "__ef_new_SalesInvoices" RENAME TO "SalesInvoices";
+                CREATE INDEX "IX_SalesInvoices_CustomerId" ON "SalesInvoices" ("CustomerId");
+                CREATE UNIQUE INDEX "IX_SalesInvoices_InvoiceNumber" ON "SalesInvoices" ("InvoiceNumber");
+                """);
 
             migrationBuilder.DropColumn(
                 name: "AppliedDiscountRuleId",
@@ -321,6 +355,8 @@ namespace NovinAccounting.Infrastructure.Migrations
             migrationBuilder.DropColumn(
                 name: "AppliedDiscountTitle",
                 table: "SalesInvoiceLines");
+
+            migrationBuilder.Sql("PRAGMA foreign_keys = ON;", suppressTransaction: true);
         }
     }
 }
