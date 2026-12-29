@@ -988,12 +988,19 @@ public partial class MainWindow : Window
         if (list is not null) SuppliersGrid.ItemsSource = list;
     }
 
-    private static void PopulateWarehouseFilter(ComboBox combo, List<Warehouse> warehouses)
+    private static void PopulateWarehouseFilter(ComboBox combo, List<Warehouse>? warehouses)
     {
         var prevId = (combo.SelectedItem as PartyFilterOption)?.Id;
         var opts = new List<PartyFilterOption> { new() { Id = null, Label = "همه انبارها" } };
-        foreach (var w in warehouses.OrderByDescending(x => x.IsDefault).ThenBy(x => x.Name))
-            opts.Add(new PartyFilterOption { Id = w.Id, Label = w.Name });
+        if (warehouses is not null)
+        {
+            foreach (var w in warehouses
+                         .OrderByDescending(x => !x.IsScrapWarehouse && x.Code == "WH-01")
+                         .ThenBy(x => x.IsScrapWarehouse)
+                         .ThenBy(x => x.Code)
+                         .ThenBy(x => x.Name))
+                opts.Add(new PartyFilterOption { Id = w.Id, Label = w.Name });
+        }
         combo.ItemsSource = opts;
         combo.SelectedItem = (prevId.HasValue ? opts.FirstOrDefault(o => o.Id == prevId.Value) : null) ?? opts[0];
     }

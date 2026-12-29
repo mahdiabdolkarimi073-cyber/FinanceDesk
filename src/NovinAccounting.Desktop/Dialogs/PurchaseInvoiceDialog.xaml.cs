@@ -199,7 +199,12 @@ public partial class PurchaseInvoiceDialog : Window
         _warehouseOptions = new List<WarehouseOption> { new() { Id = null, Label = "انبار پیش‌فرض" } };
         if (warehouses is not null)
         {
-            foreach (var w in warehouses.Where(w => w.IsActive).OrderByDescending(w => w.IsDefault).ThenBy(w => w.Name))
+            foreach (var w in warehouses
+                         .Where(w => w.IsActive)
+                         .OrderByDescending(w => !w.IsScrapWarehouse && w.Code == "WH-01")
+                         .ThenBy(w => w.IsScrapWarehouse)
+                         .ThenBy(w => w.Code)
+                         .ThenBy(w => w.Name))
                 _warehouseOptions.Add(new WarehouseOption { Id = w.Id, Label = w.Name });
         }
 
