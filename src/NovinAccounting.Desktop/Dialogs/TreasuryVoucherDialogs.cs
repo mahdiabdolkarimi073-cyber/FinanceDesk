@@ -106,7 +106,7 @@ public sealed class PaymentTypeDialog : Window
         Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
 
         var accounts = new AccountService(dbPath).GetAll(fiscalYearId).Where(a => !a.IsGroup && a.IsActive).OrderBy(a => a.Code).ToList();
-        var parties = new PartyService(dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName).ToList();
+        var parties = new PartyService(dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName).ToList();
 
         _categoryBox.Items.Add(new VoucherComboOption<PaymentOperationCategory> { Value = PaymentOperationCategory.Payment, Label = "پرداخت" });
         _categoryBox.Items.Add(new VoucherComboOption<PaymentOperationCategory> { Value = PaymentOperationCategory.Receipt, Label = "دریافت" });
@@ -370,7 +370,7 @@ public sealed class ReceiptVoucherDialog : Window
         _loading = true;
         _receiptTypes = new PaymentOperationTypeService(_dbPath).GetForReceipt(activeOnly: true);
         _allAccounts = new TreasuryService(_dbPath).GetAccounts().Where(t => t.IsActive).OrderBy(t => t.Type).ThenBy(t => t.Name).ToList();
-        _parties = new PartyService(_dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName).ToList();
+        _parties = new PartyService(_dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName).ToList();
         _terminals = _posService.GetTerminals(includeInactive: false);
 
         _numberBox.Text = (_editing?.ReceiptNumber ?? _voucherService.GetNextReceiptNumber()).ToString();
@@ -1020,7 +1020,7 @@ public sealed class PaymentVoucherDialog : Window
         _loading = true;
         _paymentTypes = new PaymentOperationTypeService(_dbPath).GetForPayment(includeTransfers: _editing is null, activeOnly: true);
         _allAccounts = new TreasuryService(_dbPath).GetAccounts().Where(t => t.IsActive).OrderBy(t => t.Type).ThenBy(t => t.Name).ToList();
-        _parties = new PartyService(_dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName).ToList();
+        _parties = new PartyService(_dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName).ToList();
 
         _numberBox.Text = (_editing?.PaymentNumber ?? _voucherService.GetNextPaymentNumber()).ToString();
         _dateBox.Text = VoucherLabels.FormatJalali(_editing?.Date ?? DateTime.Today);

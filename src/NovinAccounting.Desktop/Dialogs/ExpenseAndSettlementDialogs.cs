@@ -227,7 +227,7 @@ public sealed class ExpenseSheetDialog : Window
 
         _partyBox.Items.Clear();
         _partyBox.Items.Add(new VoucherComboOption<Party?> { Value = null, Label = "— بدون طرف حساب —" });
-        foreach (var p in new PartyService(_dbPath).GetAll(includeInactive: false).OrderBy(x => x.DisplayName))
+        foreach (var p in new PartyService(_dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(x => x.DisplayName))
             _partyBox.Items.Add(new VoucherComboOption<Party?> { Value = p, Label = $"{p.Code} — {p.DisplayName}" });
         _partyBox.SelectedIndex = 0;
 
@@ -596,7 +596,7 @@ public sealed class AccountOffsetDialog : Window
         _dateBox.Text = BankUiUtil.ToJalaliInput(DateTime.Today);
 
         _loading = true;
-        var parties = new PartyService(dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName).ToList();
+        var parties = new PartyService(dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName).ToList();
         foreach (var p in parties)
         {
             _party1Box.Items.Add(new VoucherComboOption<Party> { Value = p, Label = $"{p.Code} — {p.DisplayName}" });

@@ -181,7 +181,7 @@ public sealed class FixedAssetDialog : Window
         if (_groupBox.Items.Count > 0) _groupBox.SelectedIndex = 0;
 
         _vendorBox.Items.Add(new VoucherComboOption<Party?> { Value = null, Label = "— اختیاری (برای خرید نقدی) —" });
-        foreach (var p in new PartyService(dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName))
+        foreach (var p in new PartyService(dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName))
             _vendorBox.Items.Add(new VoucherComboOption<Party?> { Value = p, Label = $"{p.Code} — {p.DisplayName}" });
         _vendorBox.SelectedIndex = 0;
 
@@ -423,7 +423,7 @@ public sealed class FixedAssetDisposalDialog : Window
         _reasonBox.SelectedIndex = 0;
 
         _buyerBox.Items.Add(new VoucherComboOption<Party?> { Value = null, Label = "— اختیاری —" });
-        foreach (var p in new PartyService(dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName))
+        foreach (var p in new PartyService(dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName))
             _buyerBox.Items.Add(new VoucherComboOption<Party?> { Value = p, Label = $"{p.Code} — {p.DisplayName}" });
         _buyerBox.SelectedIndex = 0;
 

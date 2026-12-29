@@ -239,51 +239,93 @@ public static class VoucherPrintHelper
 
     private static Block BuildHeader(Company company, string title, int number, DateTime date, int? docNo, bool isCancelled, string? cancelReason)
     {
-        var table = new Table { CellSpacing = 0, Margin = new Thickness(0, 0, 0, 14) };
-        table.Columns.Add(new TableColumn { Width = new GridLength(110) });
-        table.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
-        table.Columns.Add(new TableColumn { Width = new GridLength(180) });
-        var rg = new TableRowGroup();
-        var row = new TableRow();
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
 
-        var logoCell = new TableCell { VerticalAlignment = VerticalAlignment.Center };
+        FrameworkElement logoElement;
         try
         {
-            var img = new Image
+            logoElement = new Image
             {
                 Source = new BitmapImage(new Uri("pack://application:,,,/Assets/Images/novinbin-logo.png")),
                 Height = 46,
                 Stretch = Stretch.Uniform,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
             };
-            logoCell.Blocks.Add(new BlockUIContainer(img));
         }
-        catch { logoCell.Blocks.Add(new Paragraph(new Run("NovinBin")) { FontWeight = FontWeights.Bold }); }
-
-        var titleCell = new TableCell { VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
-        titleCell.Blocks.Add(new Paragraph(new Run(string.IsNullOrWhiteSpace(company.Name) ? "NovinBin" : company.Name)) { FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 2) });
-        titleCell.Blocks.Add(new Paragraph(new Run(title)) { FontSize = 16, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)), Margin = new Thickness(0) });
-        if (isCancelled)
-            titleCell.Blocks.Add(new Paragraph(new Run($"[ ابطال‌شده{(string.IsNullOrWhiteSpace(cancelReason) ? "" : $" — {cancelReason}")} ]")) { FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = Brushes.Crimson, Margin = new Thickness(0, 4, 0, 0) });
-
-        var metaCell = new TableCell { VerticalAlignment = VerticalAlignment.Center };
-        var mp = new Paragraph { Margin = new Thickness(0), LineHeight = 19, FontSize = 10.5 };
-        mp.Inlines.Add(new Run($"شماره رسید: {PersianNumberHelper.ToPersianDigits(number.ToString())}\n"));
-        mp.Inlines.Add(new Run($"تاریخ: {VoucherLabels.FormatJalali(date)}\n"));
-        mp.Inlines.Add(new Run($"شماره سند حسابداری: {(docNo.HasValue ? PersianNumberHelper.ToPersianDigits(docNo.Value.ToString()) : "—")}"));
-        metaCell.Blocks.Add(mp);
-
-        row.Cells.Add(logoCell);
-        row.Cells.Add(titleCell);
-        row.Cells.Add(metaCell);
-        rg.Rows.Add(row);
-        table.RowGroups.Add(rg);
-        return new Section(table)
+        catch
         {
+            logoElement = new TextBlock
+            {
+                Text = "NovinBin",
+                FontWeight = FontWeights.Bold,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+        }
+        Grid.SetColumn(logoElement, 0);
+        grid.Children.Add(logoElement);
+
+        var titleStack = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        titleStack.Children.Add(new TextBlock
+        {
+            Text = string.IsNullOrWhiteSpace(company.Name) ? "NovinBin" : company.Name,
+            FontSize = 14,
+            FontWeight = FontWeights.Bold,
+            TextAlignment = TextAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 2),
+        });
+        titleStack.Children.Add(new TextBlock
+        {
+            Text = title,
+            FontSize = 16,
+            FontWeight = FontWeights.Bold,
+            Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+            TextAlignment = TextAlignment.Center,
+        });
+        if (isCancelled)
+        {
+            titleStack.Children.Add(new TextBlock
+            {
+                Text = $"[ ابطال‌شده{(string.IsNullOrWhiteSpace(cancelReason) ? "" : $" — {cancelReason}")} ]",
+                FontSize = 11.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = Brushes.Crimson,
+                TextAlignment = TextAlignment.Center,
+                Margin = new Thickness(0, 4, 0, 0),
+            });
+        }
+        Grid.SetColumn(titleStack, 1);
+        grid.Children.Add(titleStack);
+
+        var metaText = new TextBlock
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            LineHeight = 19,
+            FontSize = 10.5,
+            Text = $"شماره رسید: {PersianNumberHelper.ToPersianDigits(number.ToString())}\n"
+                 + $"تاریخ: {VoucherLabels.FormatJalali(date)}\n"
+                 + $"شماره سند حسابداری: {(docNo.HasValue ? PersianNumberHelper.ToPersianDigits(docNo.Value.ToString()) : "—")}",
+        };
+        Grid.SetColumn(metaText, 2);
+        grid.Children.Add(metaText);
+
+        var border = new Border
+        {
+            Child = grid,
             BorderBrush = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
             BorderThickness = new Thickness(0, 0, 0, 2),
             Padding = new Thickness(0, 0, 0, 8),
             Margin = new Thickness(0, 0, 0, 12),
         };
+        return new BlockUIContainer(border) { Margin = new Thickness(0, 0, 0, 14) };
     }
 
     private static Paragraph SectionHeading(string text) => new(new Run(text))

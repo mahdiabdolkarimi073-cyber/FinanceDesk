@@ -41,7 +41,7 @@ public sealed class CashierProfileDialog : Window
         if (_cashBoxCombo.Items.Count > 0) _cashBoxCombo.SelectedIndex = 0;
 
         _partyBox.Items.Add(new VoucherComboOption<Party?> { Value = null, Label = "— اختیاری —" });
-        foreach (var p in new PartyService(dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName))
+        foreach (var p in new PartyService(dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName))
             _partyBox.Items.Add(new VoucherComboOption<Party?> { Value = p, Label = $"{p.Code} — {p.DisplayName}" });
         _partyBox.SelectedIndex = 0;
 
@@ -459,7 +459,7 @@ public sealed class OpeningCheckDialog : Window
         _kindBox.SelectionChanged += (_, _) => RebuildStatusOptions();
         RebuildStatusOptions();
 
-        foreach (var p in new PartyService(dbPath).GetAll(includeInactive: false).OrderBy(p => p.DisplayName))
+        foreach (var p in new PartyService(dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName))
             _partyBox.Items.Add(new VoucherComboOption<Party> { Value = p, Label = $"{p.Code} — {p.DisplayName}" });
         if (_partyBox.Items.Count > 0) _partyBox.SelectedIndex = 0;
 

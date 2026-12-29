@@ -71,7 +71,7 @@ internal static class BankUiUtil
         };
     }
 
-    public static DataGridTextColumn Col(string header, string bindingPath, double width = 120, bool isStar = false)
+    public static DataGridTextColumn Col(string header, string bindingPath, double width = 120, bool isStar = false, bool readOnly = false)
     {
         return new DataGridTextColumn
         {
@@ -79,6 +79,7 @@ internal static class BankUiUtil
             Binding = new Binding(bindingPath),
             Width = isStar ? new DataGridLength(1, DataGridLengthUnitType.Star) : new DataGridLength(width),
             MinWidth = isStar ? Math.Max(120, width) : 50,
+            IsReadOnly = readOnly,
         };
     }
 }
