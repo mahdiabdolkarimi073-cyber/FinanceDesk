@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "16S13rjvANU=",
+  "dgSpecHash": "CHGD0Y5FsZY=",
   "success": true,
-  "projectFilePath": "/home/project/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj",
+  "projectFilePath": "/app/applet/windows-app/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj",
   "expectedPackageFiles": [],
   "logs": []
 }

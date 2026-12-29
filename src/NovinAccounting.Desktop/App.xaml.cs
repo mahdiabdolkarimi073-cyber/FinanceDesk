@@ -13,6 +13,8 @@ public partial class App : System.Windows.Application
     public static string DatabasePath { get; } = NovinDbContext.GetDefaultDbPath();
     public static string CurrentUsername { get; set; } = "admin";
 
+    private static readonly object LogLock = new();
+    private const long MaxLogBytes = 5 * 1024 * 1024;
     private Mutex? _singleInstanceMutex;
     private bool _ownsMutex;
     private bool _isShowingError;
@@ -67,6 +69,16 @@ public partial class App : System.Windows.Application
         }
 
         CurrentUsername = login.AuthenticatedUsername;
+
+        if (login.InitialPasswordForChange is not null)
+        {
+            var changePass = new Dialogs.ChangePasswordDialog(login.AuthenticatedUsername, login.InitialPasswordForChange);
+            if (changePass.ShowDialog() != true)
+            {
+                Shutdown(0);
+                return;
+            }
+        }
 
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
@@ -125,10 +137,19 @@ public partial class App : System.Windows.Application
         {
             var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var logDir = Path.Combine(appData, "NovinAccounting", "Logs");
-            Directory.CreateDirectory(logDir);
             var logPath = Path.Combine(logDir, "app.log");
             var entry = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{context}] {ex}\n\n";
-            File.AppendAllText(logPath, entry);
+            lock (LogLock)
+            {
+                Directory.CreateDirectory(logDir);
+                if (File.Exists(logPath) && new FileInfo(logPath).Length > MaxLogBytes)
+                {
+                    var rotated = Path.Combine(logDir, "app.log.old");
+                    if (File.Exists(rotated)) File.Delete(rotated);
+                    File.Move(logPath, rotated);
+                }
+                File.AppendAllText(logPath, entry);
+            }
         }
         catch
         {

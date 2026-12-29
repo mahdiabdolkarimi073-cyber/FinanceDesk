@@ -41,7 +41,7 @@ public class JournalLineVm : INotifyPropertyChanged
 public partial class JournalEntryDialog : Window
 {
     public DateTime DocumentDate { get; private set; }
-    public string Description => DescriptionBox.Text.Trim();
+    public string Description { get; private set; } = "";
 
     private readonly ObservableCollection<JournalLineVm> _lines = new();
     private readonly List<Account> _accounts;
@@ -87,10 +87,10 @@ public partial class JournalEntryDialog : Window
         decimal totalDebit = 0m, totalCredit = 0m;
         foreach (var vm in _lines)
         {
-            decimal.TryParse(NormalizeAmount(vm.Debit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d);
-            decimal.TryParse(NormalizeAmount(vm.Credit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var c);
-            totalDebit += d;
-            totalCredit += c;
+            if (InputValidation.TryParseNonNegativeDecimal(vm.Debit, allowEmptyAsZero: true, out var d))
+                totalDebit += d;
+            if (InputValidation.TryParseNonNegativeDecimal(vm.Credit, allowEmptyAsZero: true, out var c))
+                totalCredit += c;
         }
         TotalDebitLabel.Text = $"جمع بدهکار: {PersianNumberHelper.FormatMoneyRial(totalDebit)}";
         TotalCreditLabel.Text = $"جمع بستانکار: {PersianNumberHelper.FormatMoneyRial(totalCredit)}";
@@ -106,38 +106,73 @@ public partial class JournalEntryDialog : Window
         {
             if (vm.SelectedAccount is null)
                 throw new InvalidOperationException("همه ردیف‌ها باید حساب داشته باشند.");
-            decimal.TryParse(NormalizeAmount(vm.Debit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var debit);
-            decimal.TryParse(NormalizeAmount(vm.Credit), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var credit);
+            if (!InputValidation.TryParseNonNegativeDecimal(vm.Debit, allowEmptyAsZero: true, out var debit))
+                throw new InvalidOperationException("مبلغ بدهکار نامعتبر است.");
+            if (!InputValidation.TryParseNonNegativeDecimal(vm.Credit, allowEmptyAsZero: true, out var credit))
+                throw new InvalidOperationException("مبلغ بستانکار نامعتبر است.");
+            if ((debit > 0m && credit > 0m) || (debit == 0m && credit == 0m))
+                throw new InvalidOperationException("در هر ردیف باید فقط یکی از مقادیر بدهکار یا بستانکار مثبت وارد شود.");
             result.Add(new AccountingEngine.JournalLine(vm.SelectedAccount.Id, debit, credit, Description));
         }
         return result;
     }
 
-    private static string NormalizeAmount(string input) =>
-        input.Replace('۰', '0').Replace('۱', '1').Replace('۲', '2').Replace('۳', '3').Replace('۴', '4')
-             .Replace('۵', '5').Replace('۶', '6').Replace('۷', '7').Replace('۸', '8').Replace('۹', '9')
-             .Replace(",", "").Replace("،", "").Trim();
-
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (!int.TryParse(NormalizeAmount(JYearBox.Text), out var y)
-            || !int.TryParse(NormalizeAmount(JMonthBox.Text), out var m)
-            || !int.TryParse(NormalizeAmount(JDayBox.Text), out var d))
+        if (!InputValidation.TryParseJalaliDate(JYearBox.Text, JMonthBox.Text, JDayBox.Text, out var docDate))
         {
             MessageBox.Show(this, "تاریخ نامعتبر است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        try { DocumentDate = PersianCalendarHelper.ToGregorian(y, m, d); }
-        catch
-        {
-            MessageBox.Show(this, "تاریخ نامعتبر است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        if (string.IsNullOrWhiteSpace(Description))
+        var description = DescriptionBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(description))
         {
             MessageBox.Show(this, "شرح سند الزامی است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        if (_lines.Count < 2)
+        {
+            MessageBox.Show(this, "سند باید حداقل دو ردیف داشته باشد.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        decimal totalDebit = 0m, totalCredit = 0m;
+        for (int i = 0; i < _lines.Count; i++)
+        {
+            var vm = _lines[i];
+            var rowNum = i + 1;
+            if (vm.SelectedAccount is null)
+            {
+                MessageBox.Show(this, $"حساب ردیف {rowNum} انتخاب نشده است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (!InputValidation.TryParseNonNegativeDecimal(vm.Debit, allowEmptyAsZero: true, out var debit))
+            {
+                MessageBox.Show(this, $"مبلغ بدهکار ردیف {rowNum} نامعتبر است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (!InputValidation.TryParseNonNegativeDecimal(vm.Credit, allowEmptyAsZero: true, out var credit))
+            {
+                MessageBox.Show(this, $"مبلغ بستانکار ردیف {rowNum} نامعتبر است.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if ((debit > 0m && credit > 0m) || (debit == 0m && credit == 0m))
+            {
+                MessageBox.Show(this, $"در ردیف {rowNum} باید دقیقاً یکی از بدهکار یا بستانکار مثبت باشد.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            totalDebit += debit;
+            totalCredit += credit;
+        }
+
+        if (totalDebit != totalCredit)
+        {
+            MessageBox.Show(this, "جمع بدهکار و بستانکار برابر نیست.", "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        DocumentDate = docDate;
+        Description = description;
         DialogResult = true;
     }
 }

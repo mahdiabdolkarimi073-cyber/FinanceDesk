@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-/home/project/src/NovinAccounting.Desktop/obj/Debug/net8.0-windows/
+/app/applet/windows-app/src/NovinAccounting.Desktop/obj/Debug/net8.0-windows/
 NovinAccounting.Desktop
 none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP
-/home/project/src/NovinAccounting.Desktop/App.xaml
-9-1698819643
+/app/applet/windows-app/src/NovinAccounting.Desktop/App.xaml
+10953185371
 
-11-25228634
-220790675202
-Dialogs/AccountPickDialog.xaml;Dialogs/JournalEntryDialog.xaml;Dialogs/PurchaseInvoiceDialog.xaml;Dialogs/SalesInvoiceDialog.xaml;Dialogs/SetupWizard.xaml;Dialogs/SimpleInputWindow.xaml;MainWindow.xaml;Themes/Colors.xaml;Themes/Styles.xaml;
+131076230739
+220-1523492248
+Dialogs/AccountPickDialog.xaml;Dialogs/JournalEntryDialog.xaml;Dialogs/LoginDialog.xaml;Dialogs/PurchaseInvoiceDialog.xaml;Dialogs/SalesInvoiceDialog.xaml;Dialogs/SetupWizard.xaml;Dialogs/SimpleInputWindow.xaml;MainWindow.xaml;Themes/Colors.xaml;Themes/Styles.xaml;
 
 False
 

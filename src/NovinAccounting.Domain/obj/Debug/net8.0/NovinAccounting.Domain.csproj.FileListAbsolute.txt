@@ -9,3 +9,15 @@
 /home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/refint/NovinAccounting.Domain.dll
 /home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.pdb
 /home/project/src/NovinAccounting.Domain/obj/Debug/net8.0/ref/NovinAccounting.Domain.dll
+/app/applet/windows-app/src/NovinAccounting.Domain/bin/Debug/net8.0/NovinAccounting.Domain.deps.json
+/app/applet/windows-app/src/NovinAccounting.Domain/bin/Debug/net8.0/NovinAccounting.Domain.dll
+/app/applet/windows-app/src/NovinAccounting.Domain/bin/Debug/net8.0/NovinAccounting.Domain.pdb
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.AssemblyInfoInputs.cache
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.AssemblyInfo.cs
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.csproj.CoreCompileInputs.cache
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.sourcelink.json
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.dll
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/refint/NovinAccounting.Domain.dll
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/NovinAccounting.Domain.pdb
+/app/applet/windows-app/src/NovinAccounting.Domain/obj/Debug/net8.0/ref/NovinAccounting.Domain.dll

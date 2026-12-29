@@ -8,7 +8,6 @@ namespace NovinAccounting.Desktop.Dialogs;
 // Reusable simple input window built from code (fields constructed dynamically).
 public partial class SimpleInputWindow : Window
 {
-    private readonly List<(string Label, Func<FrameworkElement> Control, Action<FrameworkElement> Read)> _fields = new();
     private readonly List<FrameworkElement> _controls = new();
 
     public SimpleInputWindow(string title)
@@ -64,39 +63,47 @@ public partial class SimpleInputWindow : Window
 
     public string Text(int index) => (_controls[index] is StackPanel p && p.Children[1] is TextBox tb) ? tb.Text : "";
 
-    public DateTime GetJalaliDate(int index)
+    protected bool TryGetJalaliDate(int index, out DateTime date)
     {
+        date = default;
+        if (index < 0 || index >= _controls.Count) return false;
         var panel = (StackPanel)_controls[index];
         var wrapper = (StackPanel)panel.Children[1];
         var stack = wrapper.Children[0] is StackPanel inner ? inner : wrapper;
-        var y = NormalizeDigits(((TextBox)stack.Children[0]).Text);
-        var m = NormalizeDigits(((TextBox)stack.Children[2]).Text);
-        var d = NormalizeDigits(((TextBox)stack.Children[4]).Text);
-        if (!int.TryParse(y, out var yy) || !int.TryParse(m, out var mm) || !int.TryParse(d, out var dd))
+        if (stack.Children.Count < 5
+            || stack.Children[0] is not TextBox yBox
+            || stack.Children[2] is not TextBox mBox
+            || stack.Children[4] is not TextBox dBox)
+            return false;
+
+        return InputValidation.TryParseJalaliDate(yBox.Text, mBox.Text, dBox.Text, out date);
+    }
+
+    public DateTime GetJalaliDate(int index)
+    {
+        if (!TryGetJalaliDate(index, out var date))
             throw new InvalidOperationException("تاریخ نامعتبر است.");
-        return PersianCalendarHelper.ToGregorian(yy, mm, dd);
+        return date;
     }
 
-    public decimal Decimal(int index)
-    {
-        var normalized = NormalizeDigits(Text(index)).Replace(",", "").Replace("،", "").Trim();
-        return decimal.TryParse(normalized, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0m;
-    }
+    protected bool TryGetNonNegativeDecimal(int index, bool allowEmptyAsZero, out decimal value) =>
+        InputValidation.TryParseNonNegativeDecimal(Text(index), allowEmptyAsZero, out value);
 
-    public int Int(int index)
-    {
-        var normalized = NormalizeDigits(Text(index)).Replace(",", "").Replace("،", "").Trim();
-        return int.TryParse(normalized, out var v) ? v : 0;
-    }
+    protected bool TryGetPositiveDecimal(int index, out decimal value) =>
+        InputValidation.TryParsePositiveDecimal(Text(index), out value);
 
-    private static string NormalizeDigits(string input) =>
-        input.Replace('۰', '0').Replace('۱', '1').Replace('۲', '2').Replace('۳', '3').Replace('۴', '4')
-             .Replace('۵', '5').Replace('۶', '6').Replace('۷', '7').Replace('۸', '8').Replace('۹', '9');
+    public decimal Decimal(int index) =>
+        InputValidation.TryParseDecimal(Text(index), out var v) ? v : 0m;
+
+    public int Int(int index) =>
+        InputValidation.TryParseInt(Text(index), out var v) ? v : 0;
 
     public T Combo<T>(int index, IReadOnlyList<T> items) where T : class
     {
         var panel = (StackPanel)_controls[index];
         var cb = (ComboBox)panel.Children[1];
+        if (cb.SelectedIndex < 0 || cb.SelectedIndex >= items.Count)
+            throw new InvalidOperationException("یک گزینه معتبر انتخاب کنید.");
         return items[cb.SelectedIndex];
     }
 
@@ -107,5 +114,19 @@ public partial class SimpleInputWindow : Window
         return cb.SelectedIndex;
     }
 
-    private void OnSave(object sender, RoutedEventArgs e) => DialogResult = true;
+    protected virtual string? ValidateInput() => null;
+
+    protected virtual void CacheValues() { }
+
+    private void OnSave(object sender, RoutedEventArgs e)
+    {
+        var error = ValidateInput();
+        if (!string.IsNullOrEmpty(error))
+        {
+            MessageBox.Show(this, error, "خطا", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        CacheValues();
+        DialogResult = true;
+    }
 }

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NovinAccounting.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a1e4c60ca8b5b0c45a9cd6d5392c508cb83a6b58")]
 [assembly: System.Reflection.AssemblyProductAttribute("NovinAccounting.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NovinAccounting.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -9,6 +9,6 @@ build_property.PlatformNeutralAssembly =
 build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = NovinAccounting.Desktop
-build_property.ProjectDir = /home/project/src/NovinAccounting.Desktop/
+build_property.ProjectDir = /app/applet/windows-app/src/NovinAccounting.Desktop/
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 

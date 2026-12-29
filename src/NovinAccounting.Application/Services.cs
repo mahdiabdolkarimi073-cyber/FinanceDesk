@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using NovinAccounting.Domain.Entities;
 using NovinAccounting.Domain.Services;
@@ -7,6 +8,9 @@ namespace NovinAccounting.Application;
 
 public class DatabaseInitializationService
 {
+    public const string BaselineMigrationId = "20261227060815_InitialBaseline";
+    private const string EfProductVersion = "8.0.11";
+
     private readonly string _dbPath;
 
     public DatabaseInitializationService() : this(NovinDbContext.GetDefaultDbPath()) { }
@@ -14,17 +18,222 @@ public class DatabaseInitializationService
     public DatabaseInitializationService(string dbPath) => _dbPath = dbPath;
 
     public string DatabasePath => _dbPath;
+    public string? LastBackupPath { get; private set; }
 
     public void Initialize()
     {
+        var dir = Path.GetDirectoryName(_dbPath);
+        if (!string.IsNullOrEmpty(dir))
+            Directory.CreateDirectory(dir);
+
+        var fileExisted = File.Exists(_dbPath) && new FileInfo(_dbPath).Length > 0;
+        var hasLegacyTables = false;
+        var hasMigrationHistory = false;
+
+        if (fileExisted)
+        {
+            (hasLegacyTables, hasMigrationHistory) = InspectDatabaseState(_dbPath);
+        }
+
+        if (hasLegacyTables && !hasMigrationHistory)
+        {
+            LastBackupPath = CreateBackup();
+            StampBaselineMigration(_dbPath);
+        }
+
         using var db = new NovinDbContext(_dbPath);
-        db.Database.EnsureCreated();
+        if (hasMigrationHistory && db.Database.GetPendingMigrations().Any())
+        {
+            LastBackupPath = CreateBackup();
+        }
+
+        db.Database.Migrate();
         try { db.ApplyPragmas(); } catch { /* Non-fatal on restricted filesystems */ }
+
+        BackfillDocumentLineParties(db);
+
+        foreach (var fyId in db.FiscalYears.Select(f => f.Id).ToList())
+        {
+            FiscalYearService.EnsureStandardAccounts(db, fyId);
+            AssetGroupService.EnsureDefaultGroups(db, fyId);
+        }
+
+        PriceListService.EnsureDefaultSaleTypes(db);
+        PartyService.EnsureExistingPartiesSynced(db);
+        ReturnHelper.EnsureDefaultWarehouses(db);
+        BankHelper.EnsureDefaultBanks(db);
+        CashierService.EnsureCentralCashBoxDefault(db);
+
         if (!db.Companies.Any())
         {
             db.Companies.Add(new Company { Name = "شرکت من", IsConfigured = false });
             db.SaveChanges();
         }
+    }
+
+    public string CreateBackup(string? destinationPath = null)
+    {
+        var backupPath = destinationPath
+            ?? $"{_dbPath}.backup-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.bak";
+
+        using var source = new SqliteConnection($"Data Source={_dbPath}");
+        source.Open();
+        using var destination = new SqliteConnection($"Data Source={backupPath}");
+        destination.Open();
+        source.BackupDatabase(destination);
+        return backupPath;
+    }
+
+    private static (bool HasLegacyTables, bool HasMigrationHistory) InspectDatabaseState(string dbPath)
+    {
+        using var conn = new SqliteConnection($"Data Source={dbPath};Mode=ReadOnly");
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT name FROM sqlite_master WHERE type='table';";
+        using var reader = cmd.ExecuteReader();
+        var tables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while (reader.Read())
+            tables.Add(reader.GetString(0));
+        return (tables.Contains("Companies"), tables.Contains("__EFMigrationsHistory"));
+    }
+
+    private static void StampBaselineMigration(string dbPath)
+    {
+        using var conn = new SqliteConnection($"Data Source={dbPath}");
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+                "MigrationId" TEXT NOT NULL CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY,
+                "ProductVersion" TEXT NOT NULL
+            );
+            INSERT OR IGNORE INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+            VALUES ($id, $ver);
+            """;
+        cmd.Parameters.AddWithValue("$id", BaselineMigrationId);
+        cmd.Parameters.AddWithValue("$ver", EfProductVersion);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// Idempotently populates CustomerId/SupplierId on legacy document lines using exact FK references
+    /// from the source entities (never by fragile substring matching on Description).
+    /// </summary>
+    public static void BackfillDocumentLineParties(NovinDbContext db)
+    {
+        var docs = db.Documents
+            .Include(d => d.Lines)
+            .Where(d => d.Lines.Any(l => l.CustomerId == null && l.SupplierId == null))
+            .ToList();
+        if (docs.Count == 0) return;
+
+        var salesCustomers = db.SalesInvoices.ToDictionary(s => s.Id, s => s.CustomerId);
+        var purchaseSuppliers = db.PurchaseInvoices.ToDictionary(p => p.Id, p => p.SupplierId);
+        var salesReturnCustomers = db.SalesReturns.ToDictionary(r => r.Id, r => r.CustomerId);
+        var purchaseReturnSuppliers = db.PurchaseReturns.ToDictionary(r => r.Id, r => r.SupplierId);
+        var receiptCustomers = db.Receipts.Where(r => r.CustomerId != null).ToDictionary(r => r.Id, r => r.CustomerId!.Value);
+        var paymentSuppliers = db.Payments.Where(p => p.SupplierId != null).ToDictionary(p => p.Id, p => p.SupplierId!.Value);
+        var checkParties = db.Checks.ToDictionary(c => c.Id, c => (c.CustomerId, c.SupplierId));
+        var customerArAccounts = db.Customers.Select(c => c.ReceivableAccountId).ToHashSet();
+        var supplierApAccounts = db.Suppliers.Select(s => s.PayableAccountId).ToHashSet();
+
+        var changed = false;
+
+        // Pass 1: non-reversal documents with explicit ReferenceType/ReferenceId.
+        foreach (var doc in docs.Where(d => d.ReversalOfDocumentId == null && d.ReferenceId != null))
+        {
+            var refId = doc.ReferenceId!.Value;
+            int? customerId = null;
+            int? supplierId = null;
+
+            switch (doc.ReferenceType)
+            {
+                case "SalesInvoice":
+                    if (salesCustomers.TryGetValue(refId, out var sc)) customerId = sc;
+                    break;
+                case "SalesReturn":
+                    if (salesReturnCustomers.TryGetValue(refId, out var src)) customerId = src;
+                    break;
+                case "Receipt":
+                    if (receiptCustomers.TryGetValue(refId, out var rc)) customerId = rc;
+                    break;
+                case "PurchaseInvoice":
+                    if (purchaseSuppliers.TryGetValue(refId, out var ps)) supplierId = ps;
+                    break;
+                case "PurchaseReturn":
+                    if (purchaseReturnSuppliers.TryGetValue(refId, out var prs)) supplierId = prs;
+                    break;
+                case "Payment":
+                    if (paymentSuppliers.TryGetValue(refId, out var psp)) supplierId = psp;
+                    break;
+                case "Check":
+                    if (checkParties.TryGetValue(refId, out var cp))
+                    {
+                        customerId = cp.CustomerId;
+                        supplierId = cp.SupplierId;
+                    }
+                    break;
+            }
+
+            if (customerId is null && supplierId is null) continue;
+
+            foreach (var line in doc.Lines)
+            {
+                if (line.CustomerId is not null || line.SupplierId is not null) continue;
+                if (customerId is not null && customerArAccounts.Contains(line.AccountId))
+                {
+                    line.CustomerId = customerId;
+                    changed = true;
+                }
+                else if (supplierId is not null && supplierApAccounts.Contains(line.AccountId))
+                {
+                    line.SupplierId = supplierId;
+                    changed = true;
+                }
+            }
+        }
+
+        if (changed)
+            db.SaveChanges();
+
+        // Pass 2: reversal documents inherit CustomerId/SupplierId from their original document lines.
+        var reversalDocs = db.Documents
+            .Include(d => d.Lines)
+            .Where(d => d.ReversalOfDocumentId != null && d.Lines.Any(l => l.CustomerId == null && l.SupplierId == null))
+            .ToList();
+        if (reversalDocs.Count == 0) return;
+
+        var origIds = reversalDocs.Select(d => d.ReversalOfDocumentId!.Value).Distinct().ToList();
+        var originals = db.Documents
+            .Include(d => d.Lines)
+            .Where(d => origIds.Contains(d.Id))
+            .ToDictionary(d => d.Id);
+
+        var revChanged = false;
+        foreach (var rev in reversalDocs)
+        {
+            if (!originals.TryGetValue(rev.ReversalOfDocumentId!.Value, out var orig)) continue;
+            var origLines = orig.Lines.ToList();
+            foreach (var line in rev.Lines)
+            {
+                if (line.CustomerId is not null || line.SupplierId is not null) continue;
+                var match = origLines.FirstOrDefault(o =>
+                    o.AccountId == line.AccountId &&
+                    o.Debit == line.Credit &&
+                    o.Credit == line.Debit &&
+                    (o.CustomerId != null || o.SupplierId != null));
+                if (match is not null)
+                {
+                    line.CustomerId = match.CustomerId;
+                    line.SupplierId = match.SupplierId;
+                    origLines.Remove(match);
+                    revChanged = true;
+                }
+            }
+        }
+
+        if (revChanged)
+            db.SaveChanges();
     }
 
     public bool HasAdminUser()
@@ -43,9 +252,16 @@ public class DatabaseInitializationService
             PasswordHash = NovinDbContext.HashPassword(password),
             IsAdmin = true,
             IsActive = true,
+            MustChangePassword = true,
             CreatedAt = DateTime.UtcNow,
         });
         db.SaveChanges();
+    }
+
+    public bool RequiresPasswordChange(string username)
+    {
+        using var db = new NovinDbContext(_dbPath);
+        return db.Users.Any(u => u.Username == username && u.IsActive && u.MustChangePassword);
     }
 
     public bool VerifyLogin(string username, string password)
@@ -61,14 +277,17 @@ public class DatabaseInitializationService
 
     public void ChangePassword(string username, string currentPassword, string newPassword)
     {
-        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 4)
-            throw new InvalidOperationException("رمز عبور جدید باید حداقل ۴ کاراکتر باشد.");
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+            throw new InvalidOperationException("رمز عبور جدید باید حداقل ۶ کاراکتر باشد.");
+        if (currentPassword == newPassword)
+            throw new InvalidOperationException("رمز عبور جدید نباید با رمز فعلی یکسان باشد.");
         using var db = new NovinDbContext(_dbPath);
         var user = db.Users.FirstOrDefault(u => u.Username == username && u.IsActive)
             ?? throw new InvalidOperationException("کاربر یافت نشد.");
         if (!NovinDbContext.VerifyPassword(currentPassword, user.PasswordHash))
             throw new InvalidOperationException("رمز عبور فعلی نادرست است.");
         user.PasswordHash = NovinDbContext.HashPassword(newPassword);
+        user.MustChangePassword = false;
         db.SaveChanges();
     }
 }
@@ -130,12 +349,12 @@ public class FiscalYearService
 
     public FiscalYear Create(string title, DateTime startDate, DateTime endDate, bool makeDefault, decimal openingCashBalance)
     {
+        if (openingCashBalance < 0m)
+            throw new InvalidOperationException("موجودی اول دوره صندوق نمی‌تواند منفی باشد.");
+
+        new DatabaseInitializationService(_dbPath).Initialize();
+
         using var db = new NovinDbContext(_dbPath);
-        db.Database.EnsureCreated();
-        try { db.ApplyPragmas(); } catch { }
-        if (!db.Companies.Any())
-            db.Companies.Add(new Company { Name = "شرکت من", IsConfigured = false });
-        db.SaveChanges();
         using var tx = db.Database.BeginTransaction();
         if (makeDefault)
         {
@@ -155,7 +374,7 @@ public class FiscalYearService
         db.SaveChanges();
 
         SeedChartOfAccounts(db, fy.Id);
-        SeedDefaultTreasury(db, fy.Id, openingCashBalance);
+        SeedDefaultTreasury(db, fy, openingCashBalance);
         tx.Commit();
         return fy;
     }
@@ -170,7 +389,9 @@ public class FiscalYearService
             ("1111", "صندوق", AccountType.Asset, false),
             ("1112", "بانک", AccountType.Asset, false),
             ("1200", "حساب‌های دریافتنی", AccountType.Asset, true),
-            ("1210", "پیش‌ دریافت از مشتریان", AccountType.Asset, false),
+            ("1210", "حساب‌های دریافتنی مشتریان", AccountType.Asset, false),
+            ("1211", "اسناد دریافتنی", AccountType.Asset, false),
+            ("1212", "چک‌های در جریان وصول", AccountType.Asset, false),
             ("1300", "موجودی کالا", AccountType.Asset, true),
             ("1310", "موجودی کالا", AccountType.Asset, false),
             ("1400", "دارایی‌های ثابت", AccountType.Asset, true),
@@ -180,6 +401,7 @@ public class FiscalYearService
             ("2111", "پرداختنی به تامین‌کنندگان", AccountType.Liability, false),
             ("2112", "پیش‌ پرداخت به تامین‌کنندگان", AccountType.Liability, false),
             ("2113", "چک‌های پرداختنی", AccountType.Liability, false),
+            ("2114", "مالیات بر ارزش افزوده پرداختنی", AccountType.Liability, false),
             ("2200", "تسهیلات مالی", AccountType.Liability, true),
             ("3000", "حقوق صاحبان سهام", AccountType.Equity, true),
             ("3100", "سرمایه", AccountType.Equity, false),
@@ -188,6 +410,7 @@ public class FiscalYearService
             ("4100", "درآمد فروش", AccountType.Revenue, false),
             ("4200", "سایر درآمدها", AccountType.Revenue, false),
             ("4300", "برگشت از فروش", AccountType.Revenue, false),
+            ("4400", "درآمد هزینه حمل", AccountType.Revenue, false),
             ("5000", "هزینه‌ها", AccountType.Expense, true),
             ("5100", "بهای تمام‌شده کالای فروش رفته", AccountType.Expense, false),
             ("5200", "هزینه‌های عملیاتی", AccountType.Expense, false),
@@ -220,30 +443,104 @@ public class FiscalYearService
         }
     }
 
-    private static void SeedDefaultTreasury(NovinDbContext db, int fiscalYearId, decimal openingBalance)
+    /// <summary>
+    /// Idempotently renames legacy misnamed account 1210 and ensures standard accounts required
+    /// for cheques, VAT payable, and freight income exist for the fiscal year.
+    /// Does not modify any existing posted documents.
+    /// </summary>
+    public static void EnsureStandardAccounts(NovinDbContext db, int fiscalYearId)
     {
+        var accounts = db.Accounts.Where(a => a.FiscalYearId == fiscalYearId).ToList();
+        var byCode = accounts.ToDictionary(a => a.Code);
+        var changed = false;
+
+        if (byCode.TryGetValue("1210", out var ar) && ar.Name == "پیش‌ دریافت از مشتریان")
+        {
+            ar.Name = "حساب‌های دریافتنی مشتریان";
+            changed = true;
+        }
+
+        var required = new (string Code, string Name, AccountType Type, string ParentCode)[]
+        {
+            ("1211", "اسناد دریافتنی", AccountType.Asset, "1200"),
+            ("1212", "چک‌های در جریان وصول", AccountType.Asset, "1200"),
+            ("1213", "چک‌های برگشتی و واخواست‌شده", AccountType.Asset, "1200"),
+            ("1410", "اثاثه و تجهیزات", AccountType.Asset, "1400"),
+            ("1420", "ماشین‌آلات و وسایل نقلیه", AccountType.Asset, "1400"),
+            ("1430", "ساختمان و تأسیسات", AccountType.Asset, "1400"),
+            ("1490", "استهلاک انباشته دارایی‌های ثابت", AccountType.Asset, "1400"),
+            ("2113", "چک‌های پرداختنی", AccountType.Liability, "2110"),
+            ("2114", "مالیات بر ارزش افزوده پرداختنی", AccountType.Liability, "2100"),
+            ("4210", "تخفیفات نقدی دریافتی", AccountType.Revenue, "4000"),
+            ("4220", "اضافه صندوق", AccountType.Revenue, "4000"),
+            ("4230", "سود حاصل از فروش دارایی ثابت", AccountType.Revenue, "4000"),
+            ("4400", "درآمد هزینه حمل", AccountType.Revenue, "4000"),
+            ("5210", "هزینه کارمزد بانکی", AccountType.Expense, "5200"),
+            ("5220", "کسری صندوق", AccountType.Expense, "5200"),
+            ("5230", "زیان حاصل از فروش یا اسقاط دارایی", AccountType.Expense, "5200"),
+        };
+
+        foreach (var (code, name, type, parentCode) in required)
+        {
+            if (byCode.ContainsKey(code)) continue;
+            int? parentId = byCode.TryGetValue(parentCode, out var parent)
+                ? parent.Id
+                : (parentCode == "2110" && byCode.TryGetValue("2100", out var fallbackParent) ? fallbackParent.Id : null);
+            var entity = new Account
+            {
+                ParentId = parentId,
+                Code = code,
+                Name = name,
+                Type = type,
+                IsGroup = false,
+                FiscalYearId = fiscalYearId,
+            };
+            db.Accounts.Add(entity);
+            byCode[code] = entity;
+            changed = true;
+        }
+
+        if (changed)
+            db.SaveChanges();
+    }
+
+    private static void SeedDefaultTreasury(NovinDbContext db, FiscalYear fy, decimal openingBalance)
+    {
+        var fiscalYearId = fy.Id;
         var cashAccount = db.Accounts.First(a => a.Code == "1111" && a.FiscalYearId == fiscalYearId);
         var bankAccount = db.Accounts.First(a => a.Code == "1112" && a.FiscalYearId == fiscalYearId);
         var capitalAccount = db.Accounts.First(a => a.Code == "3100" && a.FiscalYearId == fiscalYearId);
 
+        // Single source of truth for opening balances: post a balanced OpeningBalance journal entry
+        // against equity (3100 - سرمایه) instead of duplicating amounts on Account/TreasuryAccount columns.
         if (openingBalance > 0m)
         {
-            cashAccount.OpeningDebit += openingBalance;
-            capitalAccount.OpeningCredit += openingBalance;
+            var engine = new AccountingEngine();
+            var docNumber = db.Documents.Where(d => d.FiscalYearId == fiscalYearId)
+                .Max(d => (int?)d.DocumentNumber) + 1 ?? 1;
+            var openingDoc = engine.CreateDocument(
+                docNumber,
+                fy.StartDate,
+                "سند افتتاحیه - موجودی اول دوره صندوق",
+                fiscalYearId,
+                new[]
+                {
+                    new AccountingEngine.JournalLine(cashAccount.Id, openingBalance, 0m, "موجودی اول دوره صندوق"),
+                    new AccountingEngine.JournalLine(capitalAccount.Id, 0m, openingBalance, "سرمایه اول دوره"),
+                },
+                isAutomatic: true,
+                referenceType: "OpeningBalance",
+                referenceId: fy.Id);
+            db.Documents.Add(openingDoc);
         }
 
-        var existingCash = db.TreasuryAccounts.FirstOrDefault(t => t.Name == "صندوق اصلی");
-        if (existingCash is null)
+        if (!db.TreasuryAccounts.Any(t => t.Name == "صندوق اصلی"))
         {
             db.TreasuryAccounts.Add(new TreasuryAccount
             {
                 Name = "صندوق اصلی", Type = TreasuryAccountType.Cash, LedgerAccountId = cashAccount.Id,
-                OpeningBalance = openingBalance, IsActive = true,
+                OpeningBalance = 0m, IsActive = true,
             });
-        }
-        else if (openingBalance > 0m && existingCash.OpeningBalance == 0m)
-        {
-            existingCash.OpeningBalance = openingBalance;
         }
 
         if (!db.TreasuryAccounts.Any(t => t.Name == "حساب بانکی اصلی"))
@@ -314,6 +611,8 @@ public class AccountingDocumentService
     {
         using var db = new NovinDbContext(_dbPath);
         using var tx = db.Database.BeginTransaction();
+        PostingGuards.EnsureFiscalYearOpen(db, fiscalYearId);
+        PostingGuards.EnsurePostingAccountsValid(db, fiscalYearId, lines);
         var engine = new AccountingEngine();
         var number = db.Documents.Where(d => d.FiscalYearId == fiscalYearId)
             .Max(d => (int?)d.DocumentNumber) + 1 ?? 1;
@@ -330,6 +629,7 @@ public class AccountingDocumentService
         using var tx = db.Database.BeginTransaction();
         var original = db.Documents.Include(d => d.Lines).FirstOrDefault(d => d.Id == documentId)
             ?? throw new InvalidOperationException("سند یافت نشد.");
+        PostingGuards.EnsureFiscalYearOpen(db, original.FiscalYearId);
         if (original.ReversalOfDocumentId is not null)
             throw new InvalidOperationException("امکان برگشت دادن سند برگشتی وجود ندارد.");
         if (db.Documents.Any(d => d.ReversalOfDocumentId == original.Id))
@@ -337,6 +637,7 @@ public class AccountingDocumentService
         var number = db.Documents.Where(d => d.FiscalYearId == original.FiscalYearId)
             .Max(d => (int?)d.DocumentNumber) + 1 ?? 1;
         var reversal = new AccountingEngine().CreateReversal(original, number, date);
+        original.Status = DocumentStatus.Reversed;
         db.Documents.Add(reversal);
         db.SaveChanges();
         tx.Commit();
@@ -347,7 +648,8 @@ public class AccountingDocumentService
     {
         using var db = new NovinDbContext(_dbPath);
         var lines = db.DocumentLines.Include(l => l.Account)
-            .Where(l => l.Document!.FiscalYearId == fiscalYearId && l.Document!.Status == DocumentStatus.Posted)
+            .Where(l => l.Document!.FiscalYearId == fiscalYearId &&
+                        (l.Document!.Status == DocumentStatus.Posted || l.Document!.Status == DocumentStatus.Reversed))
             .ToList();
         var accounts = db.Accounts.Where(a => a.FiscalYearId == fiscalYearId && !a.IsGroup).ToList();
 
@@ -390,32 +692,35 @@ public class DashboardService
     {
         using var db = new NovinDbContext(_dbPath);
         var lines = db.DocumentLines.Include(l => l.Account)
-            .Where(l => l.Document!.FiscalYearId == fiscalYearId && l.Document!.Status == DocumentStatus.Posted).ToList();
+            .Where(l => l.Document!.FiscalYearId == fiscalYearId &&
+                        (l.Document!.Status == DocumentStatus.Posted || l.Document!.Status == DocumentStatus.Reversed))
+            .ToList();
+        var accounts = db.Accounts.Where(a => a.FiscalYearId == fiscalYearId && !a.IsGroup).ToList();
 
-        decimal TotalFor(string codePrefix, bool debitNature)
-        {
-            decimal result = 0m;
-            foreach (var g in lines.GroupBy(l => l.Account!.Code))
-            {
-                if (!g.Key.StartsWith(codePrefix)) continue;
-                var d = g.Sum(x => x.Debit);
-                var c = g.Sum(x => x.Credit);
-                result += debitNature ? d - c : c - d;
-            }
-            return result;
-        }
+        var cashAccountIds = db.TreasuryAccounts
+            .Where(t => t.Type == TreasuryAccountType.Cash)
+            .Select(t => t.LedgerAccountId)
+            .Distinct()
+            .ToHashSet();
+        var bankAccountIds = db.TreasuryAccounts
+            .Where(t => t.Type == TreasuryAccountType.Bank)
+            .Select(t => t.LedgerAccountId)
+            .Distinct()
+            .ToHashSet();
 
-        var cash = db.TreasuryAccounts.Where(t => t.Type == TreasuryAccountType.Cash).ToList()
-            .Sum(t => t.OpeningBalance + lines.Where(l => l.AccountId == t.LedgerAccountId).Sum(l => l.Debit - l.Credit));
-        var bank = db.TreasuryAccounts.Where(t => t.Type == TreasuryAccountType.Bank).ToList()
-            .Sum(t => t.OpeningBalance + lines.Where(l => l.AccountId == t.LedgerAccountId).Sum(l => l.Debit - l.Credit));
+        // Single source of truth: ledger opening columns + posted/reversed document lines.
+        decimal LedgerDebitMinusCredit(Account a) =>
+            (a.OpeningDebit - a.OpeningCredit) + lines.Where(l => l.AccountId == a.Id).Sum(l => l.Debit - l.Credit);
 
-        var receivable = lines.Where(l => l.Account!.Code == "1210").Sum(l => l.Debit - l.Credit);
-        var payable = lines.Where(l => l.Account!.Code == "2111").Sum(l => l.Credit - l.Debit);
-        var sales = lines.Where(l => l.Account!.Code == "4100").Sum(l => l.Credit - l.Debit);
-        var purchases = lines.Where(l => l.Account!.Code == "5100").Sum(l => l.Debit - l.Credit);
-        var expenses = lines.Where(l => l.Account!.Type == AccountType.Expense && l.Account!.Code != "5100").Sum(l => l.Debit - l.Credit);
-        var revenue = sales + lines.Where(l => l.Account!.Type == AccountType.Revenue && l.Account!.Code != "4100").Sum(l => l.Credit - l.Debit);
+        var cash = accounts.Where(a => cashAccountIds.Contains(a.Id)).Sum(LedgerDebitMinusCredit);
+        var bank = accounts.Where(a => bankAccountIds.Contains(a.Id)).Sum(LedgerDebitMinusCredit);
+
+        var receivable = accounts.Where(a => a.Code == "1210").Sum(LedgerDebitMinusCredit);
+        var payable = accounts.Where(a => a.Code == "2111").Sum(a => -LedgerDebitMinusCredit(a));
+        var sales = accounts.Where(a => a.Code == "4100").Sum(a => -LedgerDebitMinusCredit(a));
+        var purchases = accounts.Where(a => a.Code == "5100").Sum(LedgerDebitMinusCredit);
+        var expenses = accounts.Where(a => a.Type == AccountType.Expense && a.Code != "5100").Sum(LedgerDebitMinusCredit);
+        var revenue = accounts.Where(a => a.Type == AccountType.Revenue).Sum(a => -LedgerDebitMinusCredit(a));
 
         var products = db.Products.ToList();
         var movements = db.InventoryMovements.ToList();
@@ -493,10 +798,11 @@ public class CustomerSupplierService
         var customer = new Customer
         {
             Code = code, Name = name, Phone = phone, Address = address, CreditLimit = creditLimit,
-            ReceivableAccountId = arAccount.Id,
+            ReceivableAccountId = arAccount.Id, IsActive = true,
         };
         db.Customers.Add(customer);
         db.SaveChanges();
+        PartyService.EnsureExistingPartiesSynced(db);
         return customer;
     }
 
@@ -509,30 +815,110 @@ public class CustomerSupplierService
         var supplier = new Supplier
         {
             Code = code, Name = name, Phone = phone, Address = address,
-            PayableAccountId = apAccount.Id,
+            PayableAccountId = apAccount.Id, IsActive = true,
         };
         db.Suppliers.Add(supplier);
         db.SaveChanges();
+        PartyService.EnsureExistingPartiesSynced(db);
         return supplier;
     }
 
     public decimal GetCustomerBalance(int customerId)
     {
         using var db = new NovinDbContext(_dbPath);
-        var customer = db.Customers.Include(c => c.ReceivableAccount).First(c => c.Id == customerId);
-        var lines = db.DocumentLines.Include(l => l.Document)
-            .Where(l => l.AccountId == customer.ReceivableAccountId && l.Document.Status == DocumentStatus.Posted && l.Description.Contains(customer.Name))
+        var customer = db.Customers.First(c => c.Id == customerId);
+        return db.DocumentLines
+            .Where(l => l.CustomerId == customerId
+                        && l.AccountId == customer.ReceivableAccountId
+                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed))
+            .Select(l => new { l.Debit, l.Credit })
+            .ToList()
+            .Sum(l => l.Debit - l.Credit);
+    }
+
+    public Dictionary<int, decimal> GetCustomerBalances()
+    {
+        using var db = new NovinDbContext(_dbPath);
+        var customers = db.Customers.Select(c => new { c.Id, c.ReceivableAccountId }).ToList();
+        var accountByCustomer = customers.ToDictionary(c => c.Id, c => c.ReceivableAccountId);
+        var lines = db.DocumentLines
+            .Where(l => l.CustomerId != null
+                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed))
+            .Select(l => new { CustomerId = l.CustomerId!.Value, l.AccountId, l.Debit, l.Credit })
             .ToList();
-        return lines.Sum(l => l.Debit - l.Credit);
+
+        var result = customers.ToDictionary(c => c.Id, _ => 0m);
+        foreach (var l in lines)
+        {
+            if (accountByCustomer.TryGetValue(l.CustomerId, out var arId) && l.AccountId == arId)
+                result[l.CustomerId] += l.Debit - l.Credit;
+        }
+        return result;
     }
 
     public decimal GetSupplierBalance(int supplierId)
     {
         using var db = new NovinDbContext(_dbPath);
-        var supplier = db.Suppliers.Include(s => s.PayableAccount).First(s => s.Id == supplierId);
-        var lines = db.DocumentLines.Include(l => l.Document)
-            .Where(l => l.AccountId == supplier.PayableAccountId && l.Document.Status == DocumentStatus.Posted && l.Description.Contains(supplier.Name))
-            .ToList();
-        return lines.Sum(l => l.Credit - l.Debit);
+        var supplier = db.Suppliers.First(s => s.Id == supplierId);
+        return db.DocumentLines
+            .Where(l => l.SupplierId == supplierId
+                        && l.AccountId == supplier.PayableAccountId
+                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed))
+            .Select(l => new { l.Debit, l.Credit })
+            .ToList()
+            .Sum(l => l.Credit - l.Debit);
     }
+
+    public Dictionary<int, decimal> GetSupplierBalances()
+    {
+        using var db = new NovinDbContext(_dbPath);
+        var suppliers = db.Suppliers.Select(s => new { s.Id, s.PayableAccountId }).ToList();
+        var accountBySupplier = suppliers.ToDictionary(s => s.Id, s => s.PayableAccountId);
+        var lines = db.DocumentLines
+            .Where(l => l.SupplierId != null
+                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed))
+            .Select(l => new { SupplierId = l.SupplierId!.Value, l.AccountId, l.Debit, l.Credit })
+            .ToList();
+
+        var result = suppliers.ToDictionary(s => s.Id, _ => 0m);
+        foreach (var l in lines)
+        {
+            if (accountBySupplier.TryGetValue(l.SupplierId, out var apId) && l.AccountId == apId)
+                result[l.SupplierId] += l.Credit - l.Debit;
+        }
+        return result;
+    }
+}
+
+internal static class PostingGuards
+{
+    public static FiscalYear EnsureFiscalYearOpen(NovinDbContext db, int fiscalYearId)
+    {
+        var fy = db.FiscalYears.FirstOrDefault(f => f.Id == fiscalYearId)
+            ?? throw new InvalidOperationException("سال مالی یافت نشد.");
+        if (fy.IsClosed)
+            throw new InvalidOperationException($"سال مالی «{fy.Title}» بسته شده است و امکان ثبت سند در آن وجود ندارد.");
+        return fy;
+    }
+
+    public static void EnsurePostingAccountsValid(
+        NovinDbContext db, int fiscalYearId, IReadOnlyList<AccountingEngine.JournalLine> lines)
+    {
+        var ids = lines.Select(l => l.AccountId).Distinct().ToList();
+        var accounts = db.Accounts.Where(a => ids.Contains(a.Id)).ToDictionary(a => a.Id);
+
+        foreach (var id in ids)
+        {
+            if (!accounts.TryGetValue(id, out var account))
+                throw new InvalidOperationException("یکی از حساب‌های انتخاب‌شده یافت نشد.");
+            if (account.FiscalYearId != fiscalYearId)
+                throw new InvalidOperationException($"حساب «{account.Code} - {account.Name}» متعلق به این سال مالی نیست.");
+            if (account.IsGroup)
+                throw new InvalidOperationException($"امکان ثبت سند روی حساب گروه «{account.Code} - {account.Name}» وجود ندارد.");
+        }
+    }
+
+    public static int NextDocNumber(NovinDbContext db, int fiscalYearId) =>
+        db.Documents.Where(d => d.FiscalYearId == fiscalYearId)
+            .Max(d => (int?)d.DocumentNumber) + 1 ?? 1;
 }

@@ -5,7 +5,14 @@ namespace NovinAccounting.Domain.Services;
 
 public class AccountingEngine
 {
-    public readonly record struct JournalLine(int AccountId, decimal Debit, decimal Credit, string Description);
+    public readonly record struct JournalLine(
+        int AccountId,
+        decimal Debit,
+        decimal Credit,
+        string Description,
+        int? CustomerId = null,
+        int? SupplierId = null,
+        int? PartyId = null);
 
     public sealed class UnbalancedDocumentException : Exception
     {
@@ -60,6 +67,9 @@ public class AccountingEngine
                 Debit = line.Debit,
                 Credit = line.Credit,
                 Description = line.Description,
+                CustomerId = line.CustomerId,
+                SupplierId = line.SupplierId,
+                PartyId = line.PartyId,
             });
         }
 
@@ -75,7 +85,7 @@ public class AccountingEngine
             throw new InvalidOperationException("Only posted documents can be reversed.");
 
         var lines = original.Lines
-            .Select(l => new JournalLine(l.AccountId, l.Credit, l.Debit, $"برگشت - {l.Description}"))
+            .Select(l => new JournalLine(l.AccountId, l.Credit, l.Debit, $"برگشت - {l.Description}", l.CustomerId, l.SupplierId, l.PartyId))
             .ToList();
 
         var reversal = CreateDocument(

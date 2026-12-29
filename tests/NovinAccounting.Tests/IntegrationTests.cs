@@ -16,12 +16,15 @@ public class IntegrationTests : IDisposable
 
     public void Dispose()
     {
-        try { if (File.Exists(_dbPath)) File.Delete(_dbPath); } catch { }
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        foreach (var path in new[] { _dbPath, $"{_dbPath}-wal", $"{_dbPath}-shm" })
+        {
+            try { if (File.Exists(path)) File.Delete(path); } catch { }
+        }
     }
 
     private FiscalYear SetupFiscalYear(decimal openingCash = 0m)
     {
-        var init = new DatabaseInitializationService();
         var svc = new FiscalYearService(_dbPath);
         var fy = svc.Create("سال تست 1403",
             PersianCalendarHelper.StartOfJalaliYear(1403),
@@ -181,10 +184,11 @@ public class IntegrationTests : IDisposable
         Assert.Equal(10m, movements[0].Quantity);
         Assert.Equal(InventoryMovementType.Receipt, movements[0].Type);
 
-        // Cash decreased by 300,000
-        var treasury2 = new TreasuryService(_dbPath).GetAccounts();
-        var cashAfter = treasury2.First(t => t.Id == cash.Id);
-        Assert.Equal(1_000_000m, cashAfter.OpeningBalance);
+        // Cash started at 1,000,000 via OpeningBalance document and decreased by 300,000
+        var treasury2 = new TreasuryService(_dbPath).GetAccountsWithBalances(1);
+        var cashAfter = treasury2.First(t => t.Account.Id == cash.Id);
+        Assert.Equal(0m, cashAfter.Account.OpeningBalance);
+        Assert.Equal(700_000m, cashAfter.Balance);
 
         var docSvc = new AccountingDocumentService(_dbPath);
         var docs = docSvc.GetAll(1);
@@ -330,11 +334,11 @@ public class IntegrationTests : IDisposable
         var (assets, liabilities, equity, netProfit) = new ReportService(_dbPath).GetBalanceSheet(1);
         var assetsTotal = assets.Sum(a => a.Amount);
         var liabTotal = liabilities.Sum(l => l.Amount);
-        // Cash 700k + inventory 120k = 820k; receivable 300k; equity = capital 0 + profit 120k
+        // Cash 700k + inventory 120k + receivable 300k = 1,120k; equity = capital 1,000k + profit 120k
         Assert.Equal(1_120_000m, assetsTotal);
         Assert.Equal(0m, liabTotal);
         Assert.Equal(120_000m, netProfit);
-        // accounting identity: assets = liabilities + equity + net profit (when equity starts at 0)
+        // accounting identity: assets = liabilities + equity + net profit
         Assert.Equal(liabTotal + equity.Sum(e => e.Amount) + netProfit, assetsTotal);
     }
 
@@ -502,22 +506,31 @@ public class IntegrationTests : IDisposable
     [Fact]
     public void DatabaseInitialization_CreatesAdminUser()
     {
-        var init = new DatabaseInitializationService();
         var dbPath = Path.Combine(Path.GetTempPath(), $"novin-init-{Guid.NewGuid():N}.db");
         try
         {
-            var svc = new FiscalYearService(dbPath);
-            svc.Create("FY", PersianCalendarHelper.StartOfJalaliYear(1403),
-                PersianCalendarHelper.EndOfJalaliYear(1403), true, 0m);
-            var init2 = new DatabaseInitializationService();
-            // admin user creation happens via DatabaseInitializationService on default path,
-            // so instead verify FiscalYearService alone creates the fiscal year cleanly.
-            var fys = new FiscalYearService(dbPath).GetAll();
-            Assert.Single(fys);
+            var init = new DatabaseInitializationService(dbPath);
+            init.Initialize();
+            Assert.False(init.HasAdminUser());
+
+            init.CreateDefaultAdmin("admin", "TempPass1!");
+            Assert.True(init.HasAdminUser());
+            Assert.True(init.RequiresPasswordChange("admin"));
+            Assert.True(init.VerifyLogin("admin", "TempPass1!"));
+            Assert.False(init.VerifyLogin("admin", "wrong"));
+
+            init.ChangePassword("admin", "TempPass1!", "NewStrongPass#2026");
+            Assert.False(init.RequiresPasswordChange("admin"));
+            Assert.False(init.VerifyLogin("admin", "TempPass1!"));
+            Assert.True(init.VerifyLogin("admin", "NewStrongPass#2026"));
         }
         finally
         {
-            try { if (File.Exists(dbPath)) File.Delete(dbPath); } catch { }
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            foreach (var suffix in new[] { "", "-wal", "-shm" })
+            {
+                try { if (File.Exists(dbPath + suffix)) File.Delete(dbPath + suffix); } catch { }
+            }
         }
     }
 }

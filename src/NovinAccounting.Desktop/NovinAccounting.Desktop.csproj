@@ -13,15 +13,12 @@
     <Company>NovinBin</Company>
     <Product>نوین حسابداری - Novin Accounting</Product>
     <ApplicationIcon>Assets\Images\novinbin.ico</ApplicationIcon>
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>en;fa</SatelliteResourceLanguages>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\Images\novinbin-logo.png" />
     <Resource Include="Assets\Images\novinbin.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NovinAccounting.Application\NovinAccounting.Application.csproj" />

@@ -55,8 +55,6 @@
                     <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerDarkBrush}" FontSize="12" TextWrapping="Wrap"/>
                 </Border>
 
-                <TextBlock Text="رمز پیش‌فرض اولین اجرا: admin / admin123" Style="{StaticResource Muted}" Margin="0,10,0,0"/>
-
                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                     <Button x:Name="LoginButton" Content="ورود به نرم‌افزار" Click="OnLogin" IsDefault="True" MinWidth="135" Margin="0,0,8,0"/>
                     <Button Content="خروج" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="90"/>

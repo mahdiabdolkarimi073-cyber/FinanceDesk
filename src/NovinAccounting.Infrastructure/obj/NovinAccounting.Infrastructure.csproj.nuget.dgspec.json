@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "/home/project/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj": {}
+    "/app/applet/windows-app/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj": {}
   },
   "projects": {
-    "/home/project/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj": {
+    "/app/applet/windows-app/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/project/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj",
+        "projectUniqueName": "/app/applet/windows-app/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj",
         "projectName": "NovinAccounting.Domain",
-        "projectPath": "/home/project/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj",
-        "packagesPath": "/root/.nuget/packages/",
-        "outputPath": "/home/project/src/NovinAccounting.Domain/obj/",
+        "projectPath": "/app/applet/windows-app/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj",
+        "packagesPath": "/home/appuser/.nuget/packages/",
+        "outputPath": "/app/applet/windows-app/src/NovinAccounting.Domain/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/root/.nuget/NuGet/NuGet.Config"
+          "/home/appuser/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -58,21 +58,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/home/appuser/.dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/home/project/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj": {
+    "/app/applet/windows-app/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/project/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj",
+        "projectUniqueName": "/app/applet/windows-app/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj",
         "projectName": "NovinAccounting.Infrastructure",
-        "projectPath": "/home/project/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj",
-        "packagesPath": "/root/.nuget/packages/",
-        "outputPath": "/home/project/src/NovinAccounting.Infrastructure/obj/",
+        "projectPath": "/app/applet/windows-app/src/NovinAccounting.Infrastructure/NovinAccounting.Infrastructure.csproj",
+        "packagesPath": "/home/appuser/.nuget/packages/",
+        "outputPath": "/app/applet/windows-app/src/NovinAccounting.Infrastructure/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/root/.nuget/NuGet/NuGet.Config"
+          "/home/appuser/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -84,8 +84,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "/home/project/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj": {
-                "projectPath": "/home/project/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj"
+              "/app/applet/windows-app/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj": {
+                "projectPath": "/app/applet/windows-app/src/NovinAccounting.Domain/NovinAccounting.Domain.csproj"
               }
             }
           }
@@ -132,7 +132,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/home/appuser/.dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

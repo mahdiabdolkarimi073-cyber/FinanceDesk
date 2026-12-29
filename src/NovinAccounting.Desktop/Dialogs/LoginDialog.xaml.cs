@@ -7,6 +7,7 @@ namespace NovinAccounting.Desktop.Dialogs;
 public partial class LoginDialog : Window
 {
     public string AuthenticatedUsername { get; private set; } = "admin";
+    public string? InitialPasswordForChange { get; private set; }
     private bool _isBusy;
 
     public LoginDialog()
@@ -35,10 +36,11 @@ public partial class LoginDialog : Window
 
         try
         {
-            var ok = await Task.Run(() =>
+            var (ok, mustChange) = await Task.Run(() =>
             {
                 var init = new DatabaseInitializationService(App.DatabasePath);
-                return init.VerifyLogin(username, password);
+                var valid = init.VerifyLogin(username, password);
+                return (valid, valid && init.RequiresPasswordChange(username));
             });
 
             if (!ok)
@@ -50,6 +52,7 @@ public partial class LoginDialog : Window
             }
 
             AuthenticatedUsername = username;
+            InitialPasswordForChange = mustChange ? password : null;
             DialogResult = true;
         }
         catch (Exception ex)
@@ -61,7 +64,7 @@ public partial class LoginDialog : Window
         {
             _isBusy = false;
             LoginButton.IsEnabled = true;
-            LoginButton.Content = "ورود";
+            LoginButton.Content = "ورود به نرم‌افزار";
         }
     }
 

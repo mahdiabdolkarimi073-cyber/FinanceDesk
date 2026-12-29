@@ -139,14 +139,19 @@ public class PersianCalendarTests
     [Fact]
     public void ToGregorian_InvalidDay_Throws()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => PersianCalendarHelper.ToGregorian(1403, 12, 30));
+        // 1402 is a common (non-leap) year, so Esfand 30 is invalid.
+        Assert.Throws<ArgumentOutOfRangeException>(() => PersianCalendarHelper.ToGregorian(1402, 12, 30));
     }
 
     [Fact]
     public void ToGregorian_LeapYearEsfand30_Works()
     {
-        var g = PersianCalendarHelper.ToGregorian(1399, 12, 30);
-        Assert.Equal(new DateTime(2021, 3, 20), g.Date);
+        var g1399 = PersianCalendarHelper.ToGregorian(1399, 12, 30);
+        Assert.Equal(new DateTime(2021, 3, 20), g1399.Date);
+
+        // 1403 is also a leap year in the Solar Hijri calendar.
+        var g1403 = PersianCalendarHelper.ToGregorian(1403, 12, 30);
+        Assert.Equal(new DateTime(2025, 3, 20), g1403.Date);
     }
 
     [Fact]
