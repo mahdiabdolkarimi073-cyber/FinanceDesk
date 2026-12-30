@@ -23,6 +23,25 @@ public class FiscalYear : BaseEntity
     public DateTime EndDate { get; set; }
     public bool IsClosed { get; set; }
     public bool IsDefault { get; set; }
+
+    // Additive multi-fiscal-year lifecycle, audit, closing, and carry-forward metadata
+    public string? Description { get; set; }
+    public DateTime? CreatedAt { get; set; }
+    public string? CreatedBy { get; set; }
+    public DateTime? ClosedAt { get; set; }
+    public string? ClosedBy { get; set; }
+    public string? CloseNote { get; set; }
+    public bool CarryForwardCompleted { get; set; }
+    public DateTime? CarryForwardAt { get; set; }
+    public string? CarryForwardBy { get; set; }
+    public int? CarryForwardDocumentId { get; set; }
+    public int? SourceFiscalYearId { get; set; }
+    public bool TemporaryAccountsClosed { get; set; }
+    public int? ClosingDocumentId { get; set; }
+    public DateTime? ReopenedAt { get; set; }
+    public string? ReopenedBy { get; set; }
+    public string? ReopenReason { get; set; }
+    public DateTime? LastActivityAt { get; set; }
 }
 
 public class AccountingPeriod : BaseEntity

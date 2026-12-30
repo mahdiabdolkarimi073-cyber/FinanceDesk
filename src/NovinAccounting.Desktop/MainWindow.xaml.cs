@@ -339,6 +339,7 @@ internal enum TopNavSection
     OpeningChecks = 16,
     FixedAssetEntry = 17,
     FixedAssetExit = 18,
+    FiscalYears = 19,
 }
 
 public partial class MainWindow : Window
@@ -456,7 +457,7 @@ public partial class MainWindow : Window
         Loaded += OnLoaded;
         Closed += (_, _) => _loadGate.Dispose();
         foreach (var rb in AllNavButtons())
-            rb.Checked += NavChanged;
+            rb.Click += OnNavButtonClick;
     }
 
     private RadioButton[] AllNavButtons() => new[]
@@ -473,6 +474,7 @@ public partial class MainWindow : Window
 
         try
         {
+            ShowOnlyPage(PanelDashboard, "داشبورد مالی", NavDashboard, TopNavSection.None);
             await EnsureCompanyConfiguredAsync();
             await LoadFiscalYearAsync();
             await LoadActivePanelAsync();
@@ -574,7 +576,8 @@ public partial class MainWindow : Window
                 fy = _fiscalYearService.Create($"سال مالی {currentJYear}", start, end, true, 0m);
             }
             var treasury = _treasuryService.GetAccounts();
-            return (company, fy, treasury);
+            var fySummaries = FyMgmtService.GetSummaries();
+            return (company, fy, treasury, fySummaries);
         });
 
         _fiscalYear = result.fy;
@@ -582,13 +585,16 @@ public partial class MainWindow : Window
         CompanyNameLabel.Text = result.company.Name;
 
         var (y, m, d) = PersianCalendarHelper.ToJalali(_fiscalYear.StartDate);
-        FiscalYearLabel.Text = $"سال مالی: {_fiscalYear.Title} ({y:0000}/{m:00}/{d:00})";
+        var stateSuffix = _fiscalYear.IsClosed ? " [بسته - فقط‌خواندنی]" : (_fiscalYear.IsDefault ? " [جاری]" : " [باز]");
+        FiscalYearLabel.Text = $"سال مالی: {_fiscalYear.Title} ({y:0000}/{m:00}/{d:00}){stateSuffix}";
         HeaderFiscalBadge.Text = _fiscalYear.Title;
+        SyncHeaderFiscalYearCombo(result.fySummaries);
+        UpdateClosedFyBanner();
     }
 
     private System.Windows.Controls.Primitives.ToggleButton[] AllMenuToggles() => new[]
     {
-        MenuDashAccToggle, MenuSalesBuyToggle, MenuPartiesToggle, MenuTreasuryToggle,
+        MenuDashAccToggle, MenuSalesBuyToggle, MenuPartiesToggle, MenuTreasuryToggle, MenuSettingsToggle,
     };
 
     private void CloseTopMenus()
@@ -596,6 +602,7 @@ public partial class MainWindow : Window
         foreach (var t in AllMenuToggles())
             if (t is not null && t.IsChecked == true)
                 t.IsChecked = false;
+        CloseAllMenuPopupsExplicitly();
     }
 
     private void OnMenuToggleChecked(object sender, RoutedEventArgs e)
@@ -637,26 +644,12 @@ public partial class MainWindow : Window
         StyleBtn(TopNavOpeningChecks, section == TopNavSection.OpeningChecks);
         StyleBtn(TopNavFixedAssetEntry, section == TopNavSection.FixedAssetEntry);
         StyleBtn(TopNavFixedAssetExit, section == TopNavSection.FixedAssetExit);
+        StyleBtn(TopNavFiscalYears, section == TopNavSection.FiscalYears);
     }
 
     private async Task SwitchToTopNavAsync(TopNavSection section, string title, FrameworkElement panel, Func<Task> loadAction)
     {
-        CloseTopMenus();
-        _switchingToTopNav = true;
-        try
-        {
-            foreach (var rb in AllNavButtons())
-                rb.IsChecked = false;
-        }
-        finally
-        {
-            _switchingToTopNav = false;
-        }
-
-        HideAllPanels();
-        panel.Visibility = Visibility.Visible;
-        UpdateTopNavHighlight(section);
-        PageTitleText.Text = title;
+        ShowOnlyPage(panel, title, activeNavButton: null, activeTopNav: section);
 
         if (_isInitialized)
             await loadAction();
@@ -718,84 +711,27 @@ public partial class MainWindow : Window
 
     private void HideAllPanels()
     {
-        PanelDashboard.Visibility = Visibility.Collapsed;
-        PanelDocuments.Visibility = Visibility.Collapsed;
-        PanelAccounts.Visibility = Visibility.Collapsed;
-        PanelCustomers.Visibility = Visibility.Collapsed;
-        PanelSuppliers.Visibility = Visibility.Collapsed;
-        PanelSalesProformas.Visibility = Visibility.Collapsed;
-        PanelSales.Visibility = Visibility.Collapsed;
-        PanelPurchaseProformas.Visibility = Visibility.Collapsed;
-        PanelPurchases.Visibility = Visibility.Collapsed;
-        PanelTreasury.Visibility = Visibility.Collapsed;
-        PanelChecks.Visibility = Visibility.Collapsed;
-        PanelInventory.Visibility = Visibility.Collapsed;
-        PanelExpenses.Visibility = Visibility.Collapsed;
-        PanelReports.Visibility = Visibility.Collapsed;
-        PanelPriceList.Visibility = Visibility.Collapsed;
-        PanelParties.Visibility = Visibility.Collapsed;
-        PanelPartyGroups.Visibility = Visibility.Collapsed;
-        PanelSalesReturns.Visibility = Visibility.Collapsed;
-        PanelPurchaseReturns.Visibility = Visibility.Collapsed;
-        PanelBanks.Visibility = Visibility.Collapsed;
-        PanelPaymentTypes.Visibility = Visibility.Collapsed;
-        PanelReceiptVouchers.Visibility = Visibility.Collapsed;
-        PanelPaymentVouchers.Visibility = Visibility.Collapsed;
-        PanelExpenseSheet.Visibility = Visibility.Collapsed;
-        PanelCounterpartySettlement.Visibility = Visibility.Collapsed;
-        PanelAccountOffsets.Visibility = Visibility.Collapsed;
-        PanelCashierAccounts.Visibility = Visibility.Collapsed;
-        PanelCashierClose.Visibility = Visibility.Collapsed;
-        PanelCheckOperations.Visibility = Visibility.Collapsed;
-        PanelOpeningChecks.Visibility = Visibility.Collapsed;
-        PanelFixedAssetEntry.Visibility = Visibility.Collapsed;
-        PanelFixedAssetExit.Visibility = Visibility.Collapsed;
-        PanelSettings.Visibility = Visibility.Collapsed;
+        foreach (var panel in AllMainPanels())
+        {
+            if (panel is null) continue;
+            panel.Visibility = Visibility.Collapsed;
+            Panel.SetZIndex(panel, 0);
+        }
+
+        if (MainContentHost is not null)
+        {
+            foreach (UIElement child in MainContentHost.Children)
+            {
+                child.Visibility = Visibility.Collapsed;
+                Panel.SetZIndex(child, 0);
+            }
+        }
     }
 
-    private async void NavChanged(object sender, RoutedEventArgs e)
+    private void NavChanged(object sender, RoutedEventArgs e)
     {
-        if (PanelDashboard is null || _switchingToTopNav) return;
-        CloseTopMenus();
-        UpdateTopNavHighlight(TopNavSection.None);
-        PanelDashboard.Visibility = NavDashboard.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelDocuments.Visibility = NavDocuments.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelAccounts.Visibility = NavAccounts.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelCustomers.Visibility = NavCustomers.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelSuppliers.Visibility = NavSuppliers.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelSalesProformas.Visibility = NavSalesProformas.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelSales.Visibility = NavSales.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelPurchaseProformas.Visibility = NavPurchaseProformas.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelPurchases.Visibility = NavPurchases.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelTreasury.Visibility = NavTreasury.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelChecks.Visibility = NavChecks.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelInventory.Visibility = NavInventory.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelExpenses.Visibility = NavExpenses.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelReports.Visibility = NavReports.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        PanelPriceList.Visibility = Visibility.Collapsed;
-        PanelParties.Visibility = Visibility.Collapsed;
-        PanelPartyGroups.Visibility = Visibility.Collapsed;
-        PanelSalesReturns.Visibility = Visibility.Collapsed;
-        PanelPurchaseReturns.Visibility = Visibility.Collapsed;
-        PanelBanks.Visibility = Visibility.Collapsed;
-        PanelPaymentTypes.Visibility = Visibility.Collapsed;
-        PanelReceiptVouchers.Visibility = Visibility.Collapsed;
-        PanelPaymentVouchers.Visibility = Visibility.Collapsed;
-        PanelExpenseSheet.Visibility = Visibility.Collapsed;
-        PanelCounterpartySettlement.Visibility = Visibility.Collapsed;
-        PanelAccountOffsets.Visibility = Visibility.Collapsed;
-        PanelCashierAccounts.Visibility = Visibility.Collapsed;
-        PanelCashierClose.Visibility = Visibility.Collapsed;
-        PanelCheckOperations.Visibility = Visibility.Collapsed;
-        PanelOpeningChecks.Visibility = Visibility.Collapsed;
-        PanelFixedAssetEntry.Visibility = Visibility.Collapsed;
-        PanelFixedAssetExit.Visibility = Visibility.Collapsed;
-        PanelSettings.Visibility = NavSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-
-        PageTitleText.Text = sender is RadioButton rb ? rb.Content?.ToString() ?? "حسابداری نوین" : "حسابداری نوین";
-
-        if (_isInitialized)
-            await LoadActivePanelAsync();
+        if (PanelDashboard is null || _isNavigating || _switchingToTopNav) return;
+        OnNavButtonClick(sender, e);
     }
 
     private async void OnRefreshClick(object sender, RoutedEventArgs e)
@@ -816,74 +752,77 @@ public partial class MainWindow : Window
     {
         if (_fiscalYear is null) return;
         var fyId = _fiscalYear.Id;
+        var active = _activePanel ?? PanelDashboard;
 
-        if (_activeTopNav == TopNavSection.PriceList)
+        if (ReferenceEquals(active, PanelPriceList))
             await LoadPriceListAsync();
-        else if (_activeTopNav == TopNavSection.Parties)
+        else if (ReferenceEquals(active, PanelParties))
             await LoadPartiesAsync();
-        else if (_activeTopNav == TopNavSection.PartyGroups)
+        else if (ReferenceEquals(active, PanelPartyGroups))
             await LoadPartyGroupsAsync();
-        else if (_activeTopNav == TopNavSection.SalesReturns)
+        else if (ReferenceEquals(active, PanelSalesReturns))
             await LoadSalesReturnsAsync();
-        else if (_activeTopNav == TopNavSection.PurchaseReturns)
+        else if (ReferenceEquals(active, PanelPurchaseReturns))
             await LoadPurchaseReturnsAsync();
-        else if (_activeTopNav == TopNavSection.Banks)
+        else if (ReferenceEquals(active, PanelBanks))
             await LoadBanksAsync();
-        else if (_activeTopNav == TopNavSection.PaymentTypes)
+        else if (ReferenceEquals(active, PanelPaymentTypes))
             await LoadPaymentTypesAsync();
-        else if (_activeTopNav == TopNavSection.ReceiptVouchers)
+        else if (ReferenceEquals(active, PanelReceiptVouchers))
             await LoadReceiptVouchersAsync();
-        else if (_activeTopNav == TopNavSection.PaymentVouchers)
+        else if (ReferenceEquals(active, PanelPaymentVouchers))
             await LoadPaymentVouchersAsync();
-        else if (_activeTopNav == TopNavSection.ExpenseSheet)
+        else if (ReferenceEquals(active, PanelExpenseSheet))
             await LoadExpenseSheetAsync();
-        else if (_activeTopNav == TopNavSection.CounterpartySettlement)
+        else if (ReferenceEquals(active, PanelCounterpartySettlement))
             await LoadCounterpartySettlementAsync();
-        else if (_activeTopNav == TopNavSection.AccountOffsets)
+        else if (ReferenceEquals(active, PanelAccountOffsets))
             await LoadAccountOffsetsAsync();
-        else if (_activeTopNav == TopNavSection.CashierAccounts)
+        else if (ReferenceEquals(active, PanelCashierAccounts))
             await LoadCashierAccountsAsync();
-        else if (_activeTopNav == TopNavSection.CashierClose)
+        else if (ReferenceEquals(active, PanelCashierClose))
             await LoadCashierCloseAsync();
-        else if (_activeTopNav == TopNavSection.CheckOperations)
+        else if (ReferenceEquals(active, PanelCheckOperations))
             await LoadCheckOperationsAsync();
-        else if (_activeTopNav == TopNavSection.OpeningChecks)
+        else if (ReferenceEquals(active, PanelOpeningChecks))
             await LoadOpeningChecksAsync();
-        else if (_activeTopNav == TopNavSection.FixedAssetEntry)
+        else if (ReferenceEquals(active, PanelFixedAssetEntry))
             await LoadFixedAssetEntryAsync();
-        else if (_activeTopNav == TopNavSection.FixedAssetExit)
+        else if (ReferenceEquals(active, PanelFixedAssetExit))
             await LoadFixedAssetExitAsync();
-        else if (NavDashboard.IsChecked == true)
+        else if (ReferenceEquals(active, PanelFiscalYears))
+            await LoadFiscalYearsPanelAsync();
+        else if (ReferenceEquals(active, PanelDashboard))
             await LoadDashboardAsync(fyId);
-        else if (NavDocuments.IsChecked == true)
+        else if (ReferenceEquals(active, PanelDocuments))
             await LoadDocumentsAsync(fyId);
-        else if (NavAccounts.IsChecked == true)
+        else if (ReferenceEquals(active, PanelAccounts))
             await LoadAccountsAsync(fyId);
-        else if (NavCustomers.IsChecked == true)
+        else if (ReferenceEquals(active, PanelCustomers))
             await LoadCustomersAsync();
-        else if (NavSuppliers.IsChecked == true)
+        else if (ReferenceEquals(active, PanelSuppliers))
             await LoadSuppliersAsync();
-        else if (NavSalesProformas.IsChecked == true)
+        else if (ReferenceEquals(active, PanelSalesProformas))
             await LoadSalesProformasAsync(fyId);
-        else if (NavSales.IsChecked == true)
+        else if (ReferenceEquals(active, PanelSales))
             await LoadSalesAsync(fyId);
-        else if (NavPurchaseProformas.IsChecked == true)
+        else if (ReferenceEquals(active, PanelPurchaseProformas))
             await LoadPurchaseProformasAsync(fyId);
-        else if (NavPurchases.IsChecked == true)
+        else if (ReferenceEquals(active, PanelPurchases))
             await LoadPurchasesAsync(fyId);
-        else if (NavTreasury.IsChecked == true)
+        else if (ReferenceEquals(active, PanelTreasury))
             await LoadTreasuryAsync(fyId);
-        else if (NavChecks.IsChecked == true)
+        else if (ReferenceEquals(active, PanelChecks))
             await LoadChecksAsync(fyId);
-        else if (NavInventory.IsChecked == true)
+        else if (ReferenceEquals(active, PanelInventory))
             await LoadProductsAsync();
-        else if (NavExpenses.IsChecked == true)
+        else if (ReferenceEquals(active, PanelExpenses))
             await LoadExpensesAndIncomesAsync(fyId);
-        else if (NavReports.IsChecked == true)
+        else if (ReferenceEquals(active, PanelReports))
         {
             // Keep the currently displayed report intact when switching back to the Reports tab.
         }
-        else if (NavSettings.IsChecked == true)
+        else if (ReferenceEquals(active, PanelSettings))
             await LoadSettingsAsync();
     }
 
@@ -1424,8 +1363,8 @@ public partial class MainWindow : Window
 
     private async void OnNewDocument(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
-        var accounts = await Task.Run(() => _accountService.GetAll(_fiscalYear.Id).Where(a => !a.IsGroup).ToList());
+        if (!EnsureFiscalYearWritable("ثبت سند حسابداری جدید")) return;
+        var accounts = await Task.Run(() => _accountService.GetAll(_fiscalYear!.Id).Where(a => !a.IsGroup).ToList());
         var dlg = new Dialogs.JournalEntryDialog(accounts) { Owner = this };
         if (dlg.ShowDialog() != true) return;
         try
@@ -1443,7 +1382,7 @@ public partial class MainWindow : Window
 
     private async void OnReverseDocument(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
+        if (!EnsureFiscalYearWritable("برگشت سند حسابداری")) return;
         if (DocsGrid.SelectedItem is not { } row) { ShowInfo("یک سند را انتخاب کنید."); return; }
         var idProp = row.GetType().GetProperty("Id");
         var docId = (int)idProp!.GetValue(row)!;
@@ -1472,8 +1411,8 @@ public partial class MainWindow : Window
 
     private async void OnTrialBalance(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
-        var fyId = _fiscalYear.Id;
+        var fyId = GetActiveReportFiscalYearId();
+        if (fyId <= 0) return;
         var rows = await RunDbAsync(() => _documentService.GetTrialBalance(fyId));
         if (rows is null) return;
 
@@ -1497,7 +1436,7 @@ public partial class MainWindow : Window
             BalanceCredit = PersianNumberHelper.FormatMoney(rows.Sum(r => r.BalanceCredit)),
         });
 
-        ReportTitle.Text = "تراز آزمایشی (۴ ستونی)";
+        ReportTitle.Text = $"تراز آزمایشی (۴ ستونی) — {GetActiveReportFiscalYearTitle()}";
         SetReportColumns(
             ("کد حساب", "Code", new DataGridLength(100)),
             ("نام حساب", "Name", new DataGridLength(1, DataGridLengthUnitType.Star)),
@@ -1506,7 +1445,7 @@ public partial class MainWindow : Window
             ("مانده بدهکار", "BalanceDebit", new DataGridLength(145)),
             ("مانده بستانکار", "BalanceCredit", new DataGridLength(145)));
         ReportGrid.ItemsSource = items;
-        NavReports.IsChecked = true;
+        ShowOnlyPage(PanelReports, ReportTitle.Text, NavReports);
     }
 
     private async void OnAddAccount(object sender, RoutedEventArgs e)
@@ -1560,7 +1499,7 @@ public partial class MainWindow : Window
 
     private async void OnNewSalesInvoice(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
+        if (!EnsureFiscalYearWritable("ثبت فاکتور فروش جدید")) return;
         var data = await Task.Run(() =>
         {
             var customers = _customerSupplierService.GetCustomers().Where(c => c.IsActive).ToList();
@@ -1939,7 +1878,7 @@ public partial class MainWindow : Window
 
     private async void OnNewPurchaseInvoice(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
+        if (!EnsureFiscalYearWritable("ثبت فاکتور خرید جدید")) return;
         var data = await Task.Run(() =>
         {
             var suppliers = _customerSupplierService.GetSuppliers().Where(s => s.IsActive).ToList();
@@ -3007,8 +2946,8 @@ public partial class MainWindow : Window
 
     private async void OnGeneralLedger(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
-        var fyId = _fiscalYear.Id;
+        var fyId = GetActiveReportFiscalYearId();
+        if (fyId <= 0) return;
         var accounts = await Task.Run(() => _accountService.GetAll(fyId));
         var dlg = new Dialogs.AccountPickDialog(accounts) { Owner = this };
         if (dlg.ShowDialog() != true) return;
@@ -3040,7 +2979,7 @@ public partial class MainWindow : Window
             Balance = rows.Count > 0 ? PersianNumberHelper.FormatMoney(rows.Last().Balance) : PersianNumberHelper.FormatMoney(0m),
         });
 
-        ReportTitle.Text = $"دفتر کل - {account.Code} {account.Name}";
+        ReportTitle.Text = $"دفتر کل — {account.Code} {account.Name} ({GetActiveReportFiscalYearTitle()})";
         SetReportColumns(
             ("تاریخ", "Date", new DataGridLength(105)),
             ("شماره سند", "DocNo", new DataGridLength(90)),
@@ -3049,16 +2988,16 @@ public partial class MainWindow : Window
             ("بستانکار", "Credit", new DataGridLength(140)),
             ("مانده (ریال)", "Balance", new DataGridLength(150)));
         ReportGrid.ItemsSource = items;
-        NavReports.IsChecked = true;
+        ShowOnlyPage(PanelReports, ReportTitle.Text, NavReports);
     }
 
     private async void OnProfitLoss(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
-        var fyId = _fiscalYear.Id;
+        var fyId = GetActiveReportFiscalYearId();
+        if (fyId <= 0) return;
         var rows = await RunDbAsync(() => _reportService.GetProfitAndLoss(fyId));
         if (rows is null) return;
-        ReportTitle.Text = "صورت سود و زیان";
+        ReportTitle.Text = $"صورت سود و زیان — {GetActiveReportFiscalYearTitle()}";
         SetReportColumns(
             ("عنوان", "Label", new DataGridLength(1, DataGridLengthUnitType.Star)),
             ("مبلغ (ریال)", "Amount", new DataGridLength(200)));
@@ -3067,13 +3006,13 @@ public partial class MainWindow : Window
             Label = r.Label,
             Amount = PersianNumberHelper.FormatMoney(r.Amount),
         }).ToList();
-        NavReports.IsChecked = true;
+        ShowOnlyPage(PanelReports, ReportTitle.Text, NavReports);
     }
 
     private async void OnBalanceSheet(object sender, RoutedEventArgs e)
     {
-        if (_fiscalYear is null) return;
-        var fyId = _fiscalYear.Id;
+        var fyId = GetActiveReportFiscalYearId();
+        if (fyId <= 0) return;
         var data = await RunDbAsync(() => _reportService.GetBalanceSheet(fyId));
         if (data.Assets is null) return;
         var (assets, liabilities, equity, netProfit) = data;
@@ -3096,14 +3035,14 @@ public partial class MainWindow : Window
         list.Add(new { Section = "سود (زیان) خالص دوره", Code = "", Name = "", Amount = PersianNumberHelper.FormatMoney(netProfit) });
         list.Add(new { Section = "جمع بدهی‌ها و حقوق صاحبان سهام", Code = "", Name = "", Amount = PersianNumberHelper.FormatMoney(liabAndEquityTotal) });
 
-        ReportTitle.Text = "ترازنامه";
+        ReportTitle.Text = $"ترازنامه — {GetActiveReportFiscalYearTitle()}";
         SetReportColumns(
             ("بخش", "Section", new DataGridLength(210)),
             ("کد", "Code", new DataGridLength(90)),
             ("نام حساب", "Name", new DataGridLength(1, DataGridLengthUnitType.Star)),
             ("مبلغ (ریال)", "Amount", new DataGridLength(180)));
         ReportGrid.ItemsSource = list;
-        NavReports.IsChecked = true;
+        ShowOnlyPage(PanelReports, ReportTitle.Text, NavReports);
     }
 
     // --- Price List & Discounts module handlers ---
@@ -3450,9 +3389,9 @@ public partial class MainWindow : Window
         catch (Exception ex) { ShowError(ex.Message); }
     }
 
-    private void OnOpenSaleTypeSettings(object sender, RoutedEventArgs e)
+    private async void OnOpenSaleTypeSettings(object sender, RoutedEventArgs e)
     {
-        NavSettings.IsChecked = true;
+        await NavigateToPageAsync(PanelSettings, "تنظیمات شرکت و امنیت", NavSettings, TopNavSection.None, LoadSettingsAsync);
     }
 
     private async void OnSaveSaleTypes(object sender, RoutedEventArgs e)

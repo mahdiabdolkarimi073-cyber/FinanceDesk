@@ -70,14 +70,18 @@
                             ToolTip="ثبت سند حسابداری جدید"/>
                 </StackPanel>
 
-                <!-- Fiscal Badge + User + Refresh -->
+                <!-- Fiscal Year Selector + User + Refresh -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="{StaticResource TopBarDarkBrush}" CornerRadius="3" Padding="7,3" Margin="0,0,6,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
+                    <Border Background="{StaticResource TopBarDarkBrush}" CornerRadius="3" Padding="4,1" Margin="0,0,6,0" VerticalAlignment="Center"
+                            ToolTip="انتخاب و جابه‌جایی بین سال‌های مالی">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE787;" FontFamily="{StaticResource IconFontFamily}" FontSize="11"
-                                       Foreground="{StaticResource SidebarMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <TextBlock x:Name="HeaderFiscalBadge" Text="سال مالی جاری" FontSize="10.8" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextOnDarkBrush}" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource SidebarMutedBrush}" VerticalAlignment="Center" Margin="3,0,4,0"/>
+                            <ComboBox x:Name="HeaderFiscalYearCombo" MinWidth="138" MaxWidth="195" Height="24" MinHeight="24"
+                                      FontSize="10.8" FontWeight="SemiBold" DisplayMemberPath="Label"
+                                      Padding="5,0,2,0" BorderThickness="0"
+                                      SelectionChanged="OnHeaderFiscalYearSelectionChanged"/>
+                            <TextBlock x:Name="HeaderFiscalBadge" Text="سال مالی جاری" Visibility="Collapsed"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource TopBarDarkBrush}" CornerRadius="3" Padding="7,3" Margin="0,0,6,0" VerticalAlignment="Center">
@@ -114,9 +118,9 @@
                        IsOpen="{Binding IsChecked, ElementName=MenuDashAccToggle, Mode=TwoWay}">
                     <Border Style="{StaticResource TopMenuPopupPanel}">
                         <StackPanel>
-                            <RadioButton x:Name="NavDashboard" Content="داشبورد مالی" Tag="&#xE80F;" Style="{StaticResource NavRadioButton}" GroupName="nav" IsChecked="True"/>
-                            <RadioButton x:Name="NavDocuments" Content="اسناد حسابداری" Tag="&#xE8A5;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                            <RadioButton x:Name="NavAccounts" Content="کدینگ حساب‌ها" Tag="&#xE8FD;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavDashboard" Content="داشبورد مالی" Tag="&#xE80F;" Style="{StaticResource NavRadioButton}" IsChecked="True"/>
+                            <RadioButton x:Name="NavDocuments" Content="اسناد حسابداری" Tag="&#xE8A5;" Style="{StaticResource NavRadioButton}"/>
+                            <RadioButton x:Name="NavAccounts" Content="کدینگ حساب‌ها" Tag="&#xE8FD;" Style="{StaticResource NavRadioButton}"/>
                         </StackPanel>
                     </Border>
                 </Popup>
@@ -131,15 +135,15 @@
                     <Border Style="{StaticResource TopMenuPopupPanel}" MinWidth="230">
                         <StackPanel>
                             <TextBlock Text="فروش" Style="{StaticResource SidebarSectionHeader}"/>
-                            <RadioButton x:Name="NavSales" Content="فاکتورهای فروش" Tag="&#xE8C7;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                            <RadioButton x:Name="NavSalesProformas" Content="پیش‌فاکتور فروش" Tag="&#xE8A1;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavSales" Content="فاکتورهای فروش" Tag="&#xE8C7;" Style="{StaticResource NavRadioButton}"/>
+                            <RadioButton x:Name="NavSalesProformas" Content="پیش‌فاکتور فروش" Tag="&#xE8A1;" Style="{StaticResource NavRadioButton}"/>
                             <Button x:Name="TopNavSalesReturns" Content="برگشت از فروش" Tag="&#xE7A7;" Style="{StaticResource SidebarNavButton}"
                                     Click="OnTopNavSalesReturnsClick"
                                     ToolTip="ثبت، تأیید، تعلیق، ابطال و چاپ اسناد برگشت از فروش"/>
                             <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
                             <TextBlock Text="خرید" Style="{StaticResource SidebarSectionHeader}"/>
-                            <RadioButton x:Name="NavPurchases" Content="فاکتورهای خرید" Tag="&#xE719;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                            <RadioButton x:Name="NavPurchaseProformas" Content="پیش‌فاکتور خرید" Tag="&#xE7C1;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavPurchases" Content="فاکتورهای خرید" Tag="&#xE719;" Style="{StaticResource NavRadioButton}"/>
+                            <RadioButton x:Name="NavPurchaseProformas" Content="پیش‌فاکتور خرید" Tag="&#xE7C1;" Style="{StaticResource NavRadioButton}"/>
                             <Button x:Name="TopNavPurchaseReturns" Content="برگشت از خرید" Tag="&#xE7A6;" Style="{StaticResource SidebarNavButton}"
                                     Click="OnTopNavPurchaseReturnsClick"
                                     ToolTip="ثبت، تأیید، تعلیق، ابطال و چاپ اسناد برگشت از خرید"/>
@@ -167,15 +171,15 @@
                                     Click="OnTopNavPartyGroupsClick"
                                     ToolTip="تعریف، مدیریت و انتقال گروهی طرف حساب‌ها بین گروه‌ها"/>
                             <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
-                            <RadioButton x:Name="NavCustomers" Content="مشتریان" Tag="&#xE716;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                            <RadioButton x:Name="NavSuppliers" Content="تامین‌کنندگان" Tag="&#xE7BF;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavCustomers" Content="مشتریان" Tag="&#xE716;" Style="{StaticResource NavRadioButton}"/>
+                            <RadioButton x:Name="NavSuppliers" Content="تامین‌کنندگان" Tag="&#xE7BF;" Style="{StaticResource NavRadioButton}"/>
                         </StackPanel>
                     </Border>
                 </Popup>
 
                 <!-- 4. انبار و کالا -->
                 <RadioButton x:Name="NavInventory" Content="انبار و کالا" Tag="&#xE7B8;"
-                             Style="{StaticResource TopMenuDirectRadio}" GroupName="nav"/>
+                             Style="{StaticResource TopMenuDirectRadio}"/>
 
                 <!-- 5. خزانه و بانک (به‌همراه چک، صندوق‌دار، هزینه، تسویه و دارایی) -->
                 <ToggleButton x:Name="MenuTreasuryToggle" Content="خزانه و بانک" Tag="&#xE825;"
@@ -193,7 +197,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,4,0">
                                 <TextBlock Text="خزانه، بانک و چک" Style="{StaticResource SidebarSectionHeader}"/>
-                                <RadioButton x:Name="NavTreasury" Content="خزانه‌داری" Tag="&#xE825;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                                <RadioButton x:Name="NavTreasury" Content="خزانه‌داری" Tag="&#xE825;" Style="{StaticResource NavRadioButton}"/>
                                 <Button x:Name="TopNavBanks" Content="بانک و حساب‌های بانکی" Tag="&#xE8C9;" Style="{StaticResource SidebarNavButton}"
                                         Click="OnTopNavBanksClick"
                                         ToolTip="مدیریت بانک‌ها، حساب‌های بانکی، عملیات، مغایرت‌گیری و گزارش‌های بانکی"/>
@@ -207,7 +211,7 @@
                                         Click="OnTopNavPaymentVouchersClick"
                                         ToolTip="ثبت رسید پرداخت، تخفیف دریافتی، خرج چک و انتقال‌های اتمیک بین حساب‌ها"/>
                                 <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
-                                <RadioButton x:Name="NavChecks" Content="مدیریت چک‌ها" Tag="&#xE8C8;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                                <RadioButton x:Name="NavChecks" Content="مدیریت چک‌ها" Tag="&#xE8C8;" Style="{StaticResource NavRadioButton}"/>
                                 <Button x:Name="TopNavCheckOperations" Content="عملیات چک" Tag="&#xE8AB;" Style="{StaticResource SidebarNavButton}"
                                         Click="OnTopNavCheckOperationsClick"
                                         ToolTip="واگذاری، وصول، نقد کردن، برگشت، واخواست و عودت چک‌ها"/>
@@ -226,7 +230,7 @@
                                         ToolTip="ثبت، مشاهده، چاپ و ابطال اسناد بستن دوره صندوق‌دار"/>
                                 <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
                                 <TextBlock Text="هزینه، تسویه و دارایی" Style="{StaticResource SidebarSectionHeader}"/>
-                                <RadioButton x:Name="NavExpenses" Content="هزینه و درآمد" Tag="&#xE9D2;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                                <RadioButton x:Name="NavExpenses" Content="هزینه و درآمد" Tag="&#xE9D2;" Style="{StaticResource NavRadioButton}"/>
                                 <Button x:Name="TopNavExpenseSheet" Content="صورت هزینه" Tag="&#xE9F9;" Style="{StaticResource SidebarNavButton}"
                                         Click="OnTopNavExpenseSheetClick"
                                         ToolTip="ثبت، ویرایش، ابطال، چاپ و گزارش‌های صورت هزینه"/>
@@ -249,21 +253,53 @@
 
                 <!-- 6. گزارش‌ها -->
                 <RadioButton x:Name="NavReports" Content="گزارش‌ها" Tag="&#xE9D9;"
-                             Style="{StaticResource TopMenuDirectRadio}" GroupName="nav"/>
+                             Style="{StaticResource TopMenuDirectRadio}"/>
 
                 <!-- 7. تنظیمات -->
-                <RadioButton x:Name="NavSettings" Content="تنظیمات" Tag="&#xE713;"
-                             Style="{StaticResource TopMenuDirectRadio}" GroupName="nav"/>
+                <ToggleButton x:Name="MenuSettingsToggle" Content="تنظیمات" Tag="&#xE713;"
+                              Style="{StaticResource TopMenuToggle}" Checked="OnMenuToggleChecked"/>
+                <Popup x:Name="MenuSettingsPopup"
+                       PlacementTarget="{Binding ElementName=MenuSettingsToggle}"
+                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="None"
+                       IsOpen="{Binding IsChecked, ElementName=MenuSettingsToggle, Mode=TwoWay}">
+                    <Border Style="{StaticResource TopMenuPopupPanel}" MinWidth="220">
+                        <StackPanel>
+                            <Button x:Name="TopNavFiscalYears" Content="مدیریت سال‌های مالی" Tag="&#xE787;"
+                                    Style="{StaticResource SidebarNavButton}"
+                                    Click="OnTopNavFiscalYearsClick"
+                                    ToolTip="ایجاد، فعال‌سازی، انتقال مانده‌ها، بستن و گزارش‌گیری سال‌های مالی"/>
+                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
+                            <RadioButton x:Name="NavSettings" Content="تنظیمات شرکت و امنیت" Tag="&#xE713;"
+                                         Style="{StaticResource NavRadioButton}"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
             </StackPanel>
         </Border>
 
-        <!-- Non-blocking thin loading bar -->
-        <ProgressBar x:Name="LoadingBar" Grid.Row="2" Height="2" IsIndeterminate="True"
-                     Visibility="Collapsed" BorderThickness="0"
-                     Background="Transparent" Foreground="{StaticResource AccentTealBrush}"/>
+        <!-- Non-blocking thin loading bar + Closed Fiscal Year Read-Only Banner -->
+        <StackPanel Grid.Row="2">
+            <ProgressBar x:Name="LoadingBar" Height="2" IsIndeterminate="True"
+                         Visibility="Collapsed" BorderThickness="0"
+                         Background="Transparent" Foreground="{StaticResource AccentTealBrush}"/>
+            <Border x:Name="ClosedFyBanner" Visibility="Collapsed"
+                    Background="{StaticResource WarningBgBrush}"
+                    BorderBrush="{StaticResource WarningBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="12,5">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFontFamily}" FontSize="12"
+                               Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="ClosedFyBannerText" FontSize="11.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"
+                               Text="حالت فقط‌خواندنی — این سال مالی بسته است."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
 
-        <!-- Main Views Container (Grid preserves DataGrid UI virtualization!) -->
-        <Grid Grid.Row="3" Margin="8,6,8,6">
+        <!-- Main Views Container (Content Host: Grid preserves DataGrid UI virtualization!) -->
+        <Grid x:Name="MainContentHost" Grid.Row="3" Margin="8,6,8,6"
+              Background="{StaticResource MainBackgroundBrush}" ClipToBounds="True">
 
                 <!-- 1. Dashboard -->
                 <ScrollViewer x:Name="PanelDashboard" VerticalScrollBarVisibility="Auto">
@@ -1277,15 +1313,34 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <Border Style="{StaticResource ToolbarCard}">
-                        <WrapPanel>
-                            <Button Content="دفتر کل" Click="OnGeneralLedger" Margin="0,0,8,0"/>
-                            <Button Content="صورت سود و زیان" Click="OnProfitLoss" Style="{StaticResource NavyButton}" Margin="0,0,8,0"/>
-                            <Button Content="ترازنامه" Click="OnBalanceSheet" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
-                            <Button Content="تراز آزمایشی" Click="OnTrialBalance" Style="{StaticResource SecondaryButton}"/>
-                        </WrapPanel>
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,6" VerticalAlignment="Center">
+                                <TextBlock Text="سال مالی گزارش:" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="ReportFiscalYearCombo" MinWidth="170" MinHeight="28" DisplayMemberPath="Label"
+                                          Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <Button Content="مقایسه چندساله (سود/زیان و تراز)" Click="OnFiscalYearCompareClick"
+                                        Style="{StaticResource SecondaryButton}" MinHeight="28" Padding="10,2"/>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <Button Content="دفتر روزنامه" Click="OnJournalReport" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="دفتر کل" Click="OnGeneralLedger" Margin="0,0,6,4"/>
+                                <Button Content="دفتر معین" Click="OnSubsidiaryLedgerReport" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="تراز آزمایشی" Click="OnTrialBalance" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="ترازنامه" Click="OnBalanceSheet" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="صورت سود و زیان" Click="OnProfitLoss" Style="{StaticResource NavyButton}" Margin="0,0,6,4"/>
+                                <Button Content="گردش اشخاص" Click="OnPartyTurnoverReport" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="گزارش فروش" Click="OnSalesReport" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="گزارش خرید" Click="OnPurchaseReport" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="دریافت و پرداخت" Click="OnReceiptsPaymentsReport" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="بانک و صندوق" Click="OnTreasuryReport" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                                <Button Content="موجودی کالا" Click="OnInventoryReport" Style="{StaticResource SecondaryButton}" Margin="0,0,0,4"/>
+                            </WrapPanel>
+                        </StackPanel>
                     </Border>
                     <TextBlock x:Name="ReportTitle" Grid.Row="1" Text="یک گزارش را انتخاب کنید" Style="{StaticResource H2}" Margin="0,0,0,8"/>
-                    <DataGrid x:Name="ReportGrid" Grid.Row="2" AutoGenerateColumns="False"/>
+                    <DataGrid x:Name="ReportGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"/>
                 </Grid>
 
                 <!-- 12b. Price List & Discounts (Top Navbar Module) -->
@@ -2756,9 +2811,109 @@
                     </Border>
                 </Grid>
 
+                <!-- 12z. Fiscal Year Management (مدیریت سال‌های مالی) -->
+                <Grid x:Name="PanelFiscalYears" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Action Toolbar -->
+                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
+                        <WrapPanel VerticalAlignment="Center">
+                            <Button Content="ایجاد سال مالی جدید" Click="OnFiscalYearCreateClick" Margin="0,0,6,0"/>
+                            <Button Content="فعال‌سازی سال مالی" Click="OnFiscalYearActivateClick" Style="{StaticResource NavyButton}" Margin="0,0,6,0"/>
+                            <Button Content="انتقال مانده‌ها از سال قبل" Click="OnFiscalYearCarryForwardClick" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
+                            <Button Content="بستن سال مالی" Click="OnFiscalYearCloseClick" Style="{StaticResource DangerButton}" Margin="0,0,6,0"/>
+                            <Button Content="مشاهده اطلاعات سال مالی" Click="OnFiscalYearDetailsClick" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
+                            <Button Content="گزارش‌گیری از سال‌های گذشته" Click="OnFiscalYearReportsClick" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
+                            <Button Content="مقایسه چندساله" Click="OnFiscalYearCompareClick" Style="{StaticResource SecondaryButton}"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Fiscal Years Dense Grid -->
+                    <DataGrid x:Name="FiscalYearsGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" RowHeight="34" Margin="0,0,0,6"
+                              MouseDoubleClick="OnFiscalYearDetailsClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="نام سال مالی" Binding="{Binding Title}" Width="145" FontWeight="SemiBold"/>
+                            <DataGridTextColumn Header="تاریخ شروع" Binding="{Binding StartDateText}" Width="98"/>
+                            <DataGridTextColumn Header="تاریخ پایان" Binding="{Binding EndDateText}" Width="98"/>
+                            <DataGridTemplateColumn Header="وضعیت" Width="78">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding StatusBg}" CornerRadius="3" Padding="7,2"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding StatusLabel}" Foreground="{Binding StatusFg}"
+                                                       FontSize="10.8" FontWeight="Bold"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="سال مالی جاری" Binding="{Binding DefaultLabel}" Width="90"/>
+                            <DataGridTextColumn Header="تعداد اسناد" Binding="{Binding DocumentCountText}" Width="82"/>
+                            <DataGridTextColumn Header="انتقال مانده" Binding="{Binding CarryForwardText}" Width="135"/>
+                            <DataGridTextColumn Header="حساب موقت" Binding="{Binding TempClosedText}" Width="80"/>
+                            <DataGridTextColumn Header="آخرین فعالیت" Binding="{Binding LastActivityText}" Width="125"/>
+                            <DataGridTemplateColumn Header="عملیات" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="مشاهده" Click="OnFiscalYearDetailsClick" Style="{StaticResource SecondaryButton}"
+                                                    MinHeight="24" Padding="7,1" FontSize="10.5" Margin="0,0,4,0"/>
+                                            <Button Content="فعال‌سازی" Click="OnFiscalYearActivateClick" Style="{StaticResource NavyButton}"
+                                                    IsEnabled="{Binding CanActivate}"
+                                                    MinHeight="24" Padding="7,1" FontSize="10.5" Margin="0,0,4,0"/>
+                                            <Button Content="بستن" Click="OnFiscalYearCloseClick" Style="{StaticResource DangerButton}"
+                                                    IsEnabled="{Binding CanClose}"
+                                                    MinHeight="24" Padding="7,1" FontSize="10.5" Margin="0,0,4,0"/>
+                                            <Button Content="گزارش‌ها" Click="OnFiscalYearReportsClick" Style="{StaticResource SecondaryButton}"
+                                                    MinHeight="24" Padding="7,1" FontSize="10.5"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Pinned Bottom Summary Strip -->
+                    <Border Grid.Row="2" Style="{StaticResource BottomStripContainer}">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="تعداد کل سال‌ها:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FyTotalCountText" Text="۰" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="سال‌های باز:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FyOpenCountText" Text="۰" FontSize="12" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="سال‌های بسته:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FyClosedCountText" Text="۰" FontSize="12" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="سال مالی جاری:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FyCurrentTitleText" Text="—" FontSize="12" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="کل اسناد ثبت‌شده:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FyTotalDocsText" Text="۰" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                    </Border>
+                </Grid>
+
                 <!-- 13. Settings -->
                 <ScrollViewer x:Name="PanelSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="880" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource SurfacePanel}" Padding="20" Margin="0,0,0,16"
+                                BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,1,3,1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="مدیریت سال‌های مالی (چندسال‌مالی)" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="ایجاد سال مالی جدید، فعال‌سازی، انتقال مانده از سال قبل، بستن سال مالی و گزارش‌گیری مستقل از سال‌های گذشته بدون حذف هیچ داده‌ای."
+                                               Style="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="ورود به مدیریت سال‌های مالی" Click="OnTopNavFiscalYearsClick"
+                                        VerticalAlignment="Center" Margin="14,0,0,0"/>
+                            </Grid>
+                        </Border>
+
                         <Border Style="{StaticResource SurfacePanel}" Padding="24" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="اطلاعات شرکت" Style="{StaticResource H2}" Margin="0,0,0,8"/>

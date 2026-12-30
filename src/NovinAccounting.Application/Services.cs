@@ -76,12 +76,61 @@ public class DatabaseInitializationService
         var backupPath = destinationPath
             ?? $"{_dbPath}.backup-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.bak";
 
+        var dir = Path.GetDirectoryName(backupPath);
+        if (!string.IsNullOrEmpty(dir))
+            Directory.CreateDirectory(dir);
+
         using var source = new SqliteConnection($"Data Source={_dbPath}");
         source.Open();
         using var destination = new SqliteConnection($"Data Source={backupPath}");
         destination.Open();
         source.BackupDatabase(destination);
         return backupPath;
+    }
+
+    public (string BackupPath, bool IntegrityOk, string IntegrityMessage) CreateVerifiedBackup(string? destinationPath = null)
+    {
+        var path = CreateBackup(destinationPath);
+        var (ok, msg) = VerifyBackupIntegrity(path);
+        if (!ok)
+            throw new InvalidOperationException($"پشتیبان‌گیری انجام شد اما بررسی سلامت فایل با خطا مواجه شد: {msg}");
+        LastBackupPath = path;
+        return (path, ok, msg);
+    }
+
+    public static (bool IsValid, string Message) VerifyBackupIntegrity(string backupPath)
+    {
+        if (string.IsNullOrWhiteSpace(backupPath) || !File.Exists(backupPath))
+            return (false, "فایل پشتیبان یافت نشد.");
+
+        if (new FileInfo(backupPath).Length == 0)
+            return (false, "فایل پشتیبان خالی است.");
+
+        using var conn = new SqliteConnection($"Data Source={backupPath};Mode=ReadOnly");
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "PRAGMA integrity_check;";
+        var result = cmd.ExecuteScalar()?.ToString()?.Trim() ?? "";
+        var ok = string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase);
+        return (ok, ok ? "ok" : result);
+    }
+
+    public static void RestoreBackup(string backupPath, string targetDbPath)
+    {
+        var (ok, msg) = VerifyBackupIntegrity(backupPath);
+        if (!ok)
+            throw new InvalidOperationException($"بازیابی انجام نشد؛ فایل پشتیبان نامعتبر است: {msg}");
+
+        var dir = Path.GetDirectoryName(targetDbPath);
+        if (!string.IsNullOrEmpty(dir))
+            Directory.CreateDirectory(dir);
+
+        SqliteConnection.ClearAllPools();
+        using var source = new SqliteConnection($"Data Source={backupPath};Mode=ReadOnly");
+        source.Open();
+        using var destination = new SqliteConnection($"Data Source={targetDbPath}");
+        destination.Open();
+        source.BackupDatabase(destination);
     }
 
     private static (bool HasLegacyTables, bool HasMigrationHistory) InspectDatabaseState(string dbPath)
@@ -240,6 +289,12 @@ public class DatabaseInitializationService
     {
         using var db = new NovinDbContext(_dbPath);
         return db.Users.Any(u => u.IsAdmin && u.IsActive);
+    }
+
+    public bool IsAdminUser(string? username)
+    {
+        using var db = new NovinDbContext(_dbPath);
+        return CashierService.IsAdminUser(db, username);
     }
 
     public void CreateDefaultAdmin(string username, string password)
@@ -722,8 +777,11 @@ public class DashboardService
         var expenses = accounts.Where(a => a.Type == AccountType.Expense && a.Code != "5100").Sum(LedgerDebitMinusCredit);
         var revenue = accounts.Where(a => a.Type == AccountType.Revenue).Sum(a => -LedgerDebitMinusCredit(a));
 
+        var fyEnd = db.FiscalYears.Where(f => f.Id == fiscalYearId).Select(f => (DateTime?)f.EndDate).FirstOrDefault();
         var products = db.Products.ToList();
-        var movements = db.InventoryMovements.ToList();
+        var movements = fyEnd.HasValue
+            ? db.InventoryMovements.Where(m => m.Date <= fyEnd.Value).ToList()
+            : db.InventoryMovements.ToList();
         var stockByProduct = movements
             .GroupBy(m => m.ProductId)
             .ToDictionary(g => g.Key, g => g.Sum(m => m.Type == InventoryMovementType.Receipt ? m.Quantity : -m.Quantity));
@@ -836,21 +894,34 @@ public class CustomerSupplierService
             .Sum(l => l.Debit - l.Credit);
     }
 
-    public Dictionary<int, decimal> GetCustomerBalances()
+    public Dictionary<int, decimal> GetCustomerBalances() => GetCustomerBalances(null);
+
+    public Dictionary<int, decimal> GetCustomerBalances(int? fiscalYearId)
     {
         using var db = new NovinDbContext(_dbPath);
         var customers = db.Customers.Select(c => new { c.Id, c.ReceivableAccountId }).ToList();
         var accountByCustomer = customers.ToDictionary(c => c.Id, c => c.ReceivableAccountId);
-        var lines = db.DocumentLines
+        var arAccountIds = fiscalYearId.HasValue
+            ? db.Accounts.Where(a => a.FiscalYearId == fiscalYearId.Value && a.Code == "1210").Select(a => a.Id).ToHashSet()
+            : new HashSet<int>();
+
+        var query = db.DocumentLines
             .Where(l => l.CustomerId != null
-                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed))
+                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed));
+        if (fiscalYearId.HasValue)
+            query = query.Where(l => l.Document.FiscalYearId == fiscalYearId.Value);
+
+        var lines = query
             .Select(l => new { CustomerId = l.CustomerId!.Value, l.AccountId, l.Debit, l.Credit })
             .ToList();
 
         var result = customers.ToDictionary(c => c.Id, _ => 0m);
         foreach (var l in lines)
         {
-            if (accountByCustomer.TryGetValue(l.CustomerId, out var arId) && l.AccountId == arId)
+            var matchesAccount = fiscalYearId.HasValue
+                ? arAccountIds.Contains(l.AccountId) || (accountByCustomer.TryGetValue(l.CustomerId, out var cAr) && l.AccountId == cAr)
+                : accountByCustomer.TryGetValue(l.CustomerId, out var arId) && l.AccountId == arId;
+            if (matchesAccount)
                 result[l.CustomerId] += l.Debit - l.Credit;
         }
         return result;
@@ -869,21 +940,34 @@ public class CustomerSupplierService
             .Sum(l => l.Credit - l.Debit);
     }
 
-    public Dictionary<int, decimal> GetSupplierBalances()
+    public Dictionary<int, decimal> GetSupplierBalances() => GetSupplierBalances(null);
+
+    public Dictionary<int, decimal> GetSupplierBalances(int? fiscalYearId)
     {
         using var db = new NovinDbContext(_dbPath);
         var suppliers = db.Suppliers.Select(s => new { s.Id, s.PayableAccountId }).ToList();
         var accountBySupplier = suppliers.ToDictionary(s => s.Id, s => s.PayableAccountId);
-        var lines = db.DocumentLines
+        var apAccountIds = fiscalYearId.HasValue
+            ? db.Accounts.Where(a => a.FiscalYearId == fiscalYearId.Value && a.Code == "2111").Select(a => a.Id).ToHashSet()
+            : new HashSet<int>();
+
+        var query = db.DocumentLines
             .Where(l => l.SupplierId != null
-                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed))
+                        && (l.Document.Status == DocumentStatus.Posted || l.Document.Status == DocumentStatus.Reversed));
+        if (fiscalYearId.HasValue)
+            query = query.Where(l => l.Document.FiscalYearId == fiscalYearId.Value);
+
+        var lines = query
             .Select(l => new { SupplierId = l.SupplierId!.Value, l.AccountId, l.Debit, l.Credit })
             .ToList();
 
         var result = suppliers.ToDictionary(s => s.Id, _ => 0m);
         foreach (var l in lines)
         {
-            if (accountBySupplier.TryGetValue(l.SupplierId, out var apId) && l.AccountId == apId)
+            var matchesAccount = fiscalYearId.HasValue
+                ? apAccountIds.Contains(l.AccountId) || (accountBySupplier.TryGetValue(l.SupplierId, out var sAp) && l.AccountId == sAp)
+                : accountBySupplier.TryGetValue(l.SupplierId, out var apId) && l.AccountId == apId;
+            if (matchesAccount)
                 result[l.SupplierId] += l.Credit - l.Debit;
         }
         return result;
@@ -897,8 +981,19 @@ internal static class PostingGuards
         var fy = db.FiscalYears.FirstOrDefault(f => f.Id == fiscalYearId)
             ?? throw new InvalidOperationException("سال مالی یافت نشد.");
         if (fy.IsClosed)
-            throw new InvalidOperationException($"سال مالی «{fy.Title}» بسته شده است و امکان ثبت سند در آن وجود ندارد.");
+            throw new InvalidOperationException($"سال مالی «{fy.Title}» بسته شده است و امکان ثبت یا ویرایش سند در آن وجود ندارد.");
         return fy;
+    }
+
+    public static void EnsureDocumentDateInFiscalYear(FiscalYear fy, DateTime docDate)
+    {
+        if (docDate.Date < fy.StartDate.Date || docDate.Date > fy.EndDate.Date)
+        {
+            var (sy, sm, sd) = PersianCalendarHelper.ToJalali(fy.StartDate);
+            var (ey, em, ed) = PersianCalendarHelper.ToJalali(fy.EndDate);
+            throw new InvalidOperationException(
+                $"تاریخ سند باید در بازه سال مالی «{fy.Title}» ({sy:0000}/{sm:00}/{sd:00} تا {ey:0000}/{em:00}/{ed:00}) باشد.");
+        }
     }
 
     public static void EnsurePostingAccountsValid(
