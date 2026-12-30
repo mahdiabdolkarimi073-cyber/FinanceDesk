@@ -42,7 +42,7 @@ public sealed class ChangePasswordDialog : Window
         var header = new Border
         {
             Style = BankUiUtil.TryStyle("DialogHeaderBar"),
-            Background = BankUiUtil.TryBrush("PrimaryNavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)),
+            Background = BankUiUtil.TryBrush("PrimaryNavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)),
             Padding = new Thickness(24, 16, 24, 16),
             Child = new TextBlock
             {

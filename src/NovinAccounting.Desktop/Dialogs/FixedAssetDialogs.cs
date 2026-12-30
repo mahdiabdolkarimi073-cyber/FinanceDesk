@@ -73,7 +73,7 @@ public sealed class AssetGroupManageDialog : Window
         _activeBox.Margin = new Thickness(0, 0, 10, 6);
         wp.Children.Add(_activeBox);
 
-        var saveBtn = new Button { Content = "ذخیره گروه", Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 6, 6), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White };
+        var saveBtn = new Button { Content = "ذخیره گروه", Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 6, 6), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White };
         saveBtn.Click += OnSave;
         wp.Children.Add(saveBtn);
         var delBtn = new Button { Content = "حذف انتخاب‌شده", Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 0, 6) };
@@ -250,7 +250,7 @@ public sealed class FixedAssetDialog : Window
         sp.Children.Add(Field("یادداشت:", _notesBox));
 
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
-        var saveBtn = new Button { Content = "ذخیره و ثبت سند ورود دارایی", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
+        var saveBtn = new Button { Content = "ذخیره و ثبت سند ورود دارایی", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 7, 14, 7), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();
@@ -460,7 +460,7 @@ public sealed class FixedAssetDisposalDialog : Window
         sp.Children.Add(Field("توضیحات:", _descBox));
 
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
-        var saveBtn = new Button { Content = "ثبت خروج دارایی", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
+        var saveBtn = new Button { Content = "ثبت خروج دارایی", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 7, 14, 7), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();

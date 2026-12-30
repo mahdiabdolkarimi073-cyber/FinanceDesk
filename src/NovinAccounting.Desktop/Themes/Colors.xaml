@@ -2,90 +2,130 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Persian-friendly Typography Stack -->
-    <FontFamily x:Key="AppFontFamily">Vazirmatn, IRANSans, Tahoma, Segoe UI</FontFamily>
+    <FontFamily x:Key="AppFontFamily">Vazirmatn, Tahoma, Segoe UI</FontFamily>
     <FontFamily x:Key="IconFontFamily">Segoe MDL2 Assets</FontFamily>
 
     <!-- ================================================================ -->
-    <!--  NovinAccounting / NovinBin — Official Central Design Tokens     -->
+    <!--  NovinAccounting / NovinBin — Compact ERP / POS Design System    -->
     <!-- ================================================================ -->
 
-    <!-- Brand & Primary Navy -->
-    <Color x:Key="PrimaryNavyColor">#142B4A</Color>
-    <Color x:Key="PrimaryDarkColor">#0D1F36</Color>
-    <Color x:Key="PrimaryHoverColor">#1E416B</Color>
-    <Color x:Key="PrimaryLightColor">#E8EFF7</Color>
+    <!-- Brand & Primary Blue Chrome -->
+    <Color x:Key="TopBarBlueColor">#176F9F</Color>
+    <Color x:Key="TopBarDarkColor">#115980</Color>
+    <Color x:Key="ToolbarBlueColor">#207FAE</Color>
+    <Color x:Key="AccentBlueColor">#168AB5</Color>
+    <Color x:Key="AccentBlueHoverColor">#127499</Color>
+    <Color x:Key="AccentBluePressedColor">#0E5D7B</Color>
+    <Color x:Key="ConfirmBlueColor">#1595C2</Color>
+    <Color x:Key="ConfirmBlueHoverColor">#117DA3</Color>
+    <Color x:Key="SelectionBgColor">#D6ECF7</Color>
+    <Color x:Key="SelectionBorderColor">#8DC6E2</Color>
 
-    <!-- Accent Teal -->
-    <Color x:Key="AccentTealColor">#0D9488</Color>
-    <Color x:Key="AccentHoverColor">#0F766E</Color>
-    <Color x:Key="AccentPressedColor">#0D5F59</Color>
-    <Color x:Key="AccentLightColor">#DDF5F0</Color>
-
-    <!-- Surfaces & Backgrounds -->
-    <Color x:Key="MainBackgroundColor">#F3F6FA</Color>
+    <!-- Surfaces & Neutrals -->
+    <Color x:Key="MainBackgroundColor">#EEF1F4</Color>
     <Color x:Key="ContentBackgroundColor">#FFFFFF</Color>
-    <Color x:Key="SidebarBackgroundColor">#142B4A</Color>
-    <Color x:Key="HeaderBackgroundColor">#FFFFFF</Color>
-    <Color x:Key="FooterBackgroundColor">#FFFFFF</Color>
-    <Color x:Key="SurfaceAltColor">#EDF2F7</Color>
-    <Color x:Key="TableAltRowColor">#FAFCFE</Color>
-    <Color x:Key="RowHoverColor">#F1F5F9</Color>
-    <Color x:Key="InputDisabledBgColor">#F1F5F9</Color>
+    <Color x:Key="PanelSubtleColor">#F7F9FB</Color>
+    <Color x:Key="HeaderBackgroundColor">#176F9F</Color>
+    <Color x:Key="FooterBackgroundColor">#E6EBF0</Color>
+    <Color x:Key="SurfaceAltColor">#E6EDF2</Color>
+    <Color x:Key="TableAltRowColor">#F4F6F8</Color>
+    <Color x:Key="RowHoverColor">#E9F3F9</Color>
+    <Color x:Key="InputDisabledBgColor">#E9EEF2</Color>
 
     <!-- Typography Colors -->
-    <Color x:Key="TextPrimaryColor">#182538</Color>
-    <Color x:Key="TextSecondaryColor">#64748B</Color>
-    <Color x:Key="TextLabelColor">#475569</Color>
-    <Color x:Key="TextMutedColor">#5B6B82</Color>
+    <Color x:Key="TextPrimaryColor">#243746</Color>
+    <Color x:Key="TextSecondaryColor">#536674</Color>
+    <Color x:Key="TextLabelColor">#3B4F5E</Color>
+    <Color x:Key="TextMutedColor">#5E7180</Color>
     <Color x:Key="TextOnDarkColor">#FFFFFF</Color>
-    <Color x:Key="TableHeaderFgColor">#334155</Color>
-    <Color x:Key="SidebarTextColor">#D5DFEA</Color>
-    <Color x:Key="SidebarMutedColor">#AFC3D9</Color>
-    <Color x:Key="SidebarDividerColor">#233F66</Color>
+    <Color x:Key="TableHeaderFgColor">#FFFFFF</Color>
+    <Color x:Key="TopBarMutedColor">#D2E9F5</Color>
+    <Color x:Key="TopBarDividerColor">#3A94C0</Color>
 
     <!-- Borders & Dividers -->
-    <Color x:Key="BorderColor">#E2E8F0</Color>
-    <Color x:Key="DividerColor">#EDF1F6</Color>
-    <Color x:Key="InputBorderColor">#CBD5E1</Color>
-    <Color x:Key="InputFocusBorderColor">#0D9488</Color>
-    <Color x:Key="ScrollThumbColor">#C4CFD9</Color>
-    <Color x:Key="ScrollThumbHoverColor">#94A3B8</Color>
+    <Color x:Key="BorderColor">#CCD5DC</Color>
+    <Color x:Key="DividerColor">#DCE3E9</Color>
+    <Color x:Key="InputBorderColor">#B8C4CE</Color>
+    <Color x:Key="InputFocusBorderColor">#168AB5</Color>
+    <Color x:Key="ScrollThumbColor">#B5C2CC</Color>
+    <Color x:Key="ScrollThumbHoverColor">#8A9CA9</Color>
 
-    <!-- Semantic Status Colors -->
-    <Color x:Key="SuccessColor">#15803D</Color>
-    <Color x:Key="SuccessBgColor">#DCFCE7</Color>
-    <Color x:Key="SuccessBorderColor">#86EFAC</Color>
+    <!-- Semantic Status Colors (Light tinted fills + crisp high-contrast ink) -->
+    <Color x:Key="SuccessColor">#136A43</Color>
+    <Color x:Key="SuccessBgColor">#D9F1E8</Color>
+    <Color x:Key="SuccessBorderColor">#95D5B9</Color>
 
-    <Color x:Key="WarningColor">#B45309</Color>
-    <Color x:Key="WarningBgColor">#FEF3C7</Color>
-    <Color x:Key="WarningBorderColor">#FCD34D</Color>
+    <Color x:Key="WarningColor">#8A5A00</Color>
+    <Color x:Key="WarningBgColor">#FFF0C9</Color>
+    <Color x:Key="WarningBorderColor">#E8C96D</Color>
 
-    <Color x:Key="ErrorColor">#B91C1C</Color>
-    <Color x:Key="ErrorDarkColor">#991B1B</Color>
-    <Color x:Key="ErrorPressedColor">#7F1D1D</Color>
-    <Color x:Key="ErrorBgColor">#FEE2E2</Color>
-    <Color x:Key="ErrorBorderColor">#FCA5A5</Color>
+    <Color x:Key="ErrorColor">#9E2222</Color>
+    <Color x:Key="ErrorDarkColor">#7F1A1A</Color>
+    <Color x:Key="ErrorPressedColor">#661313</Color>
+    <Color x:Key="ErrorBgColor">#F7DFDF</Color>
+    <Color x:Key="ErrorBorderColor">#E0A8A8</Color>
 
-    <Color x:Key="InfoColor">#0369A1</Color>
-    <Color x:Key="InfoBgColor">#E0F2FE</Color>
-    <Color x:Key="InfoBorderColor">#7DD3FC</Color>
+    <Color x:Key="InfoColor">#12648E</Color>
+    <Color x:Key="InfoBgColor">#DCEEF8</Color>
+    <Color x:Key="InfoBorderColor">#92CBE6</Color>
+
+    <!-- Quick-Action Pastel Category Tile Palette (ERP / POS Right Panel) -->
+    <Color x:Key="TileGreenBgColor">#D9F1E8</Color>
+    <Color x:Key="TileGreenBorderColor">#9AD4BC</Color>
+    <Color x:Key="TileGreenFgColor">#135C3B</Color>
+
+    <Color x:Key="TileBlueBgColor">#D8ECF8</Color>
+    <Color x:Key="TileBlueBorderColor">#90C5E4</Color>
+    <Color x:Key="TileBlueFgColor">#125478</Color>
+
+    <Color x:Key="TileCyanBgColor">#D7F1F3</Color>
+    <Color x:Key="TileCyanBorderColor">#8BD0D6</Color>
+    <Color x:Key="TileCyanFgColor">#0E5860</Color>
+
+    <Color x:Key="TileYellowBgColor">#FFF0C9</Color>
+    <Color x:Key="TileYellowBorderColor">#E5C66B</Color>
+    <Color x:Key="TileYellowFgColor">#754B00</Color>
+
+    <Color x:Key="TilePinkBgColor">#F8DFEB</Color>
+    <Color x:Key="TilePinkBorderColor">#E2A9C5</Color>
+    <Color x:Key="TilePinkFgColor">#7E214F</Color>
+
+    <Color x:Key="TilePurpleBgColor">#EAE2F8</Color>
+    <Color x:Key="TilePurpleBorderColor">#C2B0E4</Color>
+    <Color x:Key="TilePurpleFgColor">#4A2E82</Color>
+
+    <Color x:Key="TileRedBgColor">#F7DFDF</Color>
+    <Color x:Key="TileRedBorderColor">#DFA7A7</Color>
+    <Color x:Key="TileRedFgColor">#8A1E1E</Color>
+
+    <!-- Hover shifts for Quick-Action Tiles -->
+    <Color x:Key="TileHoverBorderColor">#168AB5</Color>
 
     <!-- ================================================================ -->
-    <!--  Canonical Design System Brushes                                 -->
+    <!--  Canonical ERP Design System Brushes                             -->
     <!-- ================================================================ -->
-    <SolidColorBrush x:Key="PrimaryNavyBrush" Color="{StaticResource PrimaryNavyColor}"/>
-    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDarkColor}"/>
-    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource PrimaryHoverColor}"/>
-    <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource PrimaryLightColor}"/>
+    <SolidColorBrush x:Key="PrimaryNavyBrush" Color="{StaticResource TopBarBlueColor}"/>
+    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource TopBarDarkColor}"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource ToolbarBlueColor}"/>
+    <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource SelectionBgColor}"/>
 
-    <SolidColorBrush x:Key="AccentTealBrush" Color="{StaticResource AccentTealColor}"/>
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}"/>
-    <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentPressedColor}"/>
-    <SolidColorBrush x:Key="AccentLightBrush" Color="{StaticResource AccentLightColor}"/>
+    <SolidColorBrush x:Key="TopBarBlueBrush" Color="{StaticResource TopBarBlueColor}"/>
+    <SolidColorBrush x:Key="TopBarDarkBrush" Color="{StaticResource TopBarDarkColor}"/>
+    <SolidColorBrush x:Key="ToolbarBlueBrush" Color="{StaticResource ToolbarBlueColor}"/>
+    <SolidColorBrush x:Key="ConfirmBlueBrush" Color="{StaticResource ConfirmBlueColor}"/>
+    <SolidColorBrush x:Key="ConfirmBlueHoverBrush" Color="{StaticResource ConfirmBlueHoverColor}"/>
+    <SolidColorBrush x:Key="SelectionBgBrush" Color="{StaticResource SelectionBgColor}"/>
+    <SolidColorBrush x:Key="SelectionBorderBrush" Color="{StaticResource SelectionBorderColor}"/>
+
+    <SolidColorBrush x:Key="AccentTealBrush" Color="{StaticResource AccentBlueColor}"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentBlueHoverColor}"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentBluePressedColor}"/>
+    <SolidColorBrush x:Key="AccentLightBrush" Color="{StaticResource SelectionBgColor}"/>
 
     <SolidColorBrush x:Key="MainBackgroundBrush" Color="{StaticResource MainBackgroundColor}"/>
     <SolidColorBrush x:Key="ContentBackgroundBrush" Color="{StaticResource ContentBackgroundColor}"/>
-    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="{StaticResource SidebarBackgroundColor}"/>
+    <SolidColorBrush x:Key="PanelSubtleBrush" Color="{StaticResource PanelSubtleColor}"/>
+    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="{StaticResource TopBarBlueColor}"/>
     <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="{StaticResource HeaderBackgroundColor}"/>
     <SolidColorBrush x:Key="FooterBackgroundBrush" Color="{StaticResource FooterBackgroundColor}"/>
 
@@ -94,9 +134,9 @@
     <SolidColorBrush x:Key="TextLabelBrush" Color="{StaticResource TextLabelColor}"/>
     <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}"/>
     <SolidColorBrush x:Key="TextOnDarkBrush" Color="{StaticResource TextOnDarkColor}"/>
-    <SolidColorBrush x:Key="SidebarTextBrush" Color="{StaticResource SidebarTextColor}"/>
-    <SolidColorBrush x:Key="SidebarMutedBrush" Color="{StaticResource SidebarMutedColor}"/>
-    <SolidColorBrush x:Key="SidebarDividerBrush" Color="{StaticResource SidebarDividerColor}"/>
+    <SolidColorBrush x:Key="SidebarTextBrush" Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="SidebarMutedBrush" Color="{StaticResource TopBarMutedColor}"/>
+    <SolidColorBrush x:Key="SidebarDividerBrush" Color="{StaticResource TopBarDividerColor}"/>
 
     <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}"/>
     <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource DividerColor}"/>
@@ -124,44 +164,75 @@
     <SolidColorBrush x:Key="InfoBgBrush" Color="{StaticResource InfoBgColor}"/>
     <SolidColorBrush x:Key="InfoBorderBrush" Color="{StaticResource InfoBorderColor}"/>
 
-    <SolidColorBrush x:Key="TableHeaderBgBrush" Color="{StaticResource SurfaceAltColor}"/>
+    <SolidColorBrush x:Key="TableHeaderBgBrush" Color="{StaticResource ToolbarBlueColor}"/>
     <SolidColorBrush x:Key="TableHeaderFgBrush" Color="{StaticResource TableHeaderFgColor}"/>
     <SolidColorBrush x:Key="TableAltRowBrush" Color="{StaticResource TableAltRowColor}"/>
 
-    <!-- ================================================================ -->
-    <!--  Backward-Compatible Aliases (preserves every existing view/CS)  -->
-    <!-- ================================================================ -->
-    <Color x:Key="NavyColor">#142B4A</Color>
-    <Color x:Key="NavyLightColor">#1E416B</Color>
-    <Color x:Key="NavyHoverColor">#1E416B</Color>
-    <Color x:Key="BrandBlueColor">#142B4A</Color>
-    <Color x:Key="BrandBlueDarkColor">#0D1F36</Color>
-    <Color x:Key="BrandBlueSoftColor">#E8EFF7</Color>
-    <Color x:Key="BrandOrangeColor">#0D9488</Color>
-    <Color x:Key="BrandOrangeDarkColor">#0F766E</Color>
-    <Color x:Key="BrandOrangeSoftColor">#DDF5F0</Color>
-    <Color x:Key="TurquoiseColor">#0D9488</Color>
-    <Color x:Key="TurquoiseDarkColor">#0F766E</Color>
-    <Color x:Key="TurquoiseSoftColor">#DDF5F0</Color>
-    <Color x:Key="WhiteColor">#FFFFFF</Color>
-    <Color x:Key="SurfaceColor">#F3F6FA</Color>
-    <Color x:Key="TextColor">#182538</Color>
-    <Color x:Key="TextLightColor">#64748B</Color>
-    <Color x:Key="DangerColor">#B91C1C</Color>
-    <Color x:Key="DangerDarkColor">#991B1B</Color>
+    <!-- Quick-Action Tile Brushes -->
+    <SolidColorBrush x:Key="TileGreenBgBrush" Color="{StaticResource TileGreenBgColor}"/>
+    <SolidColorBrush x:Key="TileGreenBorderBrush" Color="{StaticResource TileGreenBorderColor}"/>
+    <SolidColorBrush x:Key="TileGreenFgBrush" Color="{StaticResource TileGreenFgColor}"/>
 
-    <SolidColorBrush x:Key="NavyBrush" Color="{StaticResource PrimaryNavyColor}"/>
-    <SolidColorBrush x:Key="NavyLightBrush" Color="{StaticResource PrimaryHoverColor}"/>
-    <SolidColorBrush x:Key="NavyHoverBrush" Color="{StaticResource PrimaryHoverColor}"/>
-    <SolidColorBrush x:Key="BrandBlueBrush" Color="{StaticResource PrimaryNavyColor}"/>
-    <SolidColorBrush x:Key="BrandBlueDarkBrush" Color="{StaticResource PrimaryDarkColor}"/>
-    <SolidColorBrush x:Key="BrandBlueSoftBrush" Color="{StaticResource PrimaryLightColor}"/>
-    <SolidColorBrush x:Key="BrandOrangeBrush" Color="{StaticResource AccentTealColor}"/>
-    <SolidColorBrush x:Key="BrandOrangeDarkBrush" Color="{StaticResource AccentHoverColor}"/>
-    <SolidColorBrush x:Key="BrandOrangeSoftBrush" Color="{StaticResource AccentLightColor}"/>
-    <SolidColorBrush x:Key="TurquoiseBrush" Color="{StaticResource AccentTealColor}"/>
-    <SolidColorBrush x:Key="TurquoiseDarkBrush" Color="{StaticResource AccentHoverColor}"/>
-    <SolidColorBrush x:Key="TurquoiseSoftBrush" Color="{StaticResource AccentLightColor}"/>
+    <SolidColorBrush x:Key="TileBlueBgBrush" Color="{StaticResource TileBlueBgColor}"/>
+    <SolidColorBrush x:Key="TileBlueBorderBrush" Color="{StaticResource TileBlueBorderColor}"/>
+    <SolidColorBrush x:Key="TileBlueFgBrush" Color="{StaticResource TileBlueFgColor}"/>
+
+    <SolidColorBrush x:Key="TileCyanBgBrush" Color="{StaticResource TileCyanBgColor}"/>
+    <SolidColorBrush x:Key="TileCyanBorderBrush" Color="{StaticResource TileCyanBorderColor}"/>
+    <SolidColorBrush x:Key="TileCyanFgBrush" Color="{StaticResource TileCyanFgColor}"/>
+
+    <SolidColorBrush x:Key="TileYellowBgBrush" Color="{StaticResource TileYellowBgColor}"/>
+    <SolidColorBrush x:Key="TileYellowBorderBrush" Color="{StaticResource TileYellowBorderColor}"/>
+    <SolidColorBrush x:Key="TileYellowFgBrush" Color="{StaticResource TileYellowFgColor}"/>
+
+    <SolidColorBrush x:Key="TilePinkBgBrush" Color="{StaticResource TilePinkBgColor}"/>
+    <SolidColorBrush x:Key="TilePinkBorderBrush" Color="{StaticResource TilePinkBorderColor}"/>
+    <SolidColorBrush x:Key="TilePinkFgBrush" Color="{StaticResource TilePinkFgColor}"/>
+
+    <SolidColorBrush x:Key="TilePurpleBgBrush" Color="{StaticResource TilePurpleBgColor}"/>
+    <SolidColorBrush x:Key="TilePurpleBorderBrush" Color="{StaticResource TilePurpleBorderColor}"/>
+    <SolidColorBrush x:Key="TilePurpleFgBrush" Color="{StaticResource TilePurpleFgColor}"/>
+
+    <SolidColorBrush x:Key="TileRedBgBrush" Color="{StaticResource TileRedBgColor}"/>
+    <SolidColorBrush x:Key="TileRedBorderBrush" Color="{StaticResource TileRedBorderColor}"/>
+    <SolidColorBrush x:Key="TileRedFgBrush" Color="{StaticResource TileRedFgColor}"/>
+
+    <SolidColorBrush x:Key="TileHoverBorderBrush" Color="{StaticResource TileHoverBorderColor}"/>
+
+    <!-- ================================================================ -->
+    <!--  Backward-Compatible Aliases                                     -->
+    <!-- ================================================================ -->
+    <Color x:Key="NavyColor">#176F9F</Color>
+    <Color x:Key="NavyLightColor">#207FAE</Color>
+    <Color x:Key="NavyHoverColor">#207FAE</Color>
+    <Color x:Key="BrandBlueColor">#176F9F</Color>
+    <Color x:Key="BrandBlueDarkColor">#115980</Color>
+    <Color x:Key="BrandBlueSoftColor">#D6ECF7</Color>
+    <Color x:Key="BrandOrangeColor">#168AB5</Color>
+    <Color x:Key="BrandOrangeDarkColor">#127499</Color>
+    <Color x:Key="BrandOrangeSoftColor">#D6ECF7</Color>
+    <Color x:Key="TurquoiseColor">#168AB5</Color>
+    <Color x:Key="TurquoiseDarkColor">#127499</Color>
+    <Color x:Key="TurquoiseSoftColor">#D6ECF7</Color>
+    <Color x:Key="WhiteColor">#FFFFFF</Color>
+    <Color x:Key="SurfaceColor">#EEF1F4</Color>
+    <Color x:Key="TextColor">#243746</Color>
+    <Color x:Key="TextLightColor">#536674</Color>
+    <Color x:Key="DangerColor">#9E2222</Color>
+    <Color x:Key="DangerDarkColor">#7F1A1A</Color>
+
+    <SolidColorBrush x:Key="NavyBrush" Color="{StaticResource TopBarBlueColor}"/>
+    <SolidColorBrush x:Key="NavyLightBrush" Color="{StaticResource ToolbarBlueColor}"/>
+    <SolidColorBrush x:Key="NavyHoverBrush" Color="{StaticResource ToolbarBlueColor}"/>
+    <SolidColorBrush x:Key="BrandBlueBrush" Color="{StaticResource TopBarBlueColor}"/>
+    <SolidColorBrush x:Key="BrandBlueDarkBrush" Color="{StaticResource TopBarDarkColor}"/>
+    <SolidColorBrush x:Key="BrandBlueSoftBrush" Color="{StaticResource SelectionBgColor}"/>
+    <SolidColorBrush x:Key="BrandOrangeBrush" Color="{StaticResource AccentBlueColor}"/>
+    <SolidColorBrush x:Key="BrandOrangeDarkBrush" Color="{StaticResource AccentBlueHoverColor}"/>
+    <SolidColorBrush x:Key="BrandOrangeSoftBrush" Color="{StaticResource SelectionBgColor}"/>
+    <SolidColorBrush x:Key="TurquoiseBrush" Color="{StaticResource AccentBlueColor}"/>
+    <SolidColorBrush x:Key="TurquoiseDarkBrush" Color="{StaticResource AccentBlueHoverColor}"/>
+    <SolidColorBrush x:Key="TurquoiseSoftBrush" Color="{StaticResource SelectionBgColor}"/>
     <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource ContentBackgroundColor}"/>
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource MainBackgroundColor}"/>
     <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAltColor}"/>
@@ -171,6 +242,6 @@
     <SolidColorBrush x:Key="DangerDarkBrush" Color="{StaticResource ErrorDarkColor}"/>
     <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource InputBorderColor}"/>
     <SolidColorBrush x:Key="HoverBrush" Color="{StaticResource RowHoverColor}"/>
-    <SolidColorBrush x:Key="RowSelectedBrush" Color="{StaticResource AccentLightColor}"/>
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="{StaticResource SelectionBgColor}"/>
     <SolidColorBrush x:Key="RowHoverBrush" Color="{StaticResource RowHoverColor}"/>
 </ResourceDictionary>

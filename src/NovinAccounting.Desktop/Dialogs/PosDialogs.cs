@@ -679,7 +679,7 @@ public sealed class PosPaymentProgressDialog : Window
             Text = $"مبلغ ارسالی به کارتخوان: {PersianNumberHelper.FormatMoneyRial(_amount)}",
             FontSize = 18,
             FontWeight = FontWeights.Bold,
-            Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)),
+            Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)),
             TextAlignment = TextAlignment.Center,
         });
         header.Children.Add(new TextBlock
@@ -1106,7 +1106,7 @@ public sealed class PosReportsDialog : Window
     private readonly DataGrid _byBankGrid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 34 };
     private readonly DataGrid _dailyGrid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 34 };
     private readonly DataGrid _monthlyGrid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 34 };
-    private readonly TextBlock _summaryBar = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
+    private readonly TextBlock _summaryBar = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)) };
     private readonly TabControl _tabs = new();
 
     private List<PosTransactionRowVm> _currentTxns = new();

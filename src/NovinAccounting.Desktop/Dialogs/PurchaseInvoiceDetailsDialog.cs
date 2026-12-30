@@ -37,7 +37,7 @@ public sealed class PurchaseInvoiceDetailsDialog : Window
         // Header
         var header = new Border
         {
-            Background = ResBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)),
+            Background = ResBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)),
             Padding = new Thickness(20, 14, 20, 14),
         };
         var headerStack = new StackPanel();
@@ -245,7 +245,7 @@ public sealed class PurchaseInvoiceDetailsDialog : Window
         for (int i = 0; i < 5; i++)
             totalsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var navy = ResBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A));
+        var navy = ResBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F));
         AddMetric(totalsGrid, 0, "جمع کل فاکتور", PersianNumberHelper.FormatMoneyRial(inv.Total), navy);
         AddMetric(totalsGrid, 1, "مجموع تخفیف", PersianNumberHelper.FormatMoneyRial(inv.TotalDiscount), new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)));
         AddMetric(totalsGrid, 2, "مالیات و عوارض", PersianNumberHelper.FormatMoneyRial(inv.TaxAmount + inv.DutiesAmount), navy);
@@ -447,7 +447,7 @@ public sealed class PurchaseInvoiceDetailsDialog : Window
         Text = text,
         FontSize = 13,
         FontWeight = FontWeights.Bold,
-        Foreground = ResBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)),
+        Foreground = ResBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)),
         Margin = new Thickness(0, 0, 0, 6),
     };
 

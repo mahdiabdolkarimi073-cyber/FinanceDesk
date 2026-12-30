@@ -586,18 +586,37 @@ public partial class MainWindow : Window
         HeaderFiscalBadge.Text = _fiscalYear.Title;
     }
 
+    private System.Windows.Controls.Primitives.ToggleButton[] AllMenuToggles() => new[]
+    {
+        MenuDashAccToggle, MenuSalesBuyToggle, MenuPartiesToggle, MenuTreasuryToggle,
+    };
+
+    private void CloseTopMenus()
+    {
+        foreach (var t in AllMenuToggles())
+            if (t is not null && t.IsChecked == true)
+                t.IsChecked = false;
+    }
+
+    private void OnMenuToggleChecked(object sender, RoutedEventArgs e)
+    {
+        foreach (var t in AllMenuToggles())
+            if (!ReferenceEquals(t, sender) && t is not null && t.IsChecked == true)
+                t.IsChecked = false;
+    }
+
     private void UpdateTopNavHighlight(TopNavSection section)
     {
         _activeTopNav = section;
         var activeBg = (Brush)FindResource("AccentTealBrush");
-        var inactiveFg = (Brush)FindResource("SidebarTextBrush");
+        var inactiveFg = (Brush)FindResource("TextPrimaryBrush");
 
         void StyleBtn(Button? btn, bool active)
         {
             if (btn is null) return;
             btn.Background = active ? activeBg : Brushes.Transparent;
             btn.Foreground = active ? Brushes.White : inactiveFg;
-            btn.FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium;
+            btn.FontWeight = active ? FontWeights.Bold : FontWeights.Medium;
         }
 
         StyleBtn(TopNavPriceList, section == TopNavSection.PriceList);
@@ -622,6 +641,7 @@ public partial class MainWindow : Window
 
     private async Task SwitchToTopNavAsync(TopNavSection section, string title, FrameworkElement panel, Func<Task> loadAction)
     {
+        CloseTopMenus();
         _switchingToTopNav = true;
         try
         {
@@ -736,6 +756,7 @@ public partial class MainWindow : Window
     private async void NavChanged(object sender, RoutedEventArgs e)
     {
         if (PanelDashboard is null || _switchingToTopNav) return;
+        CloseTopMenus();
         UpdateTopNavHighlight(TopNavSection.None);
         PanelDashboard.Visibility = NavDashboard.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PanelDocuments.Visibility = NavDocuments.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -909,16 +930,16 @@ public partial class MainWindow : Window
         foreach (var (label, value, brush) in items)
         {
             var ratio = (double)Math.Min(1m, Math.Abs(value) / max);
-            var row = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
+            var row = new StackPanel { Margin = new Thickness(0, 0, 0, 9) };
 
-            var header = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            var header = new Grid { Margin = new Thickness(0, 0, 0, 4) };
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var lbl = new TextBlock { Text = label, FontSize = 12.5, Foreground = (Brush)FindResource("TextLabelBrush") };
+            var lbl = new TextBlock { Text = label, FontSize = 11.5, Foreground = (Brush)FindResource("TextLabelBrush") };
             var val = new TextBlock
             {
                 Text = PersianNumberHelper.FormatMoneyRial(value),
-                FontSize = 12.5,
+                FontSize = 11.5,
                 FontWeight = FontWeights.Bold,
                 Foreground = (Brush)FindResource("TextPrimaryBrush"),
             };
@@ -927,11 +948,11 @@ public partial class MainWindow : Window
             header.Children.Add(lbl);
             header.Children.Add(val);
 
-            var track = new Grid { Height = 11 };
+            var track = new Grid { Height = 9 };
             track.Children.Add(new Border
             {
                 Background = (Brush)FindResource("DividerBrush"),
-                CornerRadius = new CornerRadius(6),
+                CornerRadius = new CornerRadius(3),
             });
 
             if (ratio > 0.005)
@@ -939,7 +960,7 @@ public partial class MainWindow : Window
                 var fillGrid = new Grid();
                 fillGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ratio, GridUnitType.Star) });
                 fillGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - ratio, GridUnitType.Star) });
-                var bar = new Border { Background = brush, CornerRadius = new CornerRadius(6) };
+                var bar = new Border { Background = brush, CornerRadius = new CornerRadius(3) };
                 Grid.SetColumn(bar, 0);
                 fillGrid.Children.Add(bar);
                 track.Children.Add(fillGrid);
@@ -966,6 +987,10 @@ public partial class MainWindow : Window
             },
             d.TotalDebit, d.TotalCredit,
         }).ToList();
+
+        DocsCountText.Text = PersianNumberHelper.ToPersianDigits(docs.Count.ToString("N0"));
+        DocsDebitSumText.Text = PersianNumberHelper.FormatMoneyRial(docs.Sum(d => d.TotalDebit));
+        DocsCreditSumText.Text = PersianNumberHelper.FormatMoneyRial(docs.Sum(d => d.TotalCredit));
     }
 
     private async Task LoadAccountsAsync(int fyId)

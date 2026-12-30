@@ -82,7 +82,7 @@ public sealed class ExpenseCategoryManageDialog : Window
         _activeBox.Margin = new Thickness(0, 0, 12, 6);
         wp.Children.Add(_activeBox);
 
-        var saveBtn = new Button { Content = "ذخیره نوع هزینه", Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 6, 6), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White };
+        var saveBtn = new Button { Content = "ذخیره نوع هزینه", Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 6, 6), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White };
         saveBtn.Click += OnSave;
         wp.Children.Add(saveBtn);
 
@@ -325,7 +325,7 @@ public sealed class ExpenseSheetDialog : Window
         _totalText.VerticalAlignment = VerticalAlignment.Center;
         footer.Children.Add(_totalText);
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
-        var saveBtn = new Button { Content = "ذخیره و ثبت سند حسابداری", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
+        var saveBtn = new Button { Content = "ذخیره و ثبت سند حسابداری", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 7, 14, 7), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();
@@ -568,7 +568,7 @@ public sealed class AccountOffsetDialog : Window
     private readonly DataGrid _p2Grid = new() { AutoGenerateColumns = false, RowHeight = 30, MinHeight = 140 };
     private readonly TextBox _amountBox = new() { Width = 160, TextAlignment = TextAlignment.Center };
     private readonly TextBox _descBox = new() { MinHeight = 36, TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _previewText = new() { FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
+    private readonly TextBlock _previewText = new() { FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)) };
 
     private List<OffsetTargetVm> _p1Targets = new();
     private List<OffsetTargetVm> _p2Targets = new();
@@ -668,7 +668,7 @@ public sealed class AccountOffsetDialog : Window
         bottom.Children.Add(_descBox);
 
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
-        var saveBtn = new Button { Content = "تأیید و ثبت سند تهاتر", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
+        var saveBtn = new Button { Content = "تأیید و ثبت سند تهاتر", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 7, 14, 7), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();

@@ -294,7 +294,7 @@ public sealed class ReceiptVoucherDialog : Window
     private readonly DataGrid _allocGrid = new() { AutoGenerateColumns = false, RowHeight = 30, MinHeight = 100 };
     private readonly List<AllocationLineVm> _allocVms = new();
 
-    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
+    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)) };
 
     private List<PaymentOperationType> _receiptTypes = new();
     private List<TreasuryAccount> _allAccounts = new();
@@ -952,7 +952,7 @@ public sealed class PaymentVoucherDialog : Window
     private readonly DataGrid _allocGrid = new() { AutoGenerateColumns = false, RowHeight = 30, MinHeight = 100 };
     private readonly List<AllocationLineVm> _allocVms = new();
 
-    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
+    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)) };
 
     private List<PaymentOperationType> _paymentTypes = new();
     private List<TreasuryAccount> _allAccounts = new();
@@ -1561,7 +1561,7 @@ public sealed class VoucherDetailsDialog : Window
         {
             Text = isRec ? $"رسید دریافت شماره {receiptDetails!.Receipt.ReceiptNumber} — {receiptDetails.OperationTypeTitle}"
                          : $"رسید پرداخت شماره {paymentDetails!.Payment.PaymentNumber} — {paymentDetails.OperationTypeTitle}",
-            FontSize = 15, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
+            FontSize = 15, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)),
             Margin = new Thickness(0, 0, 0, 8),
         });
 
@@ -1655,7 +1655,7 @@ public sealed class TreasuryReportsDialog : Window
     private readonly TextBox _toBox = new() { Width = 100, TextAlignment = TextAlignment.Center, ToolTip = "1405/12/29" };
     private readonly TextBox _searchBox = new() { Width = 150, ToolTip = "نام طرف حساب" };
     private readonly DataGrid _grid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 32 };
-    private readonly TextBlock _summaryText = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
+    private readonly TextBlock _summaryText = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)) };
 
     private TreasuryVoucherReportService.GenericReportResult? _current;
 

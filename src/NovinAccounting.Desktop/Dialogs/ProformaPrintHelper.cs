@@ -146,7 +146,7 @@ public static class ProformaPrintHelper
             Text = $"{model.DocumentTitle} شماره {PersianNumberHelper.ToPersianDigits(model.ProformaNumber.ToString())} — {model.PartyName}",
             FontSize = 14,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
@@ -204,7 +204,7 @@ public static class ProformaPrintHelper
 
     public static FlowDocument BuildDocument(ProformaPrintModel model)
     {
-        var navy = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A));
+        var navy = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F));
         var blue = new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1));
         var orange = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
         var borderBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));

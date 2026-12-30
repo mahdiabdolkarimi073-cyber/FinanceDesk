@@ -66,7 +66,7 @@ public static class VoucherPrintHelper
             Text = header,
             FontSize = 14,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
@@ -287,7 +287,7 @@ public static class VoucherPrintHelper
             Text = title,
             FontSize = 16,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)),
             TextAlignment = TextAlignment.Center,
         });
         if (isCancelled)
@@ -320,7 +320,7 @@ public static class VoucherPrintHelper
         var border = new Border
         {
             Child = grid,
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)),
             BorderThickness = new Thickness(0, 0, 0, 2),
             Padding = new Thickness(0, 0, 0, 8),
             Margin = new Thickness(0, 0, 0, 12),
@@ -332,7 +332,7 @@ public static class VoucherPrintHelper
     {
         FontSize = 12,
         FontWeight = FontWeights.Bold,
-        Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
+        Foreground = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)),
         Margin = new Thickness(0, 12, 0, 6),
     };
 
@@ -371,7 +371,7 @@ public static class VoucherPrintHelper
             table.Columns.Add(new TableColumn { Width = i == 0 ? new GridLength(46) : i == 2 ? new GridLength(2, GridUnitType.Star) : new GridLength(1, GridUnitType.Star) });
 
         var rg = new TableRowGroup();
-        var hr = new TableRow { Background = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)) };
+        var hr = new TableRow { Background = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)) };
         foreach (var h in headers)
             hr.Cells.Add(new TableCell(new Paragraph(new Run(h)) { Foreground = Brushes.White, FontWeight = FontWeights.Bold, Margin = new Thickness(0), TextAlignment = TextAlignment.Center }) { Padding = new Thickness(6, 6, 6, 6) });
         rg.Rows.Add(hr);

@@ -84,7 +84,7 @@ public static class BankPrintHelper
             Text = headerTitle,
             FontSize = 14,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F)),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
@@ -133,7 +133,7 @@ public static class BankPrintHelper
         string? partyName,
         int? docNumber)
     {
-        var navy = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A));
+        var navy = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F));
         var blue = new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1));
         var orange = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
         var border = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
@@ -220,7 +220,7 @@ public static class BankPrintHelper
         IReadOnlyList<IReadOnlyList<string>> rows,
         string? footerSummary)
     {
-        var navy = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A));
+        var navy = new SolidColorBrush(Color.FromRgb(0x17, 0x6F, 0x9F));
         var orange = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
         var border = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
         var headerBg = new SolidColorBrush(Color.FromRgb(0xE0, 0xF2, 0xFE));

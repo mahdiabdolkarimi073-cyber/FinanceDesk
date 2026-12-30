@@ -15,207 +15,261 @@
         <local:MoneyConverter x:Key="Money"/>
     </Window.Resources>
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <Grid Background="{StaticResource MainBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="34"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="24"/>
+        </Grid.RowDefinitions>
 
         <!-- ============================================================ -->
-        <!--  Right Sidebar (Fixed 250px, Primary Navy #142B4A)           -->
+        <!--  Top Blue Application Bar (~40px, #176F9F)                   -->
         <!-- ============================================================ -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBackgroundBrush}">
-            <DockPanel>
-                <!-- Logo Header (82px height, 20px padding) -->
-                <Border DockPanel.Dock="Top" Height="82" Padding="20,0"
-                        BorderBrush="{StaticResource SidebarDividerBrush}" BorderThickness="0,0,0,1">
-                    <Grid VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
-                                Background="{StaticResource ContentBackgroundBrush}" Padding="5" Margin="0,0,12,0">
-                            <Image Source="pack://application:,,,/Assets/Images/novinbin-logo.png"
-                                   Stretch="Uniform"
-                                   RenderOptions.BitmapScalingMode="HighQuality"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="نوین حسابداری" FontSize="15.5" FontWeight="Bold"
-                                       Foreground="{StaticResource TextOnDarkBrush}"/>
-                            <TextBlock Text="NovinBin Accounting" FontSize="11"
-                                       Foreground="{StaticResource SidebarMutedBrush}" Margin="0,2,0,0"/>
+        <Border Grid.Row="0"
+                Background="{StaticResource TopBarBlueBrush}"
+                BorderBrush="{StaticResource TopBarDarkBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand Icon + Active Page Title + Company -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="24" Height="24" CornerRadius="3"
+                            Background="{StaticResource ContentBackgroundBrush}" Padding="2" Margin="0,0,8,0">
+                        <Image Source="pack://application:,,,/Assets/Images/novinbin-logo.png"
+                               Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+                    <TextBlock x:Name="PageTitleText" Text="داشبورد مالی"
+                               FontSize="14.5" FontWeight="Bold"
+                               Foreground="{StaticResource TextOnDarkBrush}"
+                               VerticalAlignment="Center"/>
+                    <Border Width="1" Height="16" Background="{StaticResource SidebarDividerBrush}" Margin="10,0"/>
+                    <TextBlock x:Name="CompanyNameLabel" Text="در حال بارگذاری..."
+                               FontSize="11" Foreground="{StaticResource SidebarMutedBrush}"
+                               VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- Fast Top Quick-Action Shortcuts (existing real handlers) -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,0">
+                    <Button Content="فروش جدید" Tag="&#xE8C7;" Click="OnNewSalesInvoice"
+                            Style="{StaticResource TopQuickActionButton}"
+                            ToolTip="ثبت فاکتور فروش جدید"/>
+                    <Button Content="خرید جدید" Tag="&#xE719;" Click="OnNewPurchaseInvoice"
+                            Style="{StaticResource TopQuickActionButton}"
+                            ToolTip="ثبت فاکتور خرید جدید"/>
+                    <Button Content="سند جدید" Tag="&#xE8A5;" Click="OnNewDocument"
+                            Style="{StaticResource TopQuickActionButton}"
+                            ToolTip="ثبت سند حسابداری جدید"/>
+                </StackPanel>
+
+                <!-- Fiscal Badge + User + Refresh -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{StaticResource TopBarDarkBrush}" CornerRadius="3" Padding="7,3" Margin="0,0,6,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE787;" FontFamily="{StaticResource IconFontFamily}" FontSize="11"
+                                       Foreground="{StaticResource SidebarMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock x:Name="HeaderFiscalBadge" Text="سال مالی جاری" FontSize="10.8" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextOnDarkBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Sidebar Bottom Info (Real User & Fiscal Year) -->
-                <Border DockPanel.Dock="Bottom" Padding="18,14"
-                        Background="{StaticResource PrimaryDarkBrush}"
-                        BorderBrush="{StaticResource SidebarDividerBrush}" BorderThickness="0,1,0,0">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFontFamily}" FontSize="13"
-                                       Foreground="{StaticResource AccentTealBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="CurrentUserLabel" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextOnDarkBrush}" Text="کاربر: admin" TextTrimming="CharacterEllipsis"/>
+                    </Border>
+                    <Border Background="{StaticResource TopBarDarkBrush}" CornerRadius="3" Padding="7,3" Margin="0,0,6,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFontFamily}" FontSize="11"
+                                       Foreground="{StaticResource SidebarMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock x:Name="CurrentUserLabel" FontSize="10.8" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextOnDarkBrush}" Text="کاربر: admin"
+                                       VerticalAlignment="Center" MaxWidth="130" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <TextBlock x:Name="FiscalYearLabel" FontSize="11"
-                                   Foreground="{StaticResource SidebarMutedBrush}" Text="سال مالی: —" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Scrollable Grouped Navigation (All 15 core + 18 module links preserved) -->
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel x:Name="NavPanel" Margin="0,6,0,14">
-                        <TextBlock Text="داشبورد و حسابداری" Style="{StaticResource SidebarSectionHeader}" Margin="20,8,20,6"/>
-                        <RadioButton x:Name="NavDashboard" Content="داشبورد مالی" Tag="&#xE80F;" Style="{StaticResource NavRadioButton}" GroupName="nav" IsChecked="True"/>
-                        <RadioButton x:Name="NavDocuments" Content="اسناد حسابداری" Tag="&#xE8A5;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <RadioButton x:Name="NavAccounts" Content="کدینگ حساب‌ها" Tag="&#xE8FD;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <RadioButton x:Name="NavReports" Content="گزارش‌های مالی" Tag="&#xE9D9;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-
-                        <Border Height="1" Background="{StaticResource SidebarDividerBrush}" Margin="16,10,16,0"/>
-                        <TextBlock Text="فروش و خرید" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton x:Name="NavSales" Content="فروش" Tag="&#xE8C7;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <RadioButton x:Name="NavSalesProformas" Content="پیش‌فاکتور فروش" Tag="&#xE8A1;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <Button x:Name="TopNavSalesReturns" Content="برگشت از فروش" Tag="&#xE7A7;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavSalesReturnsClick"
-                                ToolTip="ثبت، تأیید، تعلیق، ابطال و چاپ اسناد برگشت از فروش"/>
-                        <RadioButton x:Name="NavPurchases" Content="خرید" Tag="&#xE719;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <RadioButton x:Name="NavPurchaseProformas" Content="پیش‌فاکتور خرید" Tag="&#xE7C1;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <Button x:Name="TopNavPurchaseReturns" Content="برگشت از خرید" Tag="&#xE7A6;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavPurchaseReturnsClick"
-                                ToolTip="ثبت، تأیید، تعلیق، ابطال و چاپ اسناد برگشت از خرید"/>
-                        <Button x:Name="TopNavPriceList" Content="لیست قیمت و تخفیفات" Tag="&#xE8EC;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavPriceListClick"
-                                ToolTip="مدیریت لیست قیمت کالاها، ۱۰ نوع فروش، تغییر گروهی قیمت و تخفیف‌های پیشرفته (دشت)"/>
-
-                        <Border Height="1" Background="{StaticResource SidebarDividerBrush}" Margin="16,10,16,0"/>
-                        <TextBlock Text="اشخاص و انبار" Style="{StaticResource SidebarSectionHeader}"/>
-                        <Button x:Name="TopNavParties" Content="طرف حساب" Tag="&#xE779;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavPartiesClick"
-                                ToolTip="مدیریت یکپارچه طرف حساب‌ها (مشتری، تأمین‌کننده و فروشنده)"/>
-                        <Button x:Name="TopNavPartyGroups" Content="گروه طرف حساب" Tag="&#xE902;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavPartyGroupsClick"
-                                ToolTip="تعریف، مدیریت و انتقال گروهی طرف حساب‌ها بین گروه‌ها"/>
-                        <RadioButton x:Name="NavCustomers" Content="مشتریان" Tag="&#xE716;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <RadioButton x:Name="NavSuppliers" Content="تامین‌کنندگان" Tag="&#xE7BF;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <RadioButton x:Name="NavInventory" Content="انبار و کالا" Tag="&#xE7B8;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-
-                        <Border Height="1" Background="{StaticResource SidebarDividerBrush}" Margin="16,10,16,0"/>
-                        <TextBlock Text="خزانه، بانک و چک" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton x:Name="NavTreasury" Content="خزانه‌داری" Tag="&#xE825;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <Button x:Name="TopNavBanks" Content="بانک و حساب‌های بانکی" Tag="&#xE8C9;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavBanksClick"
-                                ToolTip="مدیریت بانک‌ها، حساب‌های بانکی، عملیات، مغایرت‌گیری و گزارش‌های بانکی"/>
-                        <Button x:Name="TopNavPaymentTypes" Content="نوع پرداخت" Tag="&#xE8EF;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavPaymentTypesClick"
-                                ToolTip="تعریف و مدیریت انواع عملیات پرداخت، دریافت و انتقال بین حساب‌ها (دشت)"/>
-                        <Button x:Name="TopNavReceiptVouchers" Content="رسید دریافت" Tag="&#xE8C6;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavReceiptVouchersClick"
-                                ToolTip="ثبت، مدیریت، ابطال، چاپ و گزارش‌های رسید دریافت (نقد، چک، POS، فیش واریزی)"/>
-                        <Button x:Name="TopNavPaymentVouchers" Content="رسید پرداخت" Tag="&#xE8C5;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavPaymentVouchersClick"
-                                ToolTip="ثبت رسید پرداخت، تخفیف دریافتی، خرج چک و انتقال‌های اتمیک بین حساب‌ها"/>
-                        <RadioButton x:Name="NavChecks" Content="مدیریت چک‌ها" Tag="&#xE8C8;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <Button x:Name="TopNavCheckOperations" Content="عملیات چک" Tag="&#xE8AB;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavCheckOperationsClick"
-                                ToolTip="واگذاری، وصول، نقد کردن، برگشت، واخواست و عودت چک‌ها"/>
-                        <Button x:Name="TopNavOpeningChecks" Content="چک‌های استقرار" Tag="&#xE81C;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavOpeningChecksClick"
-                                ToolTip="ثبت و مدیریت چک‌های استقرار (افتتاحیه)"/>
-                        <Button x:Name="TopNavCashierAccounts" Content="حساب صندوق‌دار" Tag="&#xE7EE;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavCashierAccountsClick"
-                                ToolTip="مدیریت حساب صندوق‌داران، تعیین صندوق مرکزی و انتقال بین صندوق‌ها"/>
-                        <Button x:Name="TopNavCashierClose" Content="بستن حساب صندوق‌دار" Tag="&#xE72E;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavCashierCloseClick"
-                                ToolTip="ثبت، مشاهده، چاپ و ابطال اسناد بستن دوره صندوق‌دار"/>
-
-                        <Border Height="1" Background="{StaticResource SidebarDividerBrush}" Margin="16,10,16,0"/>
-                        <TextBlock Text="هزینه، تسویه و دارایی" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton x:Name="NavExpenses" Content="هزینه و درآمد" Tag="&#xE9D2;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                        <Button x:Name="TopNavExpenseSheet" Content="صورت هزینه" Tag="&#xE9F9;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavExpenseSheetClick"
-                                ToolTip="ثبت، ویرایش، ابطال، چاپ و گزارش‌های صورت هزینه"/>
-                        <Button x:Name="TopNavCounterpartySettlement" Content="تسویه طرف حساب" Tag="&#xE8FB;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavCounterpartySettlementClick"
-                                ToolTip="تسویه اسناد باز و مشاهده تاریخچه تسویه طرف حساب‌ها"/>
-                        <Button x:Name="TopNavAccountOffsets" Content="تهاتر حساب‌ها" Tag="&#xE895;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavAccountOffsetsClick"
-                                ToolTip="ثبت، مشاهده جزئیات، چاپ و ابطال اسناد تهاتر حساب‌ها"/>
-                        <Button x:Name="TopNavFixedAssetEntry" Content="ورود دارایی" Tag="&#xE8B9;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavFixedAssetEntryClick"
-                                ToolTip="ثبت ورود دارایی ثابت و مدیریت گروه‌های دارایی"/>
-                        <Button x:Name="TopNavFixedAssetExit" Content="خروج دارایی" Tag="&#xE8BA;" Style="{StaticResource SidebarNavButton}"
-                                Click="OnTopNavFixedAssetExitClick"
-                                ToolTip="ثبت خروج/فروش دارایی ثابت، چاپ و ابطال"/>
-
-                        <Border Height="1" Background="{StaticResource SidebarDividerBrush}" Margin="16,10,16,0"/>
-                        <TextBlock Text="سیستم" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton x:Name="NavSettings" Content="تنظیمات" Tag="&#xE713;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
-                    </StackPanel>
-                </ScrollViewer>
-            </DockPanel>
+                    </Border>
+                    <Button x:Name="RefreshButton" Content="بروزرسانی" Tag="&#xE72C;" Click="OnRefreshClick"
+                            Style="{StaticResource TopQuickActionButton}" Margin="0"
+                            ToolTip="بروزرسانی اطلاعات پنل جاری"/>
+                </StackPanel>
+            </Grid>
         </Border>
 
         <!-- ============================================================ -->
-        <!--  Main Area: Header (72px) + Loading + Content (*) + Footer   -->
+        <!--  Grouped 7-Category RTL Menu Bar (~34px, #207FAE)            -->
         <!-- ============================================================ -->
-        <Grid Grid.Column="1" Background="{StaticResource MainBackgroundBrush}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="72"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="36"/>
-            </Grid.RowDefinitions>
+        <Border Grid.Row="1"
+                Background="{StaticResource ToolbarBlueBrush}"
+                BorderBrush="{StaticResource TopBarDarkBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="8,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- 1. داشبورد و حسابداری -->
+                <ToggleButton x:Name="MenuDashAccToggle" Content="داشبورد و حسابداری" Tag="&#xE80F;"
+                              Style="{StaticResource TopMenuToggle}" Checked="OnMenuToggleChecked"/>
+                <Popup x:Name="MenuDashAccPopup"
+                       PlacementTarget="{Binding ElementName=MenuDashAccToggle}"
+                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="None"
+                       IsOpen="{Binding IsChecked, ElementName=MenuDashAccToggle, Mode=TwoWay}">
+                    <Border Style="{StaticResource TopMenuPopupPanel}">
+                        <StackPanel>
+                            <RadioButton x:Name="NavDashboard" Content="داشبورد مالی" Tag="&#xE80F;" Style="{StaticResource NavRadioButton}" GroupName="nav" IsChecked="True"/>
+                            <RadioButton x:Name="NavDocuments" Content="اسناد حسابداری" Tag="&#xE8A5;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavAccounts" Content="کدینگ حساب‌ها" Tag="&#xE8FD;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
 
-            <!-- Top Header Bar (72px, White, 1px Border Bottom, 28px horizontal padding) -->
-            <Border Grid.Row="0"
-                    Background="{StaticResource HeaderBackgroundBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="0,0,0,1"
-                    Padding="28,0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                <!-- 2. فروش و خرید -->
+                <ToggleButton x:Name="MenuSalesBuyToggle" Content="فروش و خرید" Tag="&#xE8C7;"
+                              Style="{StaticResource TopMenuToggle}" Checked="OnMenuToggleChecked"/>
+                <Popup x:Name="MenuSalesBuyPopup"
+                       PlacementTarget="{Binding ElementName=MenuSalesBuyToggle}"
+                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="None"
+                       IsOpen="{Binding IsChecked, ElementName=MenuSalesBuyToggle, Mode=TwoWay}">
+                    <Border Style="{StaticResource TopMenuPopupPanel}" MinWidth="230">
+                        <StackPanel>
+                            <TextBlock Text="فروش" Style="{StaticResource SidebarSectionHeader}"/>
+                            <RadioButton x:Name="NavSales" Content="فاکتورهای فروش" Tag="&#xE8C7;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavSalesProformas" Content="پیش‌فاکتور فروش" Tag="&#xE8A1;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <Button x:Name="TopNavSalesReturns" Content="برگشت از فروش" Tag="&#xE7A7;" Style="{StaticResource SidebarNavButton}"
+                                    Click="OnTopNavSalesReturnsClick"
+                                    ToolTip="ثبت، تأیید، تعلیق، ابطال و چاپ اسناد برگشت از فروش"/>
+                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
+                            <TextBlock Text="خرید" Style="{StaticResource SidebarSectionHeader}"/>
+                            <RadioButton x:Name="NavPurchases" Content="فاکتورهای خرید" Tag="&#xE719;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavPurchaseProformas" Content="پیش‌فاکتور خرید" Tag="&#xE7C1;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <Button x:Name="TopNavPurchaseReturns" Content="برگشت از خرید" Tag="&#xE7A6;" Style="{StaticResource SidebarNavButton}"
+                                    Click="OnTopNavPurchaseReturnsClick"
+                                    ToolTip="ثبت، تأیید، تعلیق، ابطال و چاپ اسناد برگشت از خرید"/>
+                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
+                            <Button x:Name="TopNavPriceList" Content="لیست قیمت و تخفیفات" Tag="&#xE8EC;" Style="{StaticResource SidebarNavButton}"
+                                    Click="OnTopNavPriceListClick"
+                                    ToolTip="مدیریت لیست قیمت کالاها، ۱۰ نوع فروش، تغییر گروهی قیمت و تخفیف‌های پیشرفته (دشت)"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
 
-                    <!-- Page Title + Breadcrumb/Company -->
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock x:Name="PageTitleText" Text="داشبورد مالی" Style="{StaticResource PageTitle}"/>
-                        <TextBlock x:Name="CompanyNameLabel" Text="در حال بارگذاری..." Style="{StaticResource Muted}" Margin="0,2,0,0"/>
-                    </StackPanel>
+                <!-- 3. اشخاص و طرف حساب -->
+                <ToggleButton x:Name="MenuPartiesToggle" Content="اشخاص و طرف حساب" Tag="&#xE779;"
+                              Style="{StaticResource TopMenuToggle}" Checked="OnMenuToggleChecked"/>
+                <Popup x:Name="MenuPartiesPopup"
+                       PlacementTarget="{Binding ElementName=MenuPartiesToggle}"
+                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="None"
+                       IsOpen="{Binding IsChecked, ElementName=MenuPartiesToggle, Mode=TwoWay}">
+                    <Border Style="{StaticResource TopMenuPopupPanel}">
+                        <StackPanel>
+                            <Button x:Name="TopNavParties" Content="طرف حساب" Tag="&#xE779;" Style="{StaticResource SidebarNavButton}"
+                                    Click="OnTopNavPartiesClick"
+                                    ToolTip="مدیریت یکپارچه طرف حساب‌ها (مشتری، تأمین‌کننده و فروشنده)"/>
+                            <Button x:Name="TopNavPartyGroups" Content="گروه طرف حساب" Tag="&#xE902;" Style="{StaticResource SidebarNavButton}"
+                                    Click="OnTopNavPartyGroupsClick"
+                                    ToolTip="تعریف، مدیریت و انتقال گروهی طرف حساب‌ها بین گروه‌ها"/>
+                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
+                            <RadioButton x:Name="NavCustomers" Content="مشتریان" Tag="&#xE716;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                            <RadioButton x:Name="NavSuppliers" Content="تامین‌کنندگان" Tag="&#xE7BF;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
 
-                    <!-- Minimal Header Actions (Fiscal Badge + Refresh) -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Style="{StaticResource BadgeInfo}" Margin="0,0,10,0" Padding="12,6">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE787;" FontFamily="{StaticResource IconFontFamily}" FontSize="12"
-                                           Foreground="{StaticResource InfoBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBlock x:Name="HeaderFiscalBadge" Text="سال مالی جاری" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{StaticResource InfoBrush}" VerticalAlignment="Center"/>
+                <!-- 4. انبار و کالا -->
+                <RadioButton x:Name="NavInventory" Content="انبار و کالا" Tag="&#xE7B8;"
+                             Style="{StaticResource TopMenuDirectRadio}" GroupName="nav"/>
+
+                <!-- 5. خزانه و بانک (به‌همراه چک، صندوق‌دار، هزینه، تسویه و دارایی) -->
+                <ToggleButton x:Name="MenuTreasuryToggle" Content="خزانه و بانک" Tag="&#xE825;"
+                              Style="{StaticResource TopMenuToggle}" Checked="OnMenuToggleChecked"/>
+                <Popup x:Name="MenuTreasuryPopup"
+                       PlacementTarget="{Binding ElementName=MenuTreasuryToggle}"
+                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="None"
+                       IsOpen="{Binding IsChecked, ElementName=MenuTreasuryToggle, Mode=TwoWay}">
+                    <Border Style="{StaticResource TopMenuPopupPanel}" MinWidth="450">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                <TextBlock Text="خزانه، بانک و چک" Style="{StaticResource SidebarSectionHeader}"/>
+                                <RadioButton x:Name="NavTreasury" Content="خزانه‌داری" Tag="&#xE825;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                                <Button x:Name="TopNavBanks" Content="بانک و حساب‌های بانکی" Tag="&#xE8C9;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavBanksClick"
+                                        ToolTip="مدیریت بانک‌ها، حساب‌های بانکی، عملیات، مغایرت‌گیری و گزارش‌های بانکی"/>
+                                <Button x:Name="TopNavPaymentTypes" Content="نوع پرداخت" Tag="&#xE8EF;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavPaymentTypesClick"
+                                        ToolTip="تعریف و مدیریت انواع عملیات پرداخت، دریافت و انتقال بین حساب‌ها (دشت)"/>
+                                <Button x:Name="TopNavReceiptVouchers" Content="رسید دریافت" Tag="&#xE8C6;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavReceiptVouchersClick"
+                                        ToolTip="ثبت، مدیریت، ابطال، چاپ و گزارش‌های رسید دریافت (نقد، چک، POS، فیش واریزی)"/>
+                                <Button x:Name="TopNavPaymentVouchers" Content="رسید پرداخت" Tag="&#xE8C5;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavPaymentVouchersClick"
+                                        ToolTip="ثبت رسید پرداخت، تخفیف دریافتی، خرج چک و انتقال‌های اتمیک بین حساب‌ها"/>
+                                <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
+                                <RadioButton x:Name="NavChecks" Content="مدیریت چک‌ها" Tag="&#xE8C8;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                                <Button x:Name="TopNavCheckOperations" Content="عملیات چک" Tag="&#xE8AB;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavCheckOperationsClick"
+                                        ToolTip="واگذاری، وصول، نقد کردن، برگشت، واخواست و عودت چک‌ها"/>
+                                <Button x:Name="TopNavOpeningChecks" Content="چک‌های استقرار" Tag="&#xE81C;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavOpeningChecksClick"
+                                        ToolTip="ثبت و مدیریت چک‌های استقرار (افتتاحیه)"/>
                             </StackPanel>
-                        </Border>
-                        <Button x:Name="RefreshButton" Content="بروزرسانی" Click="OnRefreshClick"
-                                Style="{StaticResource SecondaryButton}" MinHeight="38" Padding="16,0"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
+                            <Border Grid.Column="1" Background="{StaticResource DividerBrush}" Margin="0,4"/>
+                            <StackPanel Grid.Column="2" Margin="4,0,0,0">
+                                <TextBlock Text="صندوق‌دار" Style="{StaticResource SidebarSectionHeader}"/>
+                                <Button x:Name="TopNavCashierAccounts" Content="حساب صندوق‌دار" Tag="&#xE7EE;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavCashierAccountsClick"
+                                        ToolTip="مدیریت حساب صندوق‌داران، تعیین صندوق مرکزی و انتقال بین صندوق‌ها"/>
+                                <Button x:Name="TopNavCashierClose" Content="بستن حساب صندوق‌دار" Tag="&#xE72E;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavCashierCloseClick"
+                                        ToolTip="ثبت، مشاهده، چاپ و ابطال اسناد بستن دوره صندوق‌دار"/>
+                                <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,4"/>
+                                <TextBlock Text="هزینه، تسویه و دارایی" Style="{StaticResource SidebarSectionHeader}"/>
+                                <RadioButton x:Name="NavExpenses" Content="هزینه و درآمد" Tag="&#xE9D2;" Style="{StaticResource NavRadioButton}" GroupName="nav"/>
+                                <Button x:Name="TopNavExpenseSheet" Content="صورت هزینه" Tag="&#xE9F9;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavExpenseSheetClick"
+                                        ToolTip="ثبت، ویرایش، ابطال، چاپ و گزارش‌های صورت هزینه"/>
+                                <Button x:Name="TopNavCounterpartySettlement" Content="تسویه طرف حساب" Tag="&#xE8FB;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavCounterpartySettlementClick"
+                                        ToolTip="تسویه اسناد باز و مشاهده تاریخچه تسویه طرف حساب‌ها"/>
+                                <Button x:Name="TopNavAccountOffsets" Content="تهاتر حساب‌ها" Tag="&#xE895;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavAccountOffsetsClick"
+                                        ToolTip="ثبت، مشاهده جزئیات، چاپ و ابطال اسناد تهاتر حساب‌ها"/>
+                                <Button x:Name="TopNavFixedAssetEntry" Content="ورود دارایی" Tag="&#xE8B9;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavFixedAssetEntryClick"
+                                        ToolTip="ثبت ورود دارایی ثابت و مدیریت گروه‌های دارایی"/>
+                                <Button x:Name="TopNavFixedAssetExit" Content="خروج دارایی" Tag="&#xE8BA;" Style="{StaticResource SidebarNavButton}"
+                                        Click="OnTopNavFixedAssetExitClick"
+                                        ToolTip="ثبت خروج/فروش دارایی ثابت، چاپ و ابطال"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Popup>
 
-            <!-- Non-blocking loading bar -->
-            <ProgressBar x:Name="LoadingBar" Grid.Row="1" Height="3" IsIndeterminate="True"
-                         Visibility="Collapsed" BorderThickness="0"
-                         Background="Transparent" Foreground="{StaticResource AccentTealBrush}"/>
+                <!-- 6. گزارش‌ها -->
+                <RadioButton x:Name="NavReports" Content="گزارش‌ها" Tag="&#xE9D9;"
+                             Style="{StaticResource TopMenuDirectRadio}" GroupName="nav"/>
 
-            <!-- Main Views Container (Grid preserves DataGrid UI virtualization!) -->
-            <Grid Grid.Row="2" Margin="24,20,24,20">
+                <!-- 7. تنظیمات -->
+                <RadioButton x:Name="NavSettings" Content="تنظیمات" Tag="&#xE713;"
+                             Style="{StaticResource TopMenuDirectRadio}" GroupName="nav"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Non-blocking thin loading bar -->
+        <ProgressBar x:Name="LoadingBar" Grid.Row="2" Height="2" IsIndeterminate="True"
+                     Visibility="Collapsed" BorderThickness="0"
+                     Background="Transparent" Foreground="{StaticResource AccentTealBrush}"/>
+
+        <!-- Main Views Container (Grid preserves DataGrid UI virtualization!) -->
+        <Grid Grid.Row="3" Margin="8,6,8,6">
 
                 <!-- 1. Dashboard -->
                 <ScrollViewer x:Name="PanelDashboard" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <!-- Primary KPI Grid (4 columns x 2 rows) -->
-                        <UniformGrid Columns="4" Margin="0,0,-16,0">
+                        <UniformGrid Columns="4" Margin="0,0,-6,0">
                             <Border Style="{StaticResource KpiCard}">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -394,7 +448,7 @@
                         </UniformGrid>
 
                         <!-- Secondary summary strip -->
-                        <UniformGrid Columns="2" Margin="0,0,-16,0">
+                        <UniformGrid Columns="2" Margin="0,0,-6,0">
                             <Border Style="{StaticResource KpiCard}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -402,14 +456,14 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="8"
-                                            Background="{StaticResource PrimaryLightBrush}" Margin="0,0,14,0">
-                                        <TextBlock Text="&#xE7B8;" FontFamily="{StaticResource IconFontFamily}" FontSize="18"
+                                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="4"
+                                            Background="{StaticResource PrimaryLightBrush}" Margin="0,0,10,0">
+                                        <TextBlock Text="&#xE7B8;" FontFamily="{StaticResource IconFontFamily}" FontSize="15"
                                                    Foreground="{StaticResource PrimaryNavyBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="ارزش موجودی انبار" Style="{StaticResource CardLabel}" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="CardInventory" Grid.Column="2" Text="—" FontSize="20" FontWeight="Bold"
-                                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock x:Name="CardInventory" Grid.Column="2" Text="—" FontSize="16" FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource KpiCard}">
@@ -419,47 +473,47 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="8"
-                                            Background="{StaticResource WarningBgBrush}" Margin="0,0,14,0">
-                                        <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFontFamily}" FontSize="18"
+                                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="4"
+                                            Background="{StaticResource WarningBgBrush}" Margin="0,0,10,0">
+                                        <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFontFamily}" FontSize="15"
                                                    Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="تعداد چک‌های در جریان وصول" Style="{StaticResource CardLabel}" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="CardChecks" Grid.Column="2" Text="—" FontSize="20" FontWeight="Bold"
-                                               Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock x:Name="CardChecks" Grid.Column="2" Text="—" FontSize="16" FontWeight="Bold"
+                                               Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 </Grid>
                             </Border>
                         </UniformGrid>
 
                         <!-- Native Bar Charts -->
-                        <Grid Margin="0,0,0,16">
+                        <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="6"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{StaticResource SurfacePanel}" Padding="20">
+                            <Border Grid.Column="0" Style="{StaticResource SurfacePanel}" Padding="12,10">
                                 <StackPanel>
                                     <TextBlock Text="نمودار عملکرد مالی" Style="{StaticResource SectionTitle}"/>
-                                    <TextBlock Text="مقایسه فروش، بهای تمام‌شده، هزینه و سود خالص دوره جاری" Style="{StaticResource Muted}" Margin="0,3,0,16"/>
+                                    <TextBlock Text="مقایسه فروش، بهای تمام‌شده، هزینه و سود خالص دوره جاری" Style="{StaticResource Muted}" Margin="0,2,0,10"/>
                                     <StackPanel x:Name="PerformanceChartHost"/>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource SurfacePanel}" Padding="20">
+                            <Border Grid.Column="2" Style="{StaticResource SurfacePanel}" Padding="12,10">
                                 <StackPanel>
                                     <TextBlock Text="ترکیب نقدینگی و تعهدات" Style="{StaticResource SectionTitle}"/>
-                                    <TextBlock Text="وضعیت صندوق، حساب‌های بانکی، مطالبات و بدهی‌ها" Style="{StaticResource Muted}" Margin="0,3,0,16"/>
+                                    <TextBlock Text="وضعیت صندوق، حساب‌های بانکی، مطالبات و بدهی‌ها" Style="{StaticResource Muted}" Margin="0,2,0,10"/>
                                     <StackPanel x:Name="LiquidityChartHost"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
 
                         <!-- Recent Documents -->
-                        <Border Style="{StaticResource SurfacePanel}" Padding="20" Margin="0,0,0,4">
+                        <Border Style="{StaticResource SurfacePanel}" Padding="12,10" Margin="0,0,0,2">
                             <StackPanel>
                                 <TextBlock Text="آخرین اسناد ثبت‌شده" Style="{StaticResource SectionTitle}"/>
-                                <TextBlock Text="مرور سریع اسناد حسابداری اخیر ثبت‌شده در سال مالی جاری" Style="{StaticResource Muted}" Margin="0,3,0,14"/>
-                                <DataGrid x:Name="RecentDocsGrid" Height="280">
+                                <TextBlock Text="مرور سریع اسناد حسابداری اخیر ثبت‌شده در سال مالی جاری" Style="{StaticResource Muted}" Margin="0,2,0,8"/>
+                                <DataGrid x:Name="RecentDocsGrid" Height="220">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="شماره سند" Binding="{Binding Number}" Width="110"/>
                                         <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="130"/>
@@ -472,16 +526,17 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- 2. Documents -->
+                <!-- 2. Documents (with pinned bottom operational summary strip) -->
                 <Grid x:Name="PanelDocuments" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Border Style="{StaticResource ToolbarCard}">
+                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="+ سند حسابداری جدید" Click="OnNewDocument" Margin="0,0,8,0"/>
-                            <Button Content="برگشت سند انتخاب‌شده" Click="OnReverseDocument" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+                            <Button Content="+ سند حسابداری جدید" Click="OnNewDocument" Margin="0,0,6,0"/>
+                            <Button Content="برگشت سند انتخاب‌شده" Click="OnReverseDocument" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
                             <Button Content="نمایش تراز آزمایشی" Click="OnTrialBalance" Style="{StaticResource NavyButton}"/>
                         </StackPanel>
                     </Border>
@@ -495,6 +550,37 @@
                             <DataGridTextColumn Header="بستانکار" Binding="{Binding TotalCredit, Converter={StaticResource Money}}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>
+                    <!-- Pinned Bottom Summary Strip -->
+                    <Border Grid.Row="2" Style="{StaticResource BottomStripContainer}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="3">
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="تعداد اسناد نمایش‌داده‌شده" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="DocsCountText" Text="۰" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="جمع کل بدهکار اسناد" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="DocsDebitSumText" Text="۰ ریال" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="جمع کل بستانکار اسناد" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="DocsCreditSumText" Text="۰ ریال" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Button Grid.Column="1" Content="+ ثبت سند حسابداری" Click="OnNewDocument"
+                                    Style="{StaticResource BottomPrimaryCta}" MinWidth="175" Margin="4,0,0,0"/>
+                        </Grid>
+                    </Border>
                 </Grid>
 
                 <!-- 3. Accounts -->
@@ -555,249 +641,294 @@
                     </DataGrid>
                 </Grid>
 
-                <!-- 6. Sales -->
+                <!-- 6. Sales (Dense ERP Workspace: Right Quick Panel + Full Grid + Pinned Bottom Strip) -->
                 <Grid x:Name="PanelSales" Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Style="{StaticResource FilterCard}">
-                        <WrapPanel VerticalAlignment="Center">
-                            <Button Content="+ فاکتور فروش جدید" Click="OnNewSalesInvoice" Margin="0,0,6,4"/>
-                            <Button Content="مشاهده جزئیات" Click="OnViewSalesInvoiceDetails" Style="{StaticResource NavyButton}" Margin="0,0,6,4"/>
-                            <Button Content="ویرایش پیش‌نویس" Click="OnEditSalesInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="تأیید قطعی" Click="OnConfirmSalesInvoice" Margin="0,0,6,4"/>
-                            <Button Content="تعلیق / بازگردانی" Click="OnToggleSuspendSalesInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="ثبت دریافت / تسویه" Click="OnAddSalesInvoicePayment" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="چاپ (A4/A5/فیش)" Click="OnPrintSalesInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="خروجی Excel" Click="OnExportSales" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="صدور برگشت" Click="OnCreateReturnFromSalesInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="ابطال فاکتور" Click="OnCancelSalesInvoice" Style="{StaticResource DangerButton}" Margin="0,0,0,4"/>
-                        </WrapPanel>
-                    </Border>
-                    <Border Grid.Row="1" Style="{StaticResource ToolbarCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="جست‌وجو:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="SalesSearchBox" Width="175" MinHeight="36" Padding="8,3" Margin="0,0,10,0"
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="214"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Right Quick-Action Pastel Tile Panel -->
+                    <Border Grid.Column="0" Style="{StaticResource QuickPanelHost}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <TextBlock Text="جست‌وجوی سریع فروش" Style="{StaticResource CardLabel}" Margin="2,0,2,4"/>
+                                <TextBox x:Name="SalesSearchBox" MinHeight="32" Padding="6,2"
                                          ToolTip="شماره فاکتور، نام/کد مشتری، انبار یا روش تسویه"
                                          TextChanged="OnSalesFilterChanged"/>
-                                <TextBlock Text="از تاریخ:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="SalesFromDateBox" Width="90" MinHeight="36" TextAlignment="Center" Margin="0,0,8,0"
-                                         ToolTip="تاریخ شمسی مثل 1405/01/01" TextChanged="OnSalesFilterChanged"/>
-                                <TextBlock Text="تا تاریخ:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="SalesToDateBox" Width="90" MinHeight="36" TextAlignment="Center" Margin="0,0,10,0"
-                                         ToolTip="تاریخ شمسی مثل 1405/12/29" TextChanged="OnSalesFilterChanged"/>
-                                <TextBlock Text="وضعیت:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="SalesStatusFilter" Width="118" MinHeight="36" SelectedIndex="0" Margin="0,0,10,0"
-                                          SelectionChanged="OnSalesFilterChanged">
-                                    <ComboBoxItem Content="همه وضعیت‌ها"/>
-                                    <ComboBoxItem Content="پیش‌نویس"/>
-                                    <ComboBoxItem Content="معلق"/>
-                                    <ComboBoxItem Content="تأییدشده"/>
-                                    <ComboBoxItem Content="باطل‌شده"/>
-                                </ComboBox>
-                                <TextBlock Text="انبار:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="SalesWarehouseFilter" Width="130" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,0"
-                                          SelectionChanged="OnSalesFilterChanged"/>
-                                <TextBlock Text="تسویه:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="SalesSettlementFilter" Width="118" MinHeight="36" SelectedIndex="0" Margin="0,0,8,0"
-                                          SelectionChanged="OnSalesFilterChanged">
-                                    <ComboBoxItem Content="همه روش‌ها"/>
-                                    <ComboBoxItem Content="نقدی"/>
-                                    <ComboBoxItem Content="کارتخوان"/>
-                                    <ComboBoxItem Content="حواله بانکی"/>
-                                    <ComboBoxItem Content="چک"/>
-                                    <ComboBoxItem Content="نسیه"/>
-                                </ComboBox>
-                                <Button Content="پاک‌کردن فیلتر" Click="OnClearSalesFilters" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="10,2"/>
-                            </WrapPanel>
-                            <Border Grid.Column="1" Style="{StaticResource BadgeNeutral}" Padding="12,5" Margin="8,0,0,0" VerticalAlignment="Center">
-                                <TextBlock x:Name="SalesFilterSummaryText" Text="۰ فاکتور" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}"/>
-                            </Border>
-                        </Grid>
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <UniformGrid Columns="2">
+                                    <Button Content="فاکتور جدید" Tag="&#xE710;" Click="OnNewSalesInvoice" Style="{StaticResource QuickTileGreen}" ToolTip="ثبت فاکتور فروش جدید"/>
+                                    <Button Content="تأیید قطعی" Tag="&#xE73E;" Click="OnConfirmSalesInvoice" Style="{StaticResource QuickTileBlue}" ToolTip="تأیید قطعی فاکتور انتخاب‌شده"/>
+                                    <Button Content="مشاهده جزئیات" Tag="&#xE8A5;" Click="OnViewSalesInvoiceDetails" Style="{StaticResource QuickTileCyan}" ToolTip="مشاهده جزئیات فاکتور"/>
+                                    <Button Content="ویرایش پیش‌نویس" Tag="&#xE70F;" Click="OnEditSalesInvoice" Style="{StaticResource QuickTileYellow}" ToolTip="ویرایش فاکتور پیش‌نویس"/>
+                                    <Button Content="ثبت دریافت" Tag="&#xE8C6;" Click="OnAddSalesInvoicePayment" Style="{StaticResource QuickTileGreen}" ToolTip="ثبت دریافت / تسویه فاکتور"/>
+                                    <Button Content="چاپ فاکتور" Tag="&#xE749;" Click="OnPrintSalesInvoice" Style="{StaticResource QuickTilePurple}" ToolTip="چاپ (A4 / A5 / فیش)"/>
+                                    <Button Content="صدور برگشت" Tag="&#xE7A7;" Click="OnCreateReturnFromSalesInvoice" Style="{StaticResource QuickTilePink}" ToolTip="صدور برگشت از فروش"/>
+                                    <Button Content="تعلیق / بازگردانی" Tag="&#xE769;" Click="OnToggleSuspendSalesInvoice" Style="{StaticResource QuickTileYellow}" ToolTip="تعلیق یا بازگردانی فاکتور"/>
+                                    <Button Content="خروجی Excel" Tag="&#xE8B5;" Click="OnExportSales" Style="{StaticResource QuickTileBlue}" ToolTip="دریافت خروجی اکسل فروش"/>
+                                    <Button Content="ابطال فاکتور" Tag="&#xE711;" Click="OnCancelSalesInvoice" Style="{StaticResource QuickTileRed}" ToolTip="ابطال فاکتور انتخاب‌شده"/>
+                                </UniformGrid>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
-                    <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="کل فروش (تأییدشده)" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SalesTotalCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
+
+                    <!-- Main Work Area: Compact Filter Bar + Dense DataGrid + Pinned Bottom Strip -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Style="{StaticResource FilterCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="از:" Style="{StaticResource FilterLabel}"/>
+                                    <TextBox x:Name="SalesFromDateBox" Width="88" MinHeight="30" TextAlignment="Center" Margin="0,0,8,0"
+                                             ToolTip="تاریخ شمسی مثل 1405/01/01" TextChanged="OnSalesFilterChanged"/>
+                                    <TextBlock Text="تا:" Style="{StaticResource FilterLabel}"/>
+                                    <TextBox x:Name="SalesToDateBox" Width="88" MinHeight="30" TextAlignment="Center" Margin="0,0,8,0"
+                                             ToolTip="تاریخ شمسی مثل 1405/12/29" TextChanged="OnSalesFilterChanged"/>
+                                    <TextBlock Text="وضعیت:" Style="{StaticResource FilterLabel}"/>
+                                    <ComboBox x:Name="SalesStatusFilter" Width="112" MinHeight="30" SelectedIndex="0" Margin="0,0,8,0"
+                                              SelectionChanged="OnSalesFilterChanged">
+                                        <ComboBoxItem Content="همه وضعیت‌ها"/>
+                                        <ComboBoxItem Content="پیش‌نویس"/>
+                                        <ComboBoxItem Content="معلق"/>
+                                        <ComboBoxItem Content="تأییدشده"/>
+                                        <ComboBoxItem Content="باطل‌شده"/>
+                                    </ComboBox>
+                                    <TextBlock Text="انبار:" Style="{StaticResource FilterLabel}"/>
+                                    <ComboBox x:Name="SalesWarehouseFilter" Width="122" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"
+                                              SelectionChanged="OnSalesFilterChanged"/>
+                                    <TextBlock Text="تسویه:" Style="{StaticResource FilterLabel}"/>
+                                    <ComboBox x:Name="SalesSettlementFilter" Width="110" MinHeight="30" SelectedIndex="0" Margin="0,0,8,0"
+                                              SelectionChanged="OnSalesFilterChanged">
+                                        <ComboBoxItem Content="همه روش‌ها"/>
+                                        <ComboBoxItem Content="نقدی"/>
+                                        <ComboBoxItem Content="کارتخوان"/>
+                                        <ComboBoxItem Content="حواله بانکی"/>
+                                        <ComboBoxItem Content="چک"/>
+                                        <ComboBoxItem Content="نسیه"/>
+                                    </ComboBox>
+                                    <Button Content="پاک‌کردن فیلتر" Click="OnClearSalesFilters" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="9,0"/>
+                                </WrapPanel>
+                                <Border Grid.Column="1" Style="{StaticResource BadgeNeutral}" Padding="10,4" Margin="6,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="SalesFilterSummaryText" Text="۰ فاکتور" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}"/>
+                                </Border>
+                            </Grid>
                         </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع دریافتی / تسویه‌شده" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SalesPaidCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
+                        <DataGrid x:Name="SalesGrid" Grid.Row="1" MouseDoubleClick="OnSalesGridDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="شماره" Binding="{Binding InvoiceNumber}" Width="66"/>
+                                <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="94"/>
+                                <DataGridTextColumn Header="مشتری" Binding="{Binding Customer}" Width="*" MinWidth="130"/>
+                                <DataGridTextColumn Header="انبار" Binding="{Binding Warehouse}" Width="105"/>
+                                <DataGridTextColumn Header="روش تسویه" Binding="{Binding SettlementSummary}" Width="130"/>
+                                <DataGridTextColumn Header="تخفیف" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="90"/>
+                                <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="115"/>
+                                <DataGridTextColumn Header="دریافتی" Binding="{Binding PaidAmount, Converter={StaticResource Money}}" Width="104"/>
+                                <DataGridTextColumn Header="مانده" Binding="{Binding RemainingAmount, Converter={StaticResource Money}}" Width="104"/>
+                                <DataGridTextColumn Header="سود تقریبی" Binding="{Binding EstimatedProfit, Converter={StaticResource Money}}" Width="102"/>
+                                <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="86"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border Grid.Row="2" Style="{StaticResource BottomStripContainer}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <UniformGrid Grid.Column="0" Columns="4">
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="کل فروش (تأییدشده)" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SalesTotalCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="دریافتی / تسویه‌شده" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SalesPaidCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="مانده بدهی فاکتورها" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SalesRemainingCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="سود تقریبی فروش" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SalesProfitCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentTealBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                                <Button Grid.Column="1" Content="+ ثبت فاکتور فروش" Click="OnNewSalesInvoice"
+                                        Style="{StaticResource BottomPrimaryCta}" MinWidth="165" Margin="4,0,0,0"/>
+                            </Grid>
                         </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع مانده بدهی فاکتورها" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SalesRemainingCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع سود تقریبی فروش" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SalesProfitCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-                    <DataGrid x:Name="SalesGrid" Grid.Row="3" MouseDoubleClick="OnSalesGridDoubleClick">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="شماره" Binding="{Binding InvoiceNumber}" Width="66"/>
-                            <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="94"/>
-                            <DataGridTextColumn Header="مشتری" Binding="{Binding Customer}" Width="*" MinWidth="130"/>
-                            <DataGridTextColumn Header="انبار" Binding="{Binding Warehouse}" Width="105"/>
-                            <DataGridTextColumn Header="روش تسویه" Binding="{Binding SettlementSummary}" Width="135"/>
-                            <DataGridTextColumn Header="تخفیف" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="92"/>
-                            <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="118"/>
-                            <DataGridTextColumn Header="دریافتی" Binding="{Binding PaidAmount, Converter={StaticResource Money}}" Width="108"/>
-                            <DataGridTextColumn Header="مانده" Binding="{Binding RemainingAmount, Converter={StaticResource Money}}" Width="108"/>
-                            <DataGridTextColumn Header="سود تقریبی" Binding="{Binding EstimatedProfit, Converter={StaticResource Money}}" Width="106"/>
-                            <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="88"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    </Grid>
                 </Grid>
 
-                <!-- 7. Purchases -->
+                <!-- 7. Purchases (Dense ERP Workspace: Right Quick Panel + Full Grid + Pinned Bottom Strip) -->
                 <Grid x:Name="PanelPurchases" Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Style="{StaticResource FilterCard}">
-                        <WrapPanel VerticalAlignment="Center">
-                            <Button Content="+ فاکتور خرید جدید" Click="OnNewPurchaseInvoice" Margin="0,0,6,4"/>
-                            <Button Content="مشاهده جزئیات" Click="OnViewPurchaseInvoiceDetails" Style="{StaticResource NavyButton}" Margin="0,0,6,4"/>
-                            <Button Content="ویرایش پیش‌نویس" Click="OnEditPurchaseInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="تأیید قطعی" Click="OnConfirmPurchaseInvoice" Margin="0,0,6,4"/>
-                            <Button Content="تعلیق / بازگردانی" Click="OnToggleSuspendPurchaseInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="ثبت پرداخت" Click="OnAddPurchaseInvoicePayment" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="چاپ (A4/A5/فیش)" Click="OnPrintPurchaseInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="خروجی Excel" Click="OnExportPurchases" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="صدور برگشت" Click="OnCreateReturnFromPurchaseInvoice" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="ابطال فاکتور" Click="OnCancelPurchaseInvoice" Style="{StaticResource DangerButton}" Margin="0,0,0,4"/>
-                        </WrapPanel>
-                    </Border>
-                    <Border Grid.Row="1" Style="{StaticResource ToolbarCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="جست‌وجو:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="PurchaseSearchBox" Width="175" MinHeight="36" Padding="8,3" Margin="0,0,10,0"
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="214"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Right Quick-Action Pastel Tile Panel -->
+                    <Border Grid.Column="0" Style="{StaticResource QuickPanelHost}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <TextBlock Text="جست‌وجوی سریع خرید" Style="{StaticResource CardLabel}" Margin="2,0,2,4"/>
+                                <TextBox x:Name="PurchaseSearchBox" MinHeight="32" Padding="6,2"
                                          ToolTip="شماره فاکتور، ش.ف تأمین‌کننده، نام/کد تأمین‌کننده، انبار یا روش تسویه"
                                          TextChanged="OnPurchaseFilterChanged"/>
-                                <TextBlock Text="از تاریخ:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="PurchaseFromDateBox" Width="90" MinHeight="36" TextAlignment="Center" Margin="0,0,8,0"
-                                         ToolTip="تاریخ شمسی مثل 1405/01/01" TextChanged="OnPurchaseFilterChanged"/>
-                                <TextBlock Text="تا تاریخ:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="PurchaseToDateBox" Width="90" MinHeight="36" TextAlignment="Center" Margin="0,0,10,0"
-                                         ToolTip="تاریخ شمسی مثل 1405/12/29" TextChanged="OnPurchaseFilterChanged"/>
-                                <TextBlock Text="وضعیت:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="PurchaseStatusFilter" Width="118" MinHeight="36" SelectedIndex="0" Margin="0,0,10,0"
-                                          SelectionChanged="OnPurchaseFilterChanged">
-                                    <ComboBoxItem Content="همه وضعیت‌ها"/>
-                                    <ComboBoxItem Content="پیش‌نویس"/>
-                                    <ComboBoxItem Content="معلق"/>
-                                    <ComboBoxItem Content="تأییدشده"/>
-                                    <ComboBoxItem Content="باطل‌شده"/>
-                                </ComboBox>
-                                <TextBlock Text="انبار:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="PurchaseWarehouseFilter" Width="130" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,0"
-                                          SelectionChanged="OnPurchaseFilterChanged"/>
-                                <TextBlock Text="تسویه:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="PurchaseSettlementFilter" Width="118" MinHeight="36" SelectedIndex="0" Margin="0,0,8,0"
-                                          SelectionChanged="OnPurchaseFilterChanged">
-                                    <ComboBoxItem Content="همه روش‌ها"/>
-                                    <ComboBoxItem Content="نقدی"/>
-                                    <ComboBoxItem Content="حواله بانکی"/>
-                                    <ComboBoxItem Content="چک"/>
-                                    <ComboBoxItem Content="نسیه"/>
-                                </ComboBox>
-                                <Button Content="پاک‌کردن فیلتر" Click="OnClearPurchaseFilters" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="10,2"/>
-                            </WrapPanel>
-                            <Border Grid.Column="1" Style="{StaticResource BadgeNeutral}" Padding="12,5" Margin="8,0,0,0" VerticalAlignment="Center">
-                                <TextBlock x:Name="PurchaseFilterSummaryText" Text="۰ فاکتور" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}"/>
-                            </Border>
-                        </Grid>
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <UniformGrid Columns="2">
+                                    <Button Content="خرید جدید" Tag="&#xE710;" Click="OnNewPurchaseInvoice" Style="{StaticResource QuickTileGreen}" ToolTip="ثبت فاکتور خرید جدید"/>
+                                    <Button Content="تأیید قطعی" Tag="&#xE73E;" Click="OnConfirmPurchaseInvoice" Style="{StaticResource QuickTileBlue}" ToolTip="تأیید قطعی فاکتور خرید"/>
+                                    <Button Content="مشاهده جزئیات" Tag="&#xE8A5;" Click="OnViewPurchaseInvoiceDetails" Style="{StaticResource QuickTileCyan}" ToolTip="مشاهده جزئیات فاکتور خرید"/>
+                                    <Button Content="ویرایش پیش‌نویس" Tag="&#xE70F;" Click="OnEditPurchaseInvoice" Style="{StaticResource QuickTileYellow}" ToolTip="ویرایش پیش‌نویس خرید"/>
+                                    <Button Content="ثبت پرداخت" Tag="&#xE8C5;" Click="OnAddPurchaseInvoicePayment" Style="{StaticResource QuickTileGreen}" ToolTip="ثبت پرداخت فاکتور خرید"/>
+                                    <Button Content="چاپ فاکتور" Tag="&#xE749;" Click="OnPrintPurchaseInvoice" Style="{StaticResource QuickTilePurple}" ToolTip="چاپ (A4 / A5 / فیش)"/>
+                                    <Button Content="صدور برگشت" Tag="&#xE7A6;" Click="OnCreateReturnFromPurchaseInvoice" Style="{StaticResource QuickTilePink}" ToolTip="صدور برگشت از خرید"/>
+                                    <Button Content="تعلیق / بازگردانی" Tag="&#xE769;" Click="OnToggleSuspendPurchaseInvoice" Style="{StaticResource QuickTileYellow}" ToolTip="تعلیق یا بازگردانی فاکتور"/>
+                                    <Button Content="خروجی Excel" Tag="&#xE8B5;" Click="OnExportPurchases" Style="{StaticResource QuickTileBlue}" ToolTip="دریافت خروجی اکسل خرید"/>
+                                    <Button Content="ابطال فاکتور" Tag="&#xE711;" Click="OnCancelPurchaseInvoice" Style="{StaticResource QuickTileRed}" ToolTip="ابطال فاکتور خرید"/>
+                                </UniformGrid>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
-                    <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="کل خرید (تأییدشده)" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PurchaseTotalCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
+
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Style="{StaticResource FilterCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="از:" Style="{StaticResource FilterLabel}"/>
+                                    <TextBox x:Name="PurchaseFromDateBox" Width="88" MinHeight="30" TextAlignment="Center" Margin="0,0,8,0"
+                                             ToolTip="تاریخ شمسی مثل 1405/01/01" TextChanged="OnPurchaseFilterChanged"/>
+                                    <TextBlock Text="تا:" Style="{StaticResource FilterLabel}"/>
+                                    <TextBox x:Name="PurchaseToDateBox" Width="88" MinHeight="30" TextAlignment="Center" Margin="0,0,8,0"
+                                             ToolTip="تاریخ شمسی مثل 1405/12/29" TextChanged="OnPurchaseFilterChanged"/>
+                                    <TextBlock Text="وضعیت:" Style="{StaticResource FilterLabel}"/>
+                                    <ComboBox x:Name="PurchaseStatusFilter" Width="112" MinHeight="30" SelectedIndex="0" Margin="0,0,8,0"
+                                              SelectionChanged="OnPurchaseFilterChanged">
+                                        <ComboBoxItem Content="همه وضعیت‌ها"/>
+                                        <ComboBoxItem Content="پیش‌نویس"/>
+                                        <ComboBoxItem Content="معلق"/>
+                                        <ComboBoxItem Content="تأییدشده"/>
+                                        <ComboBoxItem Content="باطل‌شده"/>
+                                    </ComboBox>
+                                    <TextBlock Text="انبار:" Style="{StaticResource FilterLabel}"/>
+                                    <ComboBox x:Name="PurchaseWarehouseFilter" Width="122" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"
+                                              SelectionChanged="OnPurchaseFilterChanged"/>
+                                    <TextBlock Text="تسویه:" Style="{StaticResource FilterLabel}"/>
+                                    <ComboBox x:Name="PurchaseSettlementFilter" Width="110" MinHeight="30" SelectedIndex="0" Margin="0,0,8,0"
+                                              SelectionChanged="OnPurchaseFilterChanged">
+                                        <ComboBoxItem Content="همه روش‌ها"/>
+                                        <ComboBoxItem Content="نقدی"/>
+                                        <ComboBoxItem Content="حواله بانکی"/>
+                                        <ComboBoxItem Content="چک"/>
+                                        <ComboBoxItem Content="نسیه"/>
+                                    </ComboBox>
+                                    <Button Content="پاک‌کردن فیلتر" Click="OnClearPurchaseFilters" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="9,0"/>
+                                </WrapPanel>
+                                <Border Grid.Column="1" Style="{StaticResource BadgeNeutral}" Padding="10,4" Margin="6,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="PurchaseFilterSummaryText" Text="۰ فاکتور" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}"/>
+                                </Border>
+                            </Grid>
                         </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع پرداختی / تسویه‌شده" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PurchasePaidCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
+                        <DataGrid x:Name="PurchasesGrid" Grid.Row="1" MouseDoubleClick="OnPurchasesGridDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="شماره" Binding="{Binding InvoiceNumber}" Width="66"/>
+                                <DataGridTextColumn Header="ش.ف تأمین‌کننده" Binding="{Binding SupplierInvoiceNumber}" Width="105"/>
+                                <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="94"/>
+                                <DataGridTextColumn Header="تأمین‌کننده" Binding="{Binding Supplier}" Width="*" MinWidth="130"/>
+                                <DataGridTextColumn Header="انبار" Binding="{Binding Warehouse}" Width="105"/>
+                                <DataGridTextColumn Header="روش تسویه" Binding="{Binding SettlementSummary}" Width="130"/>
+                                <DataGridTextColumn Header="تخفیف" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="90"/>
+                                <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="115"/>
+                                <DataGridTextColumn Header="پرداختی" Binding="{Binding PaidAmount, Converter={StaticResource Money}}" Width="104"/>
+                                <DataGridTextColumn Header="مانده" Binding="{Binding RemainingAmount, Converter={StaticResource Money}}" Width="104"/>
+                                <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="86"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border Grid.Row="2" Style="{StaticResource BottomStripContainer}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <UniformGrid Grid.Column="0" Columns="4">
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="کل خرید (تأییدشده)" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PurchaseTotalCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="پرداختی / تسویه‌شده" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PurchasePaidCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="مانده بدهی تأمین‌کننده" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PurchaseRemainingCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="پیش‌نویس / معلق" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PurchaseDraftCountCard" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentTealBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                                <Button Grid.Column="1" Content="+ ثبت فاکتور خرید" Click="OnNewPurchaseInvoice"
+                                        Style="{StaticResource BottomPrimaryCta}" MinWidth="165" Margin="4,0,0,0"/>
+                            </Grid>
                         </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع مانده بدهی به تأمین‌کنندگان" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PurchaseRemainingCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تعداد پیش‌نویس / معلق" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PurchaseDraftCountCard" Text="۰" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-                    <DataGrid x:Name="PurchasesGrid" Grid.Row="3" MouseDoubleClick="OnPurchasesGridDoubleClick">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="شماره" Binding="{Binding InvoiceNumber}" Width="66"/>
-                            <DataGridTextColumn Header="ش.ف تأمین‌کننده" Binding="{Binding SupplierInvoiceNumber}" Width="105"/>
-                            <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="94"/>
-                            <DataGridTextColumn Header="تأمین‌کننده" Binding="{Binding Supplier}" Width="*" MinWidth="130"/>
-                            <DataGridTextColumn Header="انبار" Binding="{Binding Warehouse}" Width="105"/>
-                            <DataGridTextColumn Header="روش تسویه" Binding="{Binding SettlementSummary}" Width="135"/>
-                            <DataGridTextColumn Header="تخفیف" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="92"/>
-                            <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="118"/>
-                            <DataGridTextColumn Header="پرداختی" Binding="{Binding PaidAmount, Converter={StaticResource Money}}" Width="108"/>
-                            <DataGridTextColumn Header="مانده" Binding="{Binding RemainingAmount, Converter={StaticResource Money}}" Width="108"/>
-                            <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="88"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    </Grid>
                 </Grid>
 
-                <!-- 6b. Sales Proformas -->
+                <!-- 6b. Sales Proformas (Right Quick Panel + Dense Grid + Pinned Bottom Strip) -->
                 <Grid x:Name="PanelSalesProformas" Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                                <Button Content="+ پیش‌فاکتور فروش جدید" Click="OnNewSalesProforma" Margin="0,0,8,0"/>
-                                <Button Content="مشاهده / ویرایش" Click="OnViewEditSalesProforma" Style="{StaticResource NavyButton}" Margin="0,0,8,0"/>
-                                <Button Content="تبدیل به فاکتور فروش" Click="OnConvertSalesProforma" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
-                                <Button Content="چاپ پیش‌فاکتور" Click="OnPrintSalesProforma" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
-                                <Button Content="ابطال" Click="OnCancelSalesProforma" Style="{StaticResource DangerButton}"/>
-                            </WrapPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <ComboBox x:Name="SalesProformaStatusFilter" Width="138" MinHeight="36" Padding="6,4" Margin="0,0,8,0"
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="206"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource QuickPanelHost}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <TextBlock Text="جست‌وجوی پیش‌فاکتور فروش" Style="{StaticResource CardLabel}" Margin="2,0,2,4"/>
+                                <TextBox x:Name="SalesProformaSearchBox" MinHeight="32" Padding="6,2" Margin="0,0,0,6"
+                                         ToolTip="جست‌وجو بر اساس شماره پیش‌فاکتور، نام مشتری یا تاریخ شمسی"
+                                         TextChanged="OnSalesProformaFilterChanged"/>
+                                <TextBlock Text="وضعیت:" Style="{StaticResource CardLabel}" Margin="2,0,2,3"/>
+                                <ComboBox x:Name="SalesProformaStatusFilter" MinHeight="30" Padding="5,2"
                                           SelectedIndex="0" SelectionChanged="OnSalesProformaFilterChanged">
                                     <ComboBoxItem Content="همه وضعیت‌ها"/>
                                     <ComboBoxItem Content="پیش‌نویس"/>
@@ -806,74 +937,90 @@
                                     <ComboBoxItem Content="تبدیل‌شده به فاکتور"/>
                                     <ComboBoxItem Content="باطل‌شده"/>
                                 </ComboBox>
-                                <TextBox x:Name="SalesProformaSearchBox" Width="210" MinHeight="36" Padding="8,4"
-                                         ToolTip="جست‌وجو بر اساس شماره پیش‌فاکتور، نام مشتری یا تاریخ شمسی"
-                                         TextChanged="OnSalesProformaFilterChanged"/>
                             </StackPanel>
-                        </Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <UniformGrid Columns="2">
+                                    <Button Content="پیش‌فاکتور جدید" Tag="&#xE710;" Click="OnNewSalesProforma" Style="{StaticResource QuickTileGreen}"/>
+                                    <Button Content="مشاهده / ویرایش" Tag="&#xE70F;" Click="OnViewEditSalesProforma" Style="{StaticResource QuickTileBlue}"/>
+                                    <Button Content="تبدیل به فاکتور" Tag="&#xE8AB;" Click="OnConvertSalesProforma" Style="{StaticResource QuickTileCyan}"/>
+                                    <Button Content="چاپ پیش‌فاکتور" Tag="&#xE749;" Click="OnPrintSalesProforma" Style="{StaticResource QuickTilePurple}"/>
+                                    <Button Content="ابطال" Tag="&#xE711;" Click="OnCancelSalesProforma" Style="{StaticResource QuickTileRed}"/>
+                                </UniformGrid>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
-                    <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تعداد کل پیش‌فاکتورها" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SpCountCard" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="SalesProformasGrid" Grid.Row="0" MouseDoubleClick="OnSalesProformasGridDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="شماره" Binding="{Binding ProformaNumber}" Width="72"/>
+                                <DataGridTextColumn Header="تاریخ صدور" Binding="{Binding IssueDateJalali}" Width="100"/>
+                                <DataGridTextColumn Header="تاریخ اعتبار" Binding="{Binding ValidUntilJalali}" Width="100"/>
+                                <DataGridTextColumn Header="مشتری" Binding="{Binding CustomerName}" Width="*" MinWidth="150"/>
+                                <DataGridTextColumn Header="تخفیف کل" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="105"/>
+                                <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="130"/>
+                                <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusText}" Width="135"/>
+                                <DataGridTextColumn Header="فاکتور قطعی" Binding="{Binding ConvertedInvoiceText}" Width="105"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border Grid.Row="1" Style="{StaticResource BottomStripContainer}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <UniformGrid Grid.Column="0" Columns="4">
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="تعداد کل" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SpCountCard" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="فعال / ثبت‌شده" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SpActiveCard" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="تبدیل‌شده" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SpConvertedCard" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="ارزش کل غیرباطل" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="SpTotalCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                                <Button Grid.Column="1" Content="+ پیش‌فاکتور فروش" Click="OnNewSalesProforma"
+                                        Style="{StaticResource BottomPrimaryCta}" MinWidth="165" Margin="4,0,0,0"/>
+                            </Grid>
                         </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="فعال / ثبت‌شده" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SpActiveCard" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تبدیل‌شده به فاکتور" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SpConvertedCard" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="ارزش کل غیرباطل (ریال)" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="SpTotalCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-                    <DataGrid x:Name="SalesProformasGrid" Grid.Row="2" MouseDoubleClick="OnSalesProformasGridDoubleClick">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="شماره" Binding="{Binding ProformaNumber}" Width="72"/>
-                            <DataGridTextColumn Header="تاریخ صدور" Binding="{Binding IssueDateJalali}" Width="100"/>
-                            <DataGridTextColumn Header="تاریخ اعتبار" Binding="{Binding ValidUntilJalali}" Width="100"/>
-                            <DataGridTextColumn Header="مشتری" Binding="{Binding CustomerName}" Width="*" MinWidth="150"/>
-                            <DataGridTextColumn Header="تخفیف کل" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="105"/>
-                            <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="130"/>
-                            <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusText}" Width="135"/>
-                            <DataGridTextColumn Header="فاکتور قطعی" Binding="{Binding ConvertedInvoiceText}" Width="105"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    </Grid>
                 </Grid>
 
-                <!-- 7b. Purchase Proformas -->
+                <!-- 7b. Purchase Proformas (Right Quick Panel + Dense Grid + Pinned Bottom Strip) -->
                 <Grid x:Name="PanelPurchaseProformas" Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                                <Button Content="+ پیش‌فاکتور خرید جدید" Click="OnNewPurchaseProforma" Margin="0,0,8,0"/>
-                                <Button Content="مشاهده / ویرایش" Click="OnViewEditPurchaseProforma" Style="{StaticResource NavyButton}" Margin="0,0,8,0"/>
-                                <Button Content="تبدیل به فاکتور خرید" Click="OnConvertPurchaseProforma" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
-                                <Button Content="چاپ پیش‌فاکتور" Click="OnPrintPurchaseProforma" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
-                                <Button Content="ابطال" Click="OnCancelPurchaseProforma" Style="{StaticResource DangerButton}"/>
-                            </WrapPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <ComboBox x:Name="PurchaseProformaStatusFilter" Width="138" MinHeight="36" Padding="6,4" Margin="0,0,8,0"
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="206"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource QuickPanelHost}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <TextBlock Text="جست‌وجوی پیش‌فاکتور خرید" Style="{StaticResource CardLabel}" Margin="2,0,2,4"/>
+                                <TextBox x:Name="PurchaseProformaSearchBox" MinHeight="32" Padding="6,2" Margin="0,0,0,6"
+                                         ToolTip="جست‌وجو بر اساس شماره پیش‌فاکتور، نام تأمین‌کننده یا تاریخ شمسی"
+                                         TextChanged="OnPurchaseProformaFilterChanged"/>
+                                <TextBlock Text="وضعیت:" Style="{StaticResource CardLabel}" Margin="2,0,2,3"/>
+                                <ComboBox x:Name="PurchaseProformaStatusFilter" MinHeight="30" Padding="5,2"
                                           SelectedIndex="0" SelectionChanged="OnPurchaseProformaFilterChanged">
                                     <ComboBoxItem Content="همه وضعیت‌ها"/>
                                     <ComboBoxItem Content="پیش‌نویس"/>
@@ -882,106 +1029,144 @@
                                     <ComboBoxItem Content="تبدیل‌شده به فاکتور"/>
                                     <ComboBoxItem Content="باطل‌شده"/>
                                 </ComboBox>
-                                <TextBox x:Name="PurchaseProformaSearchBox" Width="210" MinHeight="36" Padding="8,4"
-                                         ToolTip="جست‌وجو بر اساس شماره پیش‌فاکتور، نام تأمین‌کننده یا تاریخ شمسی"
-                                         TextChanged="OnPurchaseProformaFilterChanged"/>
                             </StackPanel>
-                        </Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <UniformGrid Columns="2">
+                                    <Button Content="پیش‌فاکتور جدید" Tag="&#xE710;" Click="OnNewPurchaseProforma" Style="{StaticResource QuickTileGreen}"/>
+                                    <Button Content="مشاهده / ویرایش" Tag="&#xE70F;" Click="OnViewEditPurchaseProforma" Style="{StaticResource QuickTileBlue}"/>
+                                    <Button Content="تبدیل به فاکتور" Tag="&#xE8AB;" Click="OnConvertPurchaseProforma" Style="{StaticResource QuickTileCyan}"/>
+                                    <Button Content="چاپ پیش‌فاکتور" Tag="&#xE749;" Click="OnPrintPurchaseProforma" Style="{StaticResource QuickTilePurple}"/>
+                                    <Button Content="ابطال" Tag="&#xE711;" Click="OnCancelPurchaseProforma" Style="{StaticResource QuickTileRed}"/>
+                                </UniformGrid>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
-                    <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تعداد کل پیش‌فاکتورها" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PpCountCard" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="PurchaseProformasGrid" Grid.Row="0" MouseDoubleClick="OnPurchaseProformasGridDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="شماره" Binding="{Binding ProformaNumber}" Width="72"/>
+                                <DataGridTextColumn Header="تاریخ صدور" Binding="{Binding IssueDateJalali}" Width="100"/>
+                                <DataGridTextColumn Header="تاریخ اعتبار" Binding="{Binding ValidUntilJalali}" Width="100"/>
+                                <DataGridTextColumn Header="تأمین‌کننده" Binding="{Binding SupplierName}" Width="*" MinWidth="150"/>
+                                <DataGridTextColumn Header="تخفیف کل" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="105"/>
+                                <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="130"/>
+                                <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusText}" Width="135"/>
+                                <DataGridTextColumn Header="فاکتور قطعی" Binding="{Binding ConvertedInvoiceText}" Width="105"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border Grid.Row="1" Style="{StaticResource BottomStripContainer}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <UniformGrid Grid.Column="0" Columns="4">
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="تعداد کل" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PpCountCard" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="فعال / ثبت‌شده" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PpActiveCard" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="تبدیل‌شده" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PpConvertedCard" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="ارزش کل غیرباطل" Style="{StaticResource CardLabel}"/>
+                                            <TextBlock x:Name="PpTotalCard" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                                <Button Grid.Column="1" Content="+ پیش‌فاکتور خرید" Click="OnNewPurchaseProforma"
+                                        Style="{StaticResource BottomPrimaryCta}" MinWidth="165" Margin="4,0,0,0"/>
+                            </Grid>
                         </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="فعال / ثبت‌شده" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PpActiveCard" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تبدیل‌شده به فاکتور" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PpConvertedCard" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="ارزش کل غیرباطل (ریال)" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PpTotalCard" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-                    <DataGrid x:Name="PurchaseProformasGrid" Grid.Row="2" MouseDoubleClick="OnPurchaseProformasGridDoubleClick">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="شماره" Binding="{Binding ProformaNumber}" Width="72"/>
-                            <DataGridTextColumn Header="تاریخ صدور" Binding="{Binding IssueDateJalali}" Width="100"/>
-                            <DataGridTextColumn Header="تاریخ اعتبار" Binding="{Binding ValidUntilJalali}" Width="100"/>
-                            <DataGridTextColumn Header="تأمین‌کننده" Binding="{Binding SupplierName}" Width="*" MinWidth="150"/>
-                            <DataGridTextColumn Header="تخفیف کل" Binding="{Binding TotalDiscount, Converter={StaticResource Money}}" Width="105"/>
-                            <DataGridTextColumn Header="جمع کل (ریال)" Binding="{Binding Total, Converter={StaticResource Money}}" Width="130"/>
-                            <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusText}" Width="135"/>
-                            <DataGridTextColumn Header="فاکتور قطعی" Binding="{Binding ConvertedInvoiceText}" Width="105"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    </Grid>
                 </Grid>
 
-                <!-- 8. Treasury -->
+                <!-- 8. Treasury (Right Quick Panel + Dense Accounts/Receipts/Payments Grids) -->
                 <Grid x:Name="PanelTreasury" Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="175"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="حساب‌های صندوق و بانک" Style="{StaticResource H2}" Margin="0,0,0,8"/>
-                    <DataGrid x:Name="TreasuryGrid" Grid.Row="1" Margin="0,0,0,12">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="نام حساب" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="110"/>
-                            <DataGridTextColumn Header="موجودی اول دوره" Binding="{Binding OpeningBalance, Converter={StaticResource Money}}" Width="160"/>
-                            <DataGridTextColumn Header="موجودی فعلی" Binding="{Binding CurrentBalance, Converter={StaticResource Money}}" Width="160"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                    <Border Grid.Row="2" Style="{StaticResource ToolbarCard}">
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="+ دریافت جدید" Click="OnNewReceipt" Margin="0,0,8,0"/>
-                            <Button Content="+ پرداخت جدید" Click="OnNewPayment" Style="{StaticResource NavyButton}" Margin="0,0,8,0"/>
-                            <Button Content="انتقال وجه بین حساب‌ها" Click="OnNewTransfer" Style="{StaticResource SecondaryButton}"/>
-                        </StackPanel>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="206"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource QuickPanelHost}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="عملیات سریع خزانه" Style="{StaticResource CardLabel}" Margin="2,2,2,6"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <UniformGrid Columns="2">
+                                    <Button Content="دریافت جدید" Tag="&#xE8C6;" Click="OnNewReceipt" Style="{StaticResource QuickTileGreen}"/>
+                                    <Button Content="پرداخت جدید" Tag="&#xE8C5;" Click="OnNewPayment" Style="{StaticResource QuickTileRed}"/>
+                                    <Button Content="انتقال وجه" Tag="&#xE8AB;" Click="OnNewTransfer" Style="{StaticResource QuickTileBlue}"/>
+                                    <Button Content="رسید دریافت" Tag="&#xE8A5;" Click="OnTopNavReceiptVouchersClick" Style="{StaticResource QuickTileCyan}"/>
+                                    <Button Content="رسید پرداخت" Tag="&#xE8A1;" Click="OnTopNavPaymentVouchersClick" Style="{StaticResource QuickTilePink}"/>
+                                    <Button Content="بانک‌ها" Tag="&#xE8C9;" Click="OnTopNavBanksClick" Style="{StaticResource QuickTilePurple}"/>
+                                    <Button Content="صندوق‌داران" Tag="&#xE7EE;" Click="OnTopNavCashierAccountsClick" Style="{StaticResource QuickTileYellow}"/>
+                                    <Button Content="بستن صندوق" Tag="&#xE72E;" Click="OnTopNavCashierCloseClick" Style="{StaticResource QuickTileYellow}"/>
+                                </UniformGrid>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
-                    <Grid Grid.Row="3">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <DockPanel Grid.Column="0">
-                            <TextBlock DockPanel.Dock="Top" Text="دریافت‌ها" Style="{StaticResource H2}" Margin="0,0,0,6"/>
-                            <DataGrid x:Name="ReceiptsGrid">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="شماره" Binding="{Binding ReceiptNumber}" Width="65"/>
-                                    <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="95"/>
-                                    <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="115"/>
-                                    <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
-                                    <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="110"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
-                        <DockPanel Grid.Column="2">
-                            <TextBlock DockPanel.Dock="Top" Text="پرداخت‌ها" Style="{StaticResource H2}" Margin="0,0,0,6"/>
-                            <DataGrid x:Name="PaymentsGrid">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="شماره" Binding="{Binding PaymentNumber}" Width="65"/>
-                                    <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="95"/>
-                                    <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="115"/>
-                                    <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
-                                    <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="110"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="170"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="حساب‌های صندوق و بانک" Style="{StaticResource SectionTitle}" Margin="0,0,0,5"/>
+                        <DataGrid x:Name="TreasuryGrid" Grid.Row="1" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="نام حساب" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="110"/>
+                                <DataGridTextColumn Header="موجودی اول دوره" Binding="{Binding OpeningBalance, Converter={StaticResource Money}}" Width="155"/>
+                                <DataGridTextColumn Header="موجودی فعلی" Binding="{Binding CurrentBalance, Converter={StaticResource Money}}" Width="155"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DockPanel Grid.Column="0">
+                                <TextBlock DockPanel.Dock="Top" Text="دریافت‌ها" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="ReceiptsGrid">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="شماره" Binding="{Binding ReceiptNumber}" Width="62"/>
+                                        <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="90"/>
+                                        <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="105"/>
+                                        <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
+                                        <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="105"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                            <DockPanel Grid.Column="2">
+                                <TextBlock DockPanel.Dock="Top" Text="پرداخت‌ها" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="PaymentsGrid">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="شماره" Binding="{Binding PaymentNumber}" Width="62"/>
+                                        <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, Converter={StaticResource PersianDate}}" Width="90"/>
+                                        <DataGridTextColumn Header="حساب" Binding="{Binding AccountName}" Width="105"/>
+                                        <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*"/>
+                                        <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount, Converter={StaticResource Money}}" Width="105"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </Grid>
                     </Grid>
                 </Grid>
 
@@ -1666,69 +1851,41 @@
                     </DataGrid>
                 </Grid>
 
-                <!-- 12d. Banks & Bank Accounts -->
+                <!-- 12d. Banks & Bank Accounts (Pinned Bottom KPI Strip) -->
                 <Grid x:Name="PanelBanks" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1.15*" MinHeight="155"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="1.15*" MinHeight="160"/>
+                        <RowDefinition Height="1.35*" MinHeight="175"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="1.35*" MinHeight="180"/>
                     </Grid.RowDefinitions>
 
-                    <!-- KPI Cards -->
-                    <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="مجموع موجودی حساب‌های بانکی" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="BankKpiTotalBalance" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="بانک‌ها و حساب‌های فعال" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="BankKpiActiveCounts" Text="۰ بانک / ۰ حساب" FontSize="18" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="دریافت‌های بانکی امروز" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="BankKpiTodayReceipts" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="پرداخت‌های بانکی امروز" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="BankKpiTodayPayments" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-
                     <!-- Action Toolbar -->
-                    <Border Grid.Row="1" Style="{StaticResource ToolbarCard}">
+                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
                         <WrapPanel VerticalAlignment="Center">
-                            <Button Content="+ دریافت بانکی" Click="OnNewBankReceipt" Margin="0,0,8,4"/>
-                            <Button Content="+ پرداخت بانکی" Click="OnNewBankPayment" Style="{StaticResource NavyButton}" Margin="0,0,8,4"/>
-                            <Button Content="انتقال وجه بین بانکی" Click="OnNewBankTransfer" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="واریز / برداشت نقدی" Click="OnNewBankCashMove" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="مدیریت بانک‌ها و حساب‌ها" Click="OnManageBanks" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="مغایرت‌گیری بانکی" Click="OnOpenBankReconciliation" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="گزارش‌های بانکی" Click="OnOpenBankReports" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="دستگاه‌های کارتخوان" Click="OnManagePosTerminals" Style="{StaticResource NavyButton}" Margin="0,0,8,4"/>
-                            <Button Content="بازیابی تراکنش کارتخوان" Click="OnOpenPosRecovery" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="گزارش‌های کارتخوان" Click="OnOpenPosReports" Style="{StaticResource SecondaryButton}" Margin="0,0,0,4"/>
+                            <Button Content="+ دریافت بانکی" Click="OnNewBankReceipt" Margin="0,0,6,2"/>
+                            <Button Content="+ پرداخت بانکی" Click="OnNewBankPayment" Style="{StaticResource NavyButton}" Margin="0,0,6,2"/>
+                            <Button Content="انتقال وجه بین بانکی" Click="OnNewBankTransfer" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="واریز / برداشت نقدی" Click="OnNewBankCashMove" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="مدیریت بانک‌ها و حساب‌ها" Click="OnManageBanks" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="مغایرت‌گیری بانکی" Click="OnOpenBankReconciliation" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="گزارش‌های بانکی" Click="OnOpenBankReports" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="دستگاه‌های کارتخوان" Click="OnManagePosTerminals" Style="{StaticResource NavyButton}" Margin="0,0,6,2"/>
+                            <Button Content="بازیابی تراکنش کارتخوان" Click="OnOpenPosRecovery" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="گزارش‌های کارتخوان" Click="OnOpenPosReports" Style="{StaticResource SecondaryButton}" Margin="0,0,0,2"/>
                         </WrapPanel>
                     </Border>
 
                     <!-- Bank Accounts Grid -->
-                    <DockPanel Grid.Row="2" Margin="0,0,0,10">
-                        <Grid DockPanel.Dock="Top" Margin="0,0,0,5">
+                    <DockPanel Grid.Row="1" Margin="0,0,0,6">
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="حساب‌های بانکی (برای مشاهده جزئیات و گردش کامل دو بار کلیک کنید)" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
-                            <Button Grid.Column="1" Content="مشاهده جزئیات حساب" Click="OnBankAccountDetails" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="10,2"/>
+                            <Button Grid.Column="1" Content="مشاهده جزئیات حساب" Click="OnBankAccountDetails" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="10,0"/>
                         </Grid>
                         <DataGrid x:Name="BankAccountsGrid" AutoGenerateColumns="False" IsReadOnly="True" MouseDoubleClick="OnBankAccountsGridDoubleClick">
                             <DataGrid.Columns>
@@ -1754,39 +1911,39 @@
                     </DockPanel>
 
                     <!-- Recent Transactions Filter & Actions Bar -->
-                    <Border Grid.Row="3" Style="{StaticResource FilterCard}">
+                    <Border Grid.Row="2" Style="{StaticResource FilterCard}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <WrapPanel VerticalAlignment="Center">
-                                <TextBlock Text="جست‌وجو:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                <TextBox x:Name="BankTxnSearchBox" Width="150" MinHeight="36" Padding="6,2" Margin="0,0,8,2"
+                                <TextBlock Text="جست‌وجو:" Style="{StaticResource FilterLabel}"/>
+                                <TextBox x:Name="BankTxnSearchBox" Width="145" MinHeight="30" Padding="6,2" Margin="0,0,8,0"
                                          ToolTip="شماره تراکنش، پیگیری، شرح یا طرف حساب" TextChanged="OnBankTxnFilterChanged"/>
-                                <TextBlock Text="بانک:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="BankTxnBankFilter" Width="135" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,8,2" SelectionChanged="OnBankTxnFilterChanged"/>
-                                <TextBlock Text="حساب:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="BankTxnAccountFilter" Width="150" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,8,2" SelectionChanged="OnBankTxnFilterChanged"/>
-                                <TextBlock Text="نوع:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox x:Name="BankTxnTypeFilter" Width="140" MinHeight="36" Margin="0,0,8,2" SelectionChanged="OnBankTxnFilterChanged"/>
-                                <TextBlock Text="از:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="BankTxnFromDateBox" Width="88" MinHeight="36" TextAlignment="Center" Margin="0,0,6,2"
+                                <TextBlock Text="بانک:" Style="{StaticResource FilterLabel}"/>
+                                <ComboBox x:Name="BankTxnBankFilter" Width="130" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0" SelectionChanged="OnBankTxnFilterChanged"/>
+                                <TextBlock Text="حساب:" Style="{StaticResource FilterLabel}"/>
+                                <ComboBox x:Name="BankTxnAccountFilter" Width="145" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0" SelectionChanged="OnBankTxnFilterChanged"/>
+                                <TextBlock Text="نوع:" Style="{StaticResource FilterLabel}"/>
+                                <ComboBox x:Name="BankTxnTypeFilter" Width="135" MinHeight="30" Margin="0,0,8,0" SelectionChanged="OnBankTxnFilterChanged"/>
+                                <TextBlock Text="از:" Style="{StaticResource FilterLabel}"/>
+                                <TextBox x:Name="BankTxnFromDateBox" Width="86" MinHeight="30" TextAlignment="Center" Margin="0,0,6,0"
                                          ToolTip="تاریخ شمسی مثل 1405/01/01" TextChanged="OnBankTxnFilterChanged"/>
-                                <TextBlock Text="تا:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBox x:Name="BankTxnToDateBox" Width="88" MinHeight="36" TextAlignment="Center" Margin="0,0,8,2"
+                                <TextBlock Text="تا:" Style="{StaticResource FilterLabel}"/>
+                                <TextBox x:Name="BankTxnToDateBox" Width="86" MinHeight="30" TextAlignment="Center" Margin="0,0,8,0"
                                          ToolTip="تاریخ شمسی مثل 1405/12/29" TextChanged="OnBankTxnFilterChanged"/>
-                                <Button Content="پاک‌کردن فیلتر" Click="OnClearBankTxnFilters" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="8,2" Margin="0,0,0,2"/>
+                                <Button Content="پاک‌کردن فیلتر" Click="OnClearBankTxnFilters" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="8,0"/>
                             </WrapPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Content="چاپ رسید" Click="OnPrintBankTxnReceipt" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="10,2" Margin="8,0,6,0"/>
-                                <Button Content="ابطال (سند معکوس)" Click="OnCancelBankTxn" Style="{StaticResource DangerButton}" MinHeight="36" Padding="10,2"/>
+                                <Button Content="چاپ رسید" Click="OnPrintBankTxnReceipt" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="9,0" Margin="6,0,5,0"/>
+                                <Button Content="ابطال (سند معکوس)" Click="OnCancelBankTxn" Style="{StaticResource DangerButton}" MinHeight="30" Padding="9,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>
 
                     <!-- Recent Transactions Grid -->
-                    <DataGrid x:Name="BankTxnsGrid" Grid.Row="4" AutoGenerateColumns="False" IsReadOnly="True" MouseDoubleClick="OnBankTxnsGridDoubleClick">
+                    <DataGrid x:Name="BankTxnsGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" MouseDoubleClick="OnBankTxnsGridDoubleClick">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ش. تراکنش" Binding="{Binding TransactionNumberText}" Width="76"/>
                             <DataGridTextColumn Header="تاریخ" Binding="{Binding DateText}" Width="90"/>
@@ -1808,76 +1965,86 @@
                             <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*" MinWidth="130"/>
                         </DataGrid.Columns>
                     </DataGrid>
+
+                    <!-- Pinned Bottom KPI Strip -->
+                    <Border Grid.Row="4" Style="{StaticResource BottomStripContainer}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="4">
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="مجموع موجودی حساب‌ها" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="BankKpiTotalBalance" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="بانک‌ها و حساب‌های فعال" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="BankKpiActiveCounts" Text="۰ بانک / ۰ حساب" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="دریافت‌های بانکی امروز" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="BankKpiTodayReceipts" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="پرداخت‌های بانکی امروز" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="BankKpiTodayPayments" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Button Grid.Column="1" Content="+ دریافت بانکی" Click="OnNewBankReceipt"
+                                    Style="{StaticResource BottomPrimaryCta}" MinWidth="150" Margin="4,0,0,0"/>
+                        </Grid>
+                    </Border>
                 </Grid>
 
-                <!-- 12e. Payment Operation Types (نوع پرداخت) -->
+                <!-- 12e. Payment Operation Types (Pinned Bottom KPI Strip) -->
                 <Grid x:Name="PanelPaymentTypes" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Header info / KPI strip -->
-                    <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="کل انواع عملیات" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayTypeKpiTotal" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="پرداخت / انتقال" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayTypeKpiPaymentTransfer" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="دریافت" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayTypeKpiReceipt" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="انواع فعال" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayTypeKpiActive" Text="۰" FontSize="16" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-
                     <!-- Action Toolbar -->
-                    <Border Grid.Row="1" Style="{StaticResource ToolbarCard}">
+                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
                         <WrapPanel VerticalAlignment="Center">
-                            <Button Content="+ نوع عملیات جدید" Click="OnNewPaymentType" Margin="0,0,8,4"/>
-                            <Button Content="ویرایش" Click="OnEditPaymentType" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="فعال / غیرفعال" Click="OnTogglePaymentTypeActive" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="حذف" Click="OnDeletePaymentType" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
+                            <Button Content="+ نوع عملیات جدید" Click="OnNewPaymentType" Margin="0,0,6,2"/>
+                            <Button Content="ویرایش" Click="OnEditPaymentType" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="فعال / غیرفعال" Click="OnTogglePaymentTypeActive" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="حذف" Click="OnDeletePaymentType" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
                         </WrapPanel>
                     </Border>
 
                     <!-- Filter Bar -->
-                    <Border Grid.Row="2" Style="{StaticResource FilterCard}">
+                    <Border Grid.Row="1" Style="{StaticResource FilterCard}">
                         <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="جست‌وجو:" Style="{StaticResource FilterLabel}" Margin="0,0,6,0"/>
-                            <TextBox x:Name="PayTypeSearchBox" Width="210" MinHeight="36" TextChanged="OnPayTypeFilterChanged" Margin="0,0,12,0"
+                            <TextBlock Text="جست‌وجو:" Style="{StaticResource FilterLabel}"/>
+                            <TextBox x:Name="PayTypeSearchBox" Width="210" MinHeight="30" TextChanged="OnPayTypeFilterChanged" Margin="0,0,10,0"
                                      ToolTip="جست‌وجو در کد، عنوان، شرح یا حساب معین"/>
-                            <TextBlock Text="دسته‌بندی:" Style="{StaticResource FilterLabel}" Margin="0,0,6,0"/>
-                            <ComboBox x:Name="PayTypeCategoryFilter" Width="140" MinHeight="36" SelectionChanged="OnPayTypeFilterChanged" Margin="0,0,12,0">
+                            <TextBlock Text="دسته‌بندی:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="PayTypeCategoryFilter" Width="135" MinHeight="30" SelectionChanged="OnPayTypeFilterChanged" Margin="0,0,10,0">
                                 <ComboBoxItem Content="همه دسته‌ها" IsSelected="True"/>
                                 <ComboBoxItem Content="پرداخت"/>
                                 <ComboBoxItem Content="دریافت"/>
                                 <ComboBoxItem Content="انتقال"/>
                             </ComboBox>
                             <CheckBox x:Name="PayTypeActiveOnlyCheck" Content="فقط موارد فعال" VerticalAlignment="Center"
-                                      Checked="OnPayTypeFilterChanged" Unchecked="OnPayTypeFilterChanged" Margin="0,0,12,0"/>
-                            <Button Content="پاک کردن فیلترها" Click="OnClearPayTypeFilters" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="10,2"/>
+                                      Checked="OnPayTypeFilterChanged" Unchecked="OnPayTypeFilterChanged" Margin="0,0,10,0"/>
+                            <Button Content="پاک کردن فیلترها" Click="OnClearPayTypeFilters" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="9,0"/>
                         </WrapPanel>
                     </Border>
 
                     <!-- Payment Types Grid -->
-                    <DataGrid x:Name="PaymentTypesGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True"
+                    <DataGrid x:Name="PaymentTypesGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
                               MouseDoubleClick="OnPaymentTypesGridDoubleClick">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="کد" Binding="{Binding Code}" Width="140"/>
@@ -1898,85 +2065,95 @@
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
+
+                    <!-- Pinned Bottom KPI Strip -->
+                    <Border Grid.Row="3" Style="{StaticResource BottomStripContainer}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="4">
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="کل انواع عملیات" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayTypeKpiTotal" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="پرداخت / انتقال" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayTypeKpiPaymentTransfer" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="دریافت" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayTypeKpiReceipt" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="انواع فعال" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayTypeKpiActive" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Button Grid.Column="1" Content="+ نوع عملیات جدید" Click="OnNewPaymentType"
+                                    Style="{StaticResource BottomPrimaryCta}" MinWidth="160" Margin="4,0,0,0"/>
+                        </Grid>
+                    </Border>
                 </Grid>
 
-                <!-- 12f. Receipt Vouchers (رسید دریافت) -->
+                <!-- 12f. Receipt Vouchers (رسید دریافت — Pinned Bottom KPI Strip) -->
                 <Grid x:Name="PanelReceiptVouchers" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- KPI Cards -->
-                    <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تعداد کل رسیدها" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="RecKpiCount" Text="۰" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع دریافت‌های تأییدشده" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="RecKpiTotalConfirmed" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="دریافت‌های امروز" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="RecKpiToday" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تعداد ابطال‌شده‌ها" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="RecKpiCancelled" Text="۰" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-
                     <!-- Action Toolbar -->
-                    <Border Grid.Row="1" Style="{StaticResource ToolbarCard}">
+                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
                         <WrapPanel VerticalAlignment="Center">
-                            <Button Content="+ رسید دریافت جدید" Click="OnNewReceiptVoucher" Margin="0,0,8,4"/>
-                            <Button Content="ویرایش" Click="OnEditReceiptVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="مشاهده جزئیات" Click="OnViewReceiptVoucherDetails" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="چاپ / پیش‌نمایش" Click="OnPrintReceiptVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="ابطال رسید" Click="OnCancelReceiptVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="گزارش‌های دریافت و پرداخت (۱۱ گزارش)" Click="OnOpenTreasuryReportsFromReceipt" Style="{StaticResource NavyButton}" Margin="0,0,0,4"/>
+                            <Button Content="+ رسید دریافت جدید" Click="OnNewReceiptVoucher" Margin="0,0,6,2"/>
+                            <Button Content="ویرایش" Click="OnEditReceiptVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="مشاهده جزئیات" Click="OnViewReceiptVoucherDetails" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="چاپ / پیش‌نمایش" Click="OnPrintReceiptVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,6,2"/>
+                            <Button Content="ابطال رسید" Click="OnCancelReceiptVoucher" Style="{StaticResource DangerButton}" Margin="0,0,6,2"/>
+                            <Button Content="گزارش‌های دریافت و پرداخت (۱۱ گزارش)" Click="OnOpenTreasuryReportsFromReceipt" Style="{StaticResource NavyButton}" Margin="0,0,0,2"/>
                         </WrapPanel>
                     </Border>
 
                     <!-- Filter Bar -->
-                    <Border Grid.Row="2" Style="{StaticResource FilterCard}">
+                    <Border Grid.Row="1" Style="{StaticResource FilterCard}">
                         <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="جست‌وجو:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <TextBox x:Name="RecSearchBox" Width="155" MinHeight="36" Margin="0,0,10,4" ToolTip="شماره رسید، طرف حساب یا پیگیری"/>
-                            <TextBlock Text="از تاریخ:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <TextBox x:Name="RecFromDateBox" Width="92" MinHeight="36" Margin="0,0,10,4" ToolTip="مثال: 1405/01/01"/>
-                            <TextBlock Text="تا تاریخ:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <TextBox x:Name="RecToDateBox" Width="92" MinHeight="36" Margin="0,0,10,4" ToolTip="مثال: 1405/12/29"/>
-                            <TextBlock Text="نوع دریافت:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="RecOpTypeFilter" Width="140" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,4"/>
-                            <TextBlock Text="روش:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="RecMethodFilter" Width="115" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,4"/>
-                            <TextBlock Text="حساب:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="RecAccountFilter" Width="140" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,4"/>
-                            <TextBlock Text="وضعیت:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="RecStatusFilter" Width="105" MinHeight="36" Margin="0,0,10,4">
+                            <TextBlock Text="جست‌وجو:" Style="{StaticResource FilterLabel}"/>
+                            <TextBox x:Name="RecSearchBox" Width="150" MinHeight="30" Margin="0,0,8,0" ToolTip="شماره رسید، طرف حساب یا پیگیری"/>
+                            <TextBlock Text="از:" Style="{StaticResource FilterLabel}"/>
+                            <TextBox x:Name="RecFromDateBox" Width="88" MinHeight="30" Margin="0,0,8,0" ToolTip="مثال: 1405/01/01"/>
+                            <TextBlock Text="تا:" Style="{StaticResource FilterLabel}"/>
+                            <TextBox x:Name="RecToDateBox" Width="88" MinHeight="30" Margin="0,0,8,0" ToolTip="مثال: 1405/12/29"/>
+                            <TextBlock Text="نوع دریافت:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="RecOpTypeFilter" Width="135" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"/>
+                            <TextBlock Text="روش:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="RecMethodFilter" Width="110" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"/>
+                            <TextBlock Text="حساب:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="RecAccountFilter" Width="135" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"/>
+                            <TextBlock Text="وضعیت:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="RecStatusFilter" Width="100" MinHeight="30" Margin="0,0,8,0">
                                 <ComboBoxItem Content="همه" IsSelected="True"/>
                                 <ComboBoxItem Content="تأییدشده"/>
                                 <ComboBoxItem Content="ابطال‌شده"/>
                             </ComboBox>
-                            <Button Content="اعمال فیلتر" Click="OnApplyReceiptVoucherFilters" MinHeight="36" Padding="10,2" Margin="0,0,6,4"/>
-                            <Button Content="پاک کردن" Click="OnClearReceiptVoucherFilters" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="10,2" Margin="0,0,0,4"/>
+                            <Button Content="اعمال فیلتر" Click="OnApplyReceiptVoucherFilters" MinHeight="30" Padding="9,0" Margin="0,0,5,0"/>
+                            <Button Content="پاک کردن" Click="OnClearReceiptVoucherFilters" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="9,0"/>
                         </WrapPanel>
                     </Border>
 
                     <!-- Receipt Vouchers Grid -->
-                    <DataGrid x:Name="ReceiptVouchersGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True"
+                    <DataGrid x:Name="ReceiptVouchersGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
                               MouseDoubleClick="OnReceiptVouchersGridDoubleClick">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="شماره" Binding="{Binding NumberText}" Width="70"/>
@@ -1999,89 +2176,99 @@
                             <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*" MinWidth="120"/>
                         </DataGrid.Columns>
                     </DataGrid>
+
+                    <!-- Pinned Bottom KPI Strip -->
+                    <Border Grid.Row="3" Style="{StaticResource BottomStripContainer}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="4">
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="تعداد کل رسیدها" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="RecKpiCount" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="جمع تأییدشده" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="RecKpiTotalConfirmed" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="دریافت‌های امروز" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="RecKpiToday" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="ابطال‌شده‌ها" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="RecKpiCancelled" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Button Grid.Column="1" Content="+ رسید دریافت جدید" Click="OnNewReceiptVoucher"
+                                    Style="{StaticResource BottomPrimaryCta}" MinWidth="165" Margin="4,0,0,0"/>
+                        </Grid>
+                    </Border>
                 </Grid>
 
-                <!-- 12g. Payment Vouchers (رسید پرداخت و انتقال‌ها) -->
+                <!-- 12g. Payment Vouchers (رسید پرداخت و انتقال‌ها — Pinned Bottom KPI Strip) -->
                 <Grid x:Name="PanelPaymentVouchers" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- KPI Cards -->
-                    <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,-16,0">
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="تعداد کل پرداخت‌ها" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayKpiCount" Text="۰" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع پرداخت خالص تأییدشده" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayKpiTotalConfirmed" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="جمع تخفیف دریافتی" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayKpiDiscount" Text="۰ ریال" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1" Padding="16,14">
-                            <StackPanel>
-                                <TextBlock Text="انتقال‌ها / ابطال‌شده‌ها" Style="{StaticResource CardLabel}"/>
-                                <TextBlock x:Name="PayKpiTransferCancelled" Text="۰ / ۰" FontSize="18" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                    </UniformGrid>
-
                     <!-- Action Toolbar -->
-                    <Border Grid.Row="1" Style="{StaticResource ToolbarCard}">
+                    <Border Grid.Row="0" Style="{StaticResource ToolbarCard}">
                         <WrapPanel VerticalAlignment="Center">
-                            <Button Content="+ رسید پرداخت جدید" Click="OnNewPaymentVoucher" Margin="0,0,8,4"/>
-                            <Button Content="انتقال صندوق به بانک" Click="OnQuickTransferCashToBank" Style="{StaticResource NavyButton}" Margin="0,0,6,4"/>
-                            <Button Content="انتقال بانک به صندوق" Click="OnQuickTransferBankToCash" Style="{StaticResource NavyButton}" Margin="0,0,6,4"/>
-                            <Button Content="انتقال بانک به بانک" Click="OnQuickTransferBankToBank" Style="{StaticResource NavyButton}" Margin="0,0,6,4"/>
-                            <Button Content="شارژ صندوقدار" Click="OnQuickTransferCashierCharge" Style="{StaticResource NavyButton}" Margin="0,0,10,4"/>
-                            <Button Content="ویرایش" Click="OnEditPaymentVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="مشاهده جزئیات" Click="OnViewPaymentVoucherDetails" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="چاپ / پیش‌نمایش" Click="OnPrintPaymentVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
-                            <Button Content="ابطال" Click="OnCancelPaymentVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"/>
-                            <Button Content="گزارش‌ها (۱۱ گزارش)" Click="OnOpenTreasuryReportsFromPayment" Style="{StaticResource SecondaryButton}" Margin="0,0,0,4"/>
+                            <Button Content="+ رسید پرداخت جدید" Click="OnNewPaymentVoucher" Margin="0,0,6,2"/>
+                            <Button Content="انتقال صندوق به بانک" Click="OnQuickTransferCashToBank" Style="{StaticResource NavyButton}" Margin="0,0,5,2"/>
+                            <Button Content="انتقال بانک به صندوق" Click="OnQuickTransferBankToCash" Style="{StaticResource NavyButton}" Margin="0,0,5,2"/>
+                            <Button Content="انتقال بانک به بانک" Click="OnQuickTransferBankToBank" Style="{StaticResource NavyButton}" Margin="0,0,5,2"/>
+                            <Button Content="شارژ صندوقدار" Click="OnQuickTransferCashierCharge" Style="{StaticResource NavyButton}" Margin="0,0,8,2"/>
+                            <Button Content="ویرایش" Click="OnEditPaymentVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,5,2"/>
+                            <Button Content="مشاهده جزئیات" Click="OnViewPaymentVoucherDetails" Style="{StaticResource SecondaryButton}" Margin="0,0,5,2"/>
+                            <Button Content="چاپ / پیش‌نمایش" Click="OnPrintPaymentVoucher" Style="{StaticResource SecondaryButton}" Margin="0,0,5,2"/>
+                            <Button Content="ابطال" Click="OnCancelPaymentVoucher" Style="{StaticResource DangerButton}" Margin="0,0,6,2"/>
+                            <Button Content="گزارش‌ها (۱۱ گزارش)" Click="OnOpenTreasuryReportsFromPayment" Style="{StaticResource SecondaryButton}" Margin="0,0,0,2"/>
                         </WrapPanel>
                     </Border>
 
                     <!-- Filter Bar -->
-                    <Border Grid.Row="2" Style="{StaticResource FilterCard}">
+                    <Border Grid.Row="1" Style="{StaticResource FilterCard}">
                         <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="جست‌وجو:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <TextBox x:Name="PaySearchBox" Width="155" MinHeight="36" Margin="0,0,10,4" ToolTip="شماره پرداخت، طرف حساب یا پیگیری"/>
-                            <TextBlock Text="از تاریخ:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <TextBox x:Name="PayFromDateBox" Width="92" MinHeight="36" Margin="0,0,10,4" ToolTip="مثال: 1405/01/01"/>
-                            <TextBlock Text="تا تاریخ:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <TextBox x:Name="PayToDateBox" Width="92" MinHeight="36" Margin="0,0,10,4" ToolTip="مثال: 1405/12/29"/>
-                            <TextBlock Text="نوع پرداخت:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="PayOpTypeFilter" Width="145" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,4"/>
-                            <TextBlock Text="روش:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="PayMethodFilter" Width="115" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,4"/>
-                            <TextBlock Text="حساب:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="PayAccountFilter" Width="140" MinHeight="36" DisplayMemberPath="Label" Margin="0,0,10,4"/>
-                            <TextBlock Text="وضعیت:" Style="{StaticResource FilterLabel}" Margin="0,0,5,4"/>
-                            <ComboBox x:Name="PayStatusFilter" Width="105" MinHeight="36" Margin="0,0,10,4">
+                            <TextBlock Text="جست‌وجو:" Style="{StaticResource FilterLabel}"/>
+                            <TextBox x:Name="PaySearchBox" Width="150" MinHeight="30" Margin="0,0,8,0" ToolTip="شماره پرداخت، طرف حساب یا پیگیری"/>
+                            <TextBlock Text="از:" Style="{StaticResource FilterLabel}"/>
+                            <TextBox x:Name="PayFromDateBox" Width="88" MinHeight="30" Margin="0,0,8,0" ToolTip="مثال: 1405/01/01"/>
+                            <TextBlock Text="تا:" Style="{StaticResource FilterLabel}"/>
+                            <TextBox x:Name="PayToDateBox" Width="88" MinHeight="30" Margin="0,0,8,0" ToolTip="مثال: 1405/12/29"/>
+                            <TextBlock Text="نوع پرداخت:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="PayOpTypeFilter" Width="140" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"/>
+                            <TextBlock Text="روش:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="PayMethodFilter" Width="110" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"/>
+                            <TextBlock Text="حساب:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="PayAccountFilter" Width="135" MinHeight="30" DisplayMemberPath="Label" Margin="0,0,8,0"/>
+                            <TextBlock Text="وضعیت:" Style="{StaticResource FilterLabel}"/>
+                            <ComboBox x:Name="PayStatusFilter" Width="100" MinHeight="30" Margin="0,0,8,0">
                                 <ComboBoxItem Content="همه" IsSelected="True"/>
                                 <ComboBoxItem Content="تأییدشده"/>
                                 <ComboBoxItem Content="ابطال‌شده"/>
                             </ComboBox>
-                            <Button Content="اعمال فیلتر" Click="OnApplyPaymentVoucherFilters" MinHeight="36" Padding="10,2" Margin="0,0,6,4"/>
-                            <Button Content="پاک کردن" Click="OnClearPaymentVoucherFilters" Style="{StaticResource SecondaryButton}" MinHeight="36" Padding="10,2" Margin="0,0,0,4"/>
+                            <Button Content="اعمال فیلتر" Click="OnApplyPaymentVoucherFilters" MinHeight="30" Padding="9,0" Margin="0,0,5,0"/>
+                            <Button Content="پاک کردن" Click="OnClearPaymentVoucherFilters" Style="{StaticResource SecondaryButton}" MinHeight="30" Padding="9,0"/>
                         </WrapPanel>
                     </Border>
 
                     <!-- Payment Vouchers Grid -->
-                    <DataGrid x:Name="PaymentVouchersGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True"
+                    <DataGrid x:Name="PaymentVouchersGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
                               MouseDoubleClick="OnPaymentVouchersGridDoubleClick">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="شماره" Binding="{Binding NumberText}" Width="70"/>
@@ -2105,6 +2292,44 @@
                             <DataGridTextColumn Header="شرح" Binding="{Binding Description}" Width="*" MinWidth="110"/>
                         </DataGrid.Columns>
                     </DataGrid>
+
+                    <!-- Pinned Bottom KPI Strip -->
+                    <Border Grid.Row="3" Style="{StaticResource BottomStripContainer}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="4">
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="تعداد کل پرداخت‌ها" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayKpiCount" Text="۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="خالص تأییدشده" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayKpiTotalConfirmed" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="تخفیف دریافتی" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayKpiDiscount" Text="۰ ریال" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource BottomKpiTile}" BorderBrush="{StaticResource InfoBrush}" BorderThickness="1,2,1,1">
+                                    <StackPanel>
+                                        <TextBlock Text="انتقال‌ها / ابطال‌شده" Style="{StaticResource CardLabel}"/>
+                                        <TextBlock x:Name="PayKpiTransferCancelled" Text="۰ / ۰" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InfoBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Button Grid.Column="1" Content="+ رسید پرداخت جدید" Click="OnNewPaymentVoucher"
+                                    Style="{StaticResource BottomPrimaryCta}" MinWidth="165" Margin="4,0,0,0"/>
+                        </Grid>
+                    </Border>
                 </Grid>
 
                 <!-- 14. Expense Sheet (صورت هزینه) -->
@@ -2646,27 +2871,33 @@
                 </ScrollViewer>
             </Grid>
 
-            <!-- Pinned Footer Bar (36px height, White, 1px Border Top) -->
-            <Border Grid.Row="3"
-                    Background="{StaticResource FooterBackgroundBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="0,1,0,0"
-                    Padding="20,0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0"
-                               Text="نوین حسابداری  •  برند رسمی NovinBin"
-                               Style="{StaticResource Caption}"
-                               VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1"
-                               Text="نسخه 1.0.0  •  پایگاه داده محلی SQLite"
-                               Style="{StaticResource Caption}"
-                               VerticalAlignment="Center"/>
-                </Grid>
-            </Border>
-        </Grid>
+        <!-- Compact Status Footer Bar (24px) -->
+        <Border Grid.Row="4"
+                Background="{StaticResource FooterBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           x:Name="FiscalYearLabel"
+                           Text="سال مالی: —"
+                           Style="{StaticResource Caption}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="نوین حسابداری • برند رسمی NovinBin"
+                           Style="{StaticResource Caption}"
+                           Margin="14,0"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2"
+                           Text="نسخه 1.0.0 • پایگاه داده محلی SQLite"
+                           Style="{StaticResource Caption}"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

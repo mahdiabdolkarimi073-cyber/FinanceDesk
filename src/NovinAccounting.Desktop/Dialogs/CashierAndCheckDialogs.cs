@@ -69,7 +69,7 @@ public sealed class CashierProfileDialog : Window
         sp.Children.Add(_activeBox);
 
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
-        var saveBtn = new Button { Content = "ذخیره صندوق‌دار", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White };
+        var saveBtn = new Button { Content = "ذخیره صندوق‌دار", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 6, 14, 6), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();
@@ -159,7 +159,7 @@ public sealed class CashierTransferDialog : Window
         sp.Children.Add(Field("توضیحات:", _descBox));
 
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
-        var saveBtn = new Button { Content = "ثبت انتقال دوطرفه", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White };
+        var saveBtn = new Button { Content = "ثبت انتقال دوطرفه", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 6, 14, 6), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();
@@ -267,7 +267,7 @@ public sealed class CashierCloseDialog : Window
         sp.Children.Add(Field("صندوق مرکزی مقصد تحویل:", _centralBox));
 
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
-        var saveBtn = new Button { Content = "تأیید و بستن حساب", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
+        var saveBtn = new Button { Content = "تأیید و بستن حساب", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 7, 14, 7), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();
@@ -291,7 +291,7 @@ public sealed class CashierCloseDialog : Window
                 $"اول دوره: {PersianNumberHelper.FormatMoneyRial(_preview.OpeningCash)} | دریافتی دوره: {PersianNumberHelper.FormatMoneyRial(_preview.PeriodReceipts)} | پرداختی دوره: {PersianNumberHelper.FormatMoneyRial(_preview.PeriodPayments)}\n" +
                 $"موجودی مورد انتظار سیستم: {PersianNumberHelper.FormatMoneyRial(_preview.ExpectedCash)}" +
                 (_preview.HasOverlapWarning ? $"\nهشدار: {_preview.OverlapMessage}" : "");
-            _previewText.Foreground = _preview.HasOverlapWarning ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : BankUiUtil.TryBrush("PrimaryNavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A));
+            _previewText.Foreground = _preview.HasOverlapWarning ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : BankUiUtil.TryBrush("PrimaryNavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F));
             UpdateDiff();
         }
         catch (Exception ex) { _previewText.Text = ex.Message; _previewText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)); }
@@ -503,7 +503,7 @@ public sealed class OpeningCheckDialog : Window
         sp.Children.Add(Field("توضیحات:", _descBox));
 
         var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
-        var saveBtn = new Button { Content = "ثبت چک استقرار", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
+        var saveBtn = new Button { Content = "ثبت چک استقرار", Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 8, 0), Background = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x17, 0x6F, 0x9F)), Foreground = Brushes.White, FontWeight = FontWeights.Bold };
         saveBtn.Click += OnSave;
         var cancelBtn = new Button { Content = "انصراف", Padding = new Thickness(14, 7, 14, 7), Style = BankUiUtil.TryStyle("SecondaryButton") };
         cancelBtn.Click += (_, _) => Close();

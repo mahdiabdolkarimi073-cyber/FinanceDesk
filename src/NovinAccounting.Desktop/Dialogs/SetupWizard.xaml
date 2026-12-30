@@ -18,14 +18,14 @@
         <Border Grid.Row="0" Style="{StaticResource DialogHeaderBar}"
                 BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="0,0,0,3">
             <StackPanel Orientation="Horizontal">
-                <Border Background="{StaticResource ContentBackgroundBrush}" CornerRadius="8" Padding="5" Margin="0,0,12,0" Width="44" Height="44">
+                <Border Background="{StaticResource ContentBackgroundBrush}" CornerRadius="4" Padding="4" Margin="0,0,10,0" Width="36" Height="36">
                     <Image Source="pack://application:,,,/Assets/Images/novinbin-logo.png"
                            Stretch="Uniform"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="راه‌اندازی اولیه شرکت" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextOnDarkBrush}"/>
-                    <TextBlock Text="نوین حسابداری • NovinBin" FontSize="11.5" Foreground="{StaticResource SidebarMutedBrush}" Margin="0,2,0,0"/>
+                    <TextBlock Text="راه‌اندازی اولیه شرکت" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextOnDarkBrush}"/>
+                    <TextBlock Text="نوین حسابداری • NovinBin" FontSize="11" Foreground="{StaticResource SidebarMutedBrush}" Margin="0,1,0,0"/>
                 </StackPanel>
             </StackPanel>
         </Border>
