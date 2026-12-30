@@ -1230,7 +1230,7 @@ public class FiscalYearManagementService
         using var db = new NovinDbContext(_dbPath);
         var customers = db.Customers.ToDictionary(c => c.Id, c => c.Name);
         var suppliers = db.Suppliers.ToDictionary(s => s.Id, s => s.Name);
-        var parties = db.Parties.ToDictionary(p => p.Id, p => p.Name);
+        var parties = db.Parties.AsNoTracking().ToList().ToDictionary(p => p.Id, ResolvePartyDisplayName);
 
         var query = db.DocumentLines
             .Include(l => l.Document)
@@ -1279,7 +1279,7 @@ public class FiscalYearManagementService
         using var db = new NovinDbContext(_dbPath);
         var customers = db.Customers.ToDictionary(c => c.Id, c => c.Name);
         var suppliers = db.Suppliers.ToDictionary(s => s.Id, s => s.Name);
-        var parties = db.Parties.ToDictionary(p => p.Id, p => p.Name);
+        var parties = db.Parties.AsNoTracking().ToList().ToDictionary(p => p.Id, ResolvePartyDisplayName);
 
         var query = db.DocumentLines
             .Include(l => l.Document)
@@ -1417,7 +1417,7 @@ public class FiscalYearManagementService
                 r.ReceiptNumber,
                 r.Date,
                 r.TreasuryAccount?.Name ?? "—",
-                r.Party?.Name ?? r.Customer?.Name ?? r.Supplier?.Name ?? "—",
+                TryResolvePartyDisplayName(r.Party) ?? r.Customer?.Name ?? r.Supplier?.Name ?? "—",
                 PaymentTypeLabel(r.Type),
                 r.Amount,
                 r.Description));
@@ -1434,7 +1434,7 @@ public class FiscalYearManagementService
                 p.PaymentNumber,
                 p.Date,
                 p.TreasuryAccount?.Name ?? "—",
-                p.Party?.Name ?? p.Supplier?.Name ?? p.Customer?.Name ?? "—",
+                TryResolvePartyDisplayName(p.Party) ?? p.Supplier?.Name ?? p.Customer?.Name ?? "—",
                 PaymentTypeLabel(p.Type),
                 p.Amount,
                 p.Description));
@@ -1623,6 +1623,23 @@ public class FiscalYearManagementService
 
     private static string NormalizeUser(string? username) =>
         string.IsNullOrWhiteSpace(username) ? "system" : username.Trim();
+
+    private static string? TryResolvePartyDisplayName(Party? party)
+    {
+        if (party is null) return null;
+        if (!string.IsNullOrWhiteSpace(party.DisplayName))
+            return party.DisplayName.Trim();
+
+        var computed = PartyService.ComputeDisplayName(party.Type, party.FirstName, party.LastName, party.CompanyName);
+        return string.IsNullOrWhiteSpace(computed) ? null : computed;
+    }
+
+    private static string ResolvePartyDisplayName(Party party)
+    {
+        var resolved = TryResolvePartyDisplayName(party);
+        if (!string.IsNullOrWhiteSpace(resolved)) return resolved;
+        return !string.IsNullOrWhiteSpace(party.Code) ? party.Code.Trim() : $"طرف‌حساب #{party.Id}";
+    }
 
     private static string FormatJalali(DateTime dt)
     {
