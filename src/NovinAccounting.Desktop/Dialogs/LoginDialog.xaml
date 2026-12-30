@@ -8,7 +8,7 @@
         ResizeMode="NoResize"
         FlowDirection="RightToLeft"
         FontFamily="{StaticResource AppFontFamily}"
-        Background="{StaticResource SurfaceBrush}">
+        Background="{StaticResource MainBackgroundBrush}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -16,33 +16,36 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Clean White Brand Header featuring Official NovinBin Logo -->
-        <Border Grid.Row="0" Background="{StaticResource WhiteBrush}" Padding="24,22,24,18">
+        <!-- Clean White Brand Header -->
+        <Border Grid.Row="0" Background="{StaticResource ContentBackgroundBrush}" Padding="28,28,28,22">
             <StackPanel HorizontalAlignment="Center">
                 <Image Source="pack://application:,,,/Assets/Images/novinbin-logo.png"
-                       Height="104" Stretch="Uniform"
+                       Height="92" Stretch="Uniform"
                        RenderOptions.BitmapScalingMode="HighQuality"
                        HorizontalAlignment="Center"/>
-                <TextBlock Text="نوین حسابداری" FontSize="20" FontWeight="Bold" Foreground="{StaticResource NavyBrush}"
-                           HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                <TextBlock Text="NovinBin • سیستم جامع حسابداری و مالی" FontSize="11.5"
-                           Foreground="{StaticResource TextLightBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                <TextBlock Text="نوین حسابداری" FontSize="22" FontWeight="Bold"
+                           Foreground="{StaticResource PrimaryNavyBrush}"
+                           HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                <TextBlock Text="NovinBin • سیستم جامع حسابداری و مالی" FontSize="12"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
             </StackPanel>
         </Border>
 
-        <!-- Brand Blue + Orange Accent Line -->
+        <!-- Primary Navy + Accent Teal Line -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="{StaticResource BrandBlueBrush}"/>
-            <Border Grid.Column="1" Background="{StaticResource BrandOrangeBrush}"/>
+            <Border Grid.Column="0" Background="{StaticResource PrimaryNavyBrush}"/>
+            <Border Grid.Column="1" Background="{StaticResource AccentTealBrush}"/>
         </Grid>
 
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" Padding="26,18,26,22">
+        <!-- Login Card Body -->
+        <Border Grid.Row="2" Background="{StaticResource MainBackgroundBrush}" Padding="28,24,28,28">
             <StackPanel>
-                <TextBlock Text="ورود به حساب کاربری" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                <TextBlock Text="ورود به حساب کاربری" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
                 <TextBlock Text="نام کاربری و رمز عبور خود را وارد کنید." Style="{StaticResource Muted}" Margin="0,0,0,8"/>
 
                 <TextBlock Text="نام کاربری" Style="{StaticResource FormLabel}"/>
@@ -51,13 +54,14 @@
                 <TextBlock Text="رمز عبور" Style="{StaticResource FormLabel}"/>
                 <PasswordBox x:Name="PasswordBox"/>
 
-                <Border x:Name="ErrorBanner" Visibility="Collapsed" Background="#FEE2E2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,12,0,0">
-                    <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerDarkBrush}" FontSize="12" TextWrapping="Wrap"/>
+                <Border x:Name="ErrorBanner" Visibility="Collapsed"
+                        Style="{StaticResource BadgeError}" CornerRadius="8" Padding="12,9" Margin="0,16,0,0">
+                    <TextBlock x:Name="ErrorText" Foreground="{StaticResource ErrorDarkBrush}" FontSize="12" TextWrapping="Wrap"/>
                 </Border>
 
-                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                    <Button x:Name="LoginButton" Content="ورود به نرم‌افزار" Click="OnLogin" IsDefault="True" MinWidth="135" Margin="0,0,8,0"/>
-                    <Button Content="خروج" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="90"/>
+                <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                    <Button x:Name="LoginButton" Content="ورود به نرم‌افزار" Click="OnLogin" IsDefault="True" MinWidth="150" Margin="0,0,10,0"/>
+                    <Button Content="خروج" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="96"/>
                 </StackPanel>
             </StackPanel>
         </Border>

@@ -115,7 +115,7 @@ public sealed class BankManageDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var root = new Grid { Margin = new Thickness(14) };
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -916,7 +916,7 @@ public sealed class BankAccountDetailsDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var root = new Grid { Margin = new Thickness(14) };
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -939,13 +939,13 @@ public sealed class BankAccountDetailsDialog : Window
         specsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var sp1 = new StackPanel();
         sp1.Children.Add(new TextBlock { Text = $"{_summary.Bank?.Name ?? acc.BankName ?? "—"} — {acc.Name}", FontSize = 14.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Colors.Navy) });
-        sp1.Children.Add(new TextBlock { Text = $"صاحب حساب: {acc.AccountHolderName ?? "—"}  |  شعبه: {acc.BranchName ?? "—"}", FontSize = 11.5, Foreground = Brushes.DimGray, Margin = new Thickness(0, 3, 0, 0) });
+        sp1.Children.Add(new TextBlock { Text = $"صاحب حساب: {acc.AccountHolderName ?? "—"}  |  شعبه: {acc.BranchName ?? "—"}", FontSize = 11.5, Foreground = BankUiUtil.TryBrush("TextSecondaryBrush", Color.FromRgb(0x64, 0x74, 0x8B)), Margin = new Thickness(0, 3, 0, 0) });
         var sp2 = new StackPanel();
         sp2.Children.Add(new TextBlock { Text = $"شماره حساب: {acc.AccountNumber ?? "—"}", FontSize = 11.8 });
         sp2.Children.Add(new TextBlock { Text = $"شماره کارت: {BankHelper.FormatCardNumber(acc.CardNumber)}", FontSize = 11.8, Margin = new Thickness(0, 3, 0, 0) });
         var sp3 = new StackPanel();
         sp3.Children.Add(new TextBlock { Text = $"شبا: {acc.Iban ?? "—"}", FontSize = 11.5 });
-        sp3.Children.Add(new TextBlock { Text = $"کد معین دفتر: {acc.LedgerAccount.Code}  |  وضعیت: {(acc.IsActive ? "فعال" : "غیرفعال")}", FontSize = 11.5, Foreground = acc.IsActive ? Brushes.SeaGreen : Brushes.Crimson, Margin = new Thickness(0, 3, 0, 0) });
+        sp3.Children.Add(new TextBlock { Text = $"کد معین دفتر: {acc.LedgerAccount.Code}  |  وضعیت: {(acc.IsActive ? "فعال" : "غیرفعال")}", FontSize = 11.5, Foreground = acc.IsActive ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), Margin = new Thickness(0, 3, 0, 0) });
         Grid.SetColumn(sp2, 1); Grid.SetColumn(sp3, 2);
         specsGrid.Children.Add(sp1); specsGrid.Children.Add(sp2); specsGrid.Children.Add(sp3);
         specsBorder.Child = specsGrid;
@@ -954,10 +954,10 @@ public sealed class BankAccountDetailsDialog : Window
         // KPI Row
         var kpis = new UniformGrid { Columns = 5, Margin = new Thickness(0, 0, 0, 10) };
         kpis.Children.Add(BuildKpi("موجودی اول دوره (سند)", _kpiOpening, Color.FromRgb(0x47, 0x55, 0x69)));
-        kpis.Children.Add(BuildKpi("گردش بدهکار (واریزی)", _kpiDebit, Color.FromRgb(0x05, 0x96, 0x69)));
-        kpis.Children.Add(BuildKpi("گردش بستانکار (برداشتی)", _kpiCredit, Color.FromRgb(0xDC, 0x26, 0x26)));
-        kpis.Children.Add(BuildKpi("موجودی فعلی (دفتر)", _kpiCurrent, Color.FromRgb(0x1D, 0x4E, 0xD8)));
-        kpis.Children.Add(BuildKpi("موجودی قابل برداشت", _kpiAvailable, Color.FromRgb(0xF5, 0x99, 0x22)));
+        kpis.Children.Add(BuildKpi("گردش بدهکار (واریزی)", _kpiDebit, Color.FromRgb(0x15, 0x80, 0x3D)));
+        kpis.Children.Add(BuildKpi("گردش بستانکار (برداشتی)", _kpiCredit, Color.FromRgb(0xB9, 0x1C, 0x1C)));
+        kpis.Children.Add(BuildKpi("موجودی فعلی (دفتر)", _kpiCurrent, Color.FromRgb(0x03, 0x69, 0xA1)));
+        kpis.Children.Add(BuildKpi("موجودی قابل برداشت", _kpiAvailable, Color.FromRgb(0xB4, 0x53, 0x09)));
         Grid.SetRow(kpis, 1);
         root.Children.Add(kpis);
 
@@ -1053,7 +1053,7 @@ public sealed class BankAccountDetailsDialog : Window
             {
                 Children =
                 {
-                    new TextBlock { Text = label, FontSize = 10.8, Foreground = Brushes.SlateGray },
+                    new TextBlock { Text = label, FontSize = 10.8, Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)) },
                     valueTb,
                 },
             },
@@ -1198,7 +1198,7 @@ public sealed class BankReconciliationDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         BankUiUtil.AttachMoneyFormatter(_stmtAmountBox);
         var accounts = _bankService.GetBankAccounts(includeInactive: true);
@@ -1515,7 +1515,7 @@ public sealed class BankReportsDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var reportItems = new[]
         {

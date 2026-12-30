@@ -3,11 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="سند حسابداری جدید"
         Icon="pack://application:,,,/Assets/Images/novinbin.ico"
-        Width="740" SizeToContent="Height" MaxHeight="680"
-        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Width="820" SizeToContent="Height" MaxHeight="720" MinWidth="740"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
         FlowDirection="RightToLeft"
         FontFamily="{StaticResource AppFontFamily}"
-        Background="{StaticResource SurfaceBrush}">
+        Background="{StaticResource MainBackgroundBrush}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -15,12 +15,12 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource NavyBrush}" Padding="20,14">
-            <TextBlock Text="ثبت سند حسابداری جدید" FontSize="15" FontWeight="SemiBold" Foreground="White"/>
+        <Border Grid.Row="0" Style="{StaticResource DialogHeaderBar}">
+            <TextBlock Text="ثبت سند حسابداری جدید" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextOnDarkBrush}"/>
         </Border>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="480" Background="{StaticResource WhiteBrush}">
-            <StackPanel Margin="20,14,20,18">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="520" Background="{StaticResource ContentBackgroundBrush}">
+            <StackPanel Margin="24,20,24,24">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -28,75 +28,84 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="تاریخ (شمسی)" Grid.Column="0" Style="{StaticResource FormLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="تاریخ (شمسی)" Grid.Column="0" Style="{StaticResource FilterLabel}" Margin="0,0,10,0"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <TextBox x:Name="JYearBox" Width="62" Text="1405"/>
-                        <TextBlock Text="/" VerticalAlignment="Center" Foreground="{StaticResource TextLightBrush}" Margin="4,0"/>
-                        <TextBox x:Name="JMonthBox" Width="42" Text="1"/>
-                        <TextBlock Text="/" VerticalAlignment="Center" Foreground="{StaticResource TextLightBrush}" Margin="4,0"/>
-                        <TextBox x:Name="JDayBox" Width="42" Text="1"/>
+                        <TextBox x:Name="JYearBox" Width="68" Text="1405" TextAlignment="Center" Padding="6,0"/>
+                        <TextBlock Text="/" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="5,0"/>
+                        <TextBox x:Name="JMonthBox" Width="46" Text="1" TextAlignment="Center" Padding="4,0"/>
+                        <TextBlock Text="/" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="5,0"/>
+                        <TextBox x:Name="JDayBox" Width="46" Text="1" TextAlignment="Center" Padding="4,0"/>
                     </StackPanel>
-                    <TextBlock Text="شرح سند" Grid.Column="2" Style="{StaticResource FormLabel}" VerticalAlignment="Center" Margin="18,0,8,0"/>
+                    <TextBlock Text="شرح سند" Grid.Column="2" Style="{StaticResource FilterLabel}" Margin="20,0,10,0"/>
                     <TextBox x:Name="DescriptionBox" Grid.Column="3"/>
                 </Grid>
 
-                <Grid Margin="0,16,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="88"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="125"/>
-                        <ColumnDefinition Width="125"/>
-                        <ColumnDefinition Width="40"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="کد حساب" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextLightBrush}"/>
-                    <TextBlock Grid.Column="1" Text="نام حساب" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextLightBrush}" Margin="6,0"/>
-                    <TextBlock Grid.Column="2" Text="بدهکار (ریال)" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextLightBrush}" Margin="6,0"/>
-                    <TextBlock Grid.Column="3" Text="بستانکار (ریال)" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextLightBrush}" Margin="6,0"/>
-                </Grid>
+                <!-- Clean Accounting Lines Table Header -->
+                <Border Background="{StaticResource TableHeaderBgBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="8,8,0,0" Padding="10,11" Margin="0,20,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="92"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="46"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="کد حساب" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TableHeaderFgBrush}"/>
+                        <TextBlock Grid.Column="1" Text="نام حساب" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TableHeaderFgBrush}" Margin="8,0"/>
+                        <TextBlock Grid.Column="2" Text="بدهکار (ریال)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TableHeaderFgBrush}" Margin="8,0"/>
+                        <TextBlock Grid.Column="3" Text="بستانکار (ریال)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TableHeaderFgBrush}" Margin="8,0"/>
+                    </Grid>
+                </Border>
 
-                <ItemsControl x:Name="LinesControl">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="88"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="125"/>
-                                    <ColumnDefinition Width="125"/>
-                                    <ColumnDefinition Width="40"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Text="{Binding SelectedAccount.Code, Mode=OneWay}" IsReadOnly="True" FontSize="12"/>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Accounts}" DisplayMemberPath="Name"
-                                          SelectedItem="{Binding SelectedAccount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="6,0"/>
-                                <TextBox Grid.Column="2" Text="{Binding Debit, UpdateSourceTrigger=PropertyChanged}" Margin="6,0,0,0"/>
-                                <TextBox Grid.Column="3" Text="{Binding Credit, UpdateSourceTrigger=PropertyChanged}" Margin="6,0,0,0"/>
-                                <Button Grid.Column="4" Content="×" Click="OnRemoveLine" Style="{StaticResource SecondaryButton}" Padding="0" Margin="6,0,0,0"/>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,1,1" CornerRadius="0,0,8,8" Padding="10,6">
+                    <ItemsControl x:Name="LinesControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="46"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding SelectedAccount.Code, Mode=OneWay}" IsReadOnly="True" FontSize="12" TextAlignment="Center" Padding="6,0"/>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Accounts}" DisplayMemberPath="Name"
+                                              SelectedItem="{Binding SelectedAccount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="8,0"/>
+                                    <TextBox Grid.Column="2" Text="{Binding Debit, UpdateSourceTrigger=PropertyChanged}" Margin="8,0,0,0" TextAlignment="Left"/>
+                                    <TextBox Grid.Column="3" Text="{Binding Credit, UpdateSourceTrigger=PropertyChanged}" Margin="8,0,0,0" TextAlignment="Left"/>
+                                    <Button Grid.Column="4" Content="×" Click="OnRemoveLine" Style="{StaticResource DangerButton}"
+                                            MinHeight="40" Height="40" Width="38" Padding="0" FontSize="15" Margin="8,0,0,0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
 
-                <Button Content="+ افزودن ردیف" Click="OnAddLine" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                <Button Content="+ افزودن ردیف" Click="OnAddLine" Style="{StaticResource SecondaryButton}"
+                        HorizontalAlignment="Left" Margin="0,12,0,0" MinHeight="38"/>
 
-                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,14,0,0">
+                <Border Background="{StaticResource PrimaryLightBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,16,0,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="TotalDebitLabel" Text="جمع بدهکار: ۰ ریال" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}"/>
-                        <TextBlock x:Name="TotalCreditLabel" Grid.Column="1" Text="جمع بستانکار: ۰ ریال" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}"/>
+                        <TextBlock x:Name="TotalDebitLabel" Text="جمع بدهکار: ۰ ریال" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}"/>
+                        <TextBlock x:Name="TotalCreditLabel" Grid.Column="1" Text="جمع بستانکار: ۰ ریال" FontWeight="Bold" Foreground="{StaticResource PrimaryNavyBrush}"/>
                         <TextBlock x:Name="BalanceStatusLabel" Grid.Column="2" Text="نامتوازن" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
                     </Grid>
                 </Border>
             </StackPanel>
         </ScrollViewer>
 
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+        <Border Grid.Row="2" Style="{StaticResource DialogFooterBar}">
             <StackPanel Orientation="Horizontal">
-                <Button Content="ثبت سند" Click="OnSave" IsDefault="True" MinWidth="110" Margin="0,0,8,0"/>
-                <Button Content="انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="90"/>
+                <Button Content="ثبت سند" Click="OnSave" IsDefault="True" MinWidth="120" Margin="0,0,10,0"/>
+                <Button Content="انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="96"/>
             </StackPanel>
         </Border>
     </Grid>

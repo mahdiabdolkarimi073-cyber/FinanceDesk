@@ -223,9 +223,9 @@ public partial class SalesProformaDialog : Window
             StatusBadgeText.Text = ProformaHelper.StatusLabel(effStatus);
             StatusBadge.Background = effStatus switch
             {
-                ProformaStatus.Converted => Brushes.SeaGreen,
-                ProformaStatus.Cancelled => Brushes.Crimson,
-                ProformaStatus.Expired => Brushes.DarkOrange,
+                ProformaStatus.Converted => new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)),
+                ProformaStatus.Cancelled => new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)),
+                ProformaStatus.Expired => new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
                 _ => (Brush)FindResource("BrandBlueBrush"),
             };
             PrintButton.Visibility = Visibility.Visible;

@@ -3,54 +3,80 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="راه‌اندازی اولیه | NovinBin"
         Icon="pack://application:,,,/Assets/Images/novinbin.ico"
-        Width="460" SizeToContent="Height" MaxHeight="660"
-        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Width="520" SizeToContent="Height" MaxHeight="700"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize" MinWidth="460"
         FlowDirection="RightToLeft"
         FontFamily="{StaticResource AppFontFamily}"
-        Background="{StaticResource SurfaceBrush}">
+        Background="{StaticResource MainBackgroundBrush}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="{StaticResource NavyBrush}" Padding="20,14" BorderBrush="{StaticResource BrandOrangeBrush}" BorderThickness="0,0,0,3">
+
+        <Border Grid.Row="0" Style="{StaticResource DialogHeaderBar}"
+                BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="0,0,0,3">
             <StackPanel Orientation="Horizontal">
-                <Border Background="{StaticResource WhiteBrush}" CornerRadius="8" Padding="6,4" Margin="0,0,12,0">
+                <Border Background="{StaticResource ContentBackgroundBrush}" CornerRadius="8" Padding="5" Margin="0,0,12,0" Width="44" Height="44">
                     <Image Source="pack://application:,,,/Assets/Images/novinbin-logo.png"
-                           Height="36" Stretch="Uniform"
+                           Stretch="Uniform"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="راه‌اندازی اولیه شرکت" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="راه‌اندازی اولیه شرکت" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextOnDarkBrush}"/>
                     <TextBlock Text="نوین حسابداری • NovinBin" FontSize="11.5" Foreground="{StaticResource SidebarMutedBrush}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
         </Border>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="480" Background="{StaticResource WhiteBrush}">
-            <StackPanel Margin="20,10,20,18">
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="520" Background="{StaticResource ContentBackgroundBrush}">
+            <StackPanel Margin="24,12,24,24">
                 <TextBlock Text="نام شرکت" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="CompanyNameBox"/>
-                <TextBlock Text="کد اقتصادی" Style="{StaticResource FormLabel}"/>
-                <TextBox x:Name="EconomicCodeBox"/>
-                <TextBlock Text="شناسه ملی" Style="{StaticResource FormLabel}"/>
-                <TextBox x:Name="NationalIdBox"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="کد اقتصادی" Style="{StaticResource FormLabel}"/>
+                        <TextBox x:Name="EconomicCodeBox"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="شناسه ملی" Style="{StaticResource FormLabel}"/>
+                        <TextBox x:Name="NationalIdBox"/>
+                    </StackPanel>
+                </Grid>
                 <TextBlock Text="تلفن" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="PhoneBox"/>
                 <TextBlock Text="آدرس" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="AddressBox"/>
-                <TextBlock Text="سرمایه اولیه (ریال)" Style="{StaticResource FormLabel}"/>
-                <TextBox x:Name="CapitalBox" Text="0"/>
-                <TextBlock Text="سال مالی (شمسی، مثال: 1405)" Style="{StaticResource FormLabel}"/>
-                <TextBox x:Name="JYearBox" Text="1405"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="سرمایه اولیه (ریال)" Style="{StaticResource FormLabel}"/>
+                        <TextBox x:Name="CapitalBox" Text="0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="سال مالی (شمسی، مثال: 1405)" Style="{StaticResource FormLabel}"/>
+                        <TextBox x:Name="JYearBox" Text="1405"/>
+                    </StackPanel>
+                </Grid>
                 <TextBlock Text="موجودی اولیه صندوق (ریال)" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="OpeningCashBox" Text="0"/>
             </StackPanel>
         </ScrollViewer>
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+
+        <Border Grid.Row="2" Style="{StaticResource DialogFooterBar}">
             <StackPanel Orientation="Horizontal">
-                <Button Content="ذخیره و شروع" Click="OnSave" IsDefault="True" MinWidth="120" Margin="0,0,8,0"/>
-                <Button Content="فعلاً انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="100"/>
+                <Button Content="ذخیره و شروع" Click="OnSave" IsDefault="True" MinWidth="130" Margin="0,0,10,0"/>
+                <Button Content="فعلاً انصراف" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="104"/>
             </StackPanel>
         </Border>
     </Grid>

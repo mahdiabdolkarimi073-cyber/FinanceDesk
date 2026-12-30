@@ -66,7 +66,7 @@ public static class VoucherPrintHelper
             Text = header,
             FontSize = 14,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
@@ -234,7 +234,7 @@ public static class VoucherPrintHelper
         FontSize = 11.5,
         FlowDirection = FlowDirection.RightToLeft,
         PagePadding = new Thickness(32),
-        Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x2A)),
+        Foreground = new SolidColorBrush(Color.FromRgb(0x18, 0x25, 0x38)),
     };
 
     private static Block BuildHeader(Company company, string title, int number, DateTime date, int? docNo, bool isCancelled, string? cancelReason)
@@ -287,7 +287,7 @@ public static class VoucherPrintHelper
             Text = title,
             FontSize = 16,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
             TextAlignment = TextAlignment.Center,
         });
         if (isCancelled)
@@ -297,7 +297,7 @@ public static class VoucherPrintHelper
                 Text = $"[ ابطال‌شده{(string.IsNullOrWhiteSpace(cancelReason) ? "" : $" — {cancelReason}")} ]",
                 FontSize = 11.5,
                 FontWeight = FontWeights.Bold,
-                Foreground = Brushes.Crimson,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)),
                 TextAlignment = TextAlignment.Center,
                 Margin = new Thickness(0, 4, 0, 0),
             });
@@ -320,7 +320,7 @@ public static class VoucherPrintHelper
         var border = new Border
         {
             Child = grid,
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
             BorderThickness = new Thickness(0, 0, 0, 2),
             Padding = new Thickness(0, 0, 0, 8),
             Margin = new Thickness(0, 0, 0, 12),
@@ -332,7 +332,7 @@ public static class VoucherPrintHelper
     {
         FontSize = 12,
         FontWeight = FontWeights.Bold,
-        Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+        Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
         Margin = new Thickness(0, 12, 0, 6),
     };
 
@@ -347,7 +347,7 @@ public static class VoucherPrintHelper
             var r = new TableRow();
             r.Cells.Add(new TableCell(new Paragraph(new Run(k)) { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0) })
             {
-                Background = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC)),
+                Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF6, 0xFA)),
                 Padding = new Thickness(8, 5, 8, 5),
                 BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
                 BorderThickness = new Thickness(0, 0, 1, 1),
@@ -371,7 +371,7 @@ public static class VoucherPrintHelper
             table.Columns.Add(new TableColumn { Width = i == 0 ? new GridLength(46) : i == 2 ? new GridLength(2, GridUnitType.Star) : new GridLength(1, GridUnitType.Star) });
 
         var rg = new TableRowGroup();
-        var hr = new TableRow { Background = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)) };
+        var hr = new TableRow { Background = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)) };
         foreach (var h in headers)
             hr.Cells.Add(new TableCell(new Paragraph(new Run(h)) { Foreground = Brushes.White, FontWeight = FontWeights.Bold, Margin = new Thickness(0), TextAlignment = TextAlignment.Center }) { Padding = new Thickness(6, 6, 6, 6) });
         rg.Rows.Add(hr);

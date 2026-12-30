@@ -103,7 +103,7 @@ public sealed class PaymentTypeDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var accounts = new AccountService(dbPath).GetAll(fiscalYearId).Where(a => !a.IsGroup && a.IsActive).OrderBy(a => a.Code).ToList();
         var parties = new PartyService(dbPath).GetParties(isActive: true).Select(r => r.Party).OrderBy(p => p.DisplayName).ToList();
@@ -249,7 +249,7 @@ public sealed class ReceiptVoucherDialog : Window
     private readonly TextBlock _chargeNotice = new()
     {
         Text = "حالت «شارژ صندوق»: انتخاب طرف حساب، چک، کارتخوان، فیش واریزی و تخصیص فاکتور غیرفعال است و فقط مبلغ نقدی برای صندوق ثبت می‌شود.",
-        Foreground = new SolidColorBrush(Color.FromRgb(0x92, 0x40, 0x0E)),
+        Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
         FontSize = 11.5,
         FontWeight = FontWeights.SemiBold,
         Visibility = Visibility.Collapsed,
@@ -294,7 +294,7 @@ public sealed class ReceiptVoucherDialog : Window
     private readonly DataGrid _allocGrid = new() { AutoGenerateColumns = false, RowHeight = 30, MinHeight = 100 };
     private readonly List<AllocationLineVm> _allocVms = new();
 
-    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E)) };
+    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
 
     private List<PaymentOperationType> _receiptTypes = new();
     private List<TreasuryAccount> _allAccounts = new();
@@ -325,7 +325,7 @@ public sealed class ReceiptVoucherDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         LoadLookups();
         BuildUi();
@@ -565,7 +565,7 @@ public sealed class ReceiptVoucherDialog : Window
         var chkPanel = new StackPanel { Margin = new Thickness(6) };
         var cr1 = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         cr1.Children.Add(Lbl("انتخاب چک موجود:")); cr1.Children.Add(M(_existingCheckBox));
-        cr1.Children.Add(new TextBlock { Text = "(یا ثبت چک جدید در زیر)", Foreground = Brushes.SlateGray, FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
+        cr1.Children.Add(new TextBlock { Text = "(یا ثبت چک جدید در زیر)", Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)), FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
         chkPanel.Children.Add(cr1);
 
         var cr2 = new WrapPanel();
@@ -751,7 +751,7 @@ public sealed class ReceiptVoucherDialog : Window
         }
         var bal = _voucherService.GetTreasuryBalance(_fiscalYearId, acc.Value.Id);
         _liveBalanceText.Text = $"موجودی فعلی: {PersianNumberHelper.FormatMoneyRial(bal)}";
-        _liveBalanceText.Foreground = bal >= 0m ? Brushes.SeaGreen : Brushes.Crimson;
+        _liveBalanceText.Foreground = bal >= 0m ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
     }
 
     private void PopulateExisting(int receiptId)
@@ -952,7 +952,7 @@ public sealed class PaymentVoucherDialog : Window
     private readonly DataGrid _allocGrid = new() { AutoGenerateColumns = false, RowHeight = 30, MinHeight = 100 };
     private readonly List<AllocationLineVm> _allocVms = new();
 
-    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E)) };
+    private readonly TextBlock _totalSummary = new() { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
 
     private List<PaymentOperationType> _paymentTypes = new();
     private List<TreasuryAccount> _allAccounts = new();
@@ -981,7 +981,7 @@ public sealed class PaymentVoucherDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         LoadLookups();
         BuildUi();
@@ -1353,7 +1353,7 @@ public sealed class PaymentVoucherDialog : Window
         if (_primaryAccountBox.SelectedItem is not VoucherComboOption<TreasuryAccount> acc) { _liveBalanceText.Text = ""; return; }
         var bal = _voucherService.GetTreasuryBalance(_fiscalYearId, acc.Value.Id);
         _liveBalanceText.Text = $"موجودی قابل پرداخت: {PersianNumberHelper.FormatMoneyRial(bal)}";
-        _liveBalanceText.Foreground = bal >= 0m ? Brushes.SeaGreen : Brushes.Crimson;
+        _liveBalanceText.Foreground = bal >= 0m ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
     }
 
     private void PopulateExisting(int paymentId)
@@ -1546,12 +1546,12 @@ public sealed class VoucherDetailsDialog : Window
             sp.Children.Add(new Border
             {
                 Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xE2, 0xE2)),
-                BorderBrush = Brushes.Crimson, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 0, 10),
                 Child = new TextBlock
                 {
                     Text = $"این رسید ابطال شده است. علت: {(isRec ? receiptDetails!.Receipt.CancelReason : paymentDetails!.Payment.CancelReason) ?? "—"}",
-                    Foreground = Brushes.Crimson, FontWeight = FontWeights.Bold,
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontWeight = FontWeights.Bold,
                 }
             });
         }
@@ -1561,7 +1561,7 @@ public sealed class VoucherDetailsDialog : Window
         {
             Text = isRec ? $"رسید دریافت شماره {receiptDetails!.Receipt.ReceiptNumber} — {receiptDetails.OperationTypeTitle}"
                          : $"رسید پرداخت شماره {paymentDetails!.Payment.PaymentNumber} — {paymentDetails.OperationTypeTitle}",
-            FontSize = 15, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+            FontSize = 15, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
             Margin = new Thickness(0, 0, 0, 8),
         });
 
@@ -1571,7 +1571,7 @@ public sealed class VoucherDetailsDialog : Window
         sp.Children.Add(new TextBlock { Text = meta, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), FontSize = 12 });
 
         var desc = isRec ? receiptDetails!.Receipt.Description : paymentDetails!.Payment.Description;
-        sp.Children.Add(new TextBlock { Text = $"شرح: {desc}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12), Foreground = Brushes.SlateGray });
+        sp.Children.Add(new TextBlock { Text = $"شرح: {desc}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12), Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)) });
 
         sp.Children.Add(new TextBlock { Text = "روش‌های ثبت‌شده:", FontWeight = FontWeights.Bold, Margin = new Thickness(0, 4, 0, 4) });
         var mGrid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 30, MaxHeight = 190 };
@@ -1655,7 +1655,7 @@ public sealed class TreasuryReportsDialog : Window
     private readonly TextBox _toBox = new() { Width = 100, TextAlignment = TextAlignment.Center, ToolTip = "1405/12/29" };
     private readonly TextBox _searchBox = new() { Width = 150, ToolTip = "نام طرف حساب" };
     private readonly DataGrid _grid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 32 };
-    private readonly TextBlock _summaryText = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E)) };
+    private readonly TextBlock _summaryText = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
 
     private TreasuryVoucherReportService.GenericReportResult? _current;
 
@@ -1674,7 +1674,7 @@ public sealed class TreasuryReportsDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var reports = new (int Id, string Title)[]
         {

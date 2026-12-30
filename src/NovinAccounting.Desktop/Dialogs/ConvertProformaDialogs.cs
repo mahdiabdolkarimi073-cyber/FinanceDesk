@@ -49,7 +49,7 @@ public sealed class ConvertSalesProformaDialog : Window
         Padding = new Thickness(10, 5, 10, 5),
         Margin = new Thickness(0, 0, 10, 0),
     };
-    private readonly TextBlock _validationText = new() { Foreground = Brushes.DarkRed, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _validationText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, TextWrapping = TextWrapping.Wrap };
 
     public DateTime InvoiceDate { get; private set; }
     public int DefaultCashAccountId { get; private set; }
@@ -364,26 +364,26 @@ public sealed class ConvertSalesProformaDialog : Window
         _diffText.Text = $"اختلاف: {PersianNumberHelper.FormatMoneyRial(diff)}";
         if (diff == 0m)
         {
-            _statusBorder.Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xFD, 0xF5));
-            _statusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
-            _diffText.Foreground = Brushes.SeaGreen;
-            _stateText.Foreground = Brushes.SeaGreen;
+            _statusBorder.Background = new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7));
+            _statusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x86, 0xEF, 0xAC));
+            _diffText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
+            _stateText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
             _stateText.Text = "تراز کامل";
         }
         else if (diff > 0m)
         {
-            _statusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xE2));
-            _statusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x99, 0x22));
-            _diffText.Foreground = Brushes.DarkOrange;
-            _stateText.Foreground = Brushes.DarkOrange;
+            _statusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xC7));
+            _statusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+            _diffText.Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+            _stateText.Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
             _stateText.Text = "کسر تسویه";
         }
         else
         {
             _statusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xE2, 0xE2));
-            _statusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26));
-            _diffText.Foreground = Brushes.Crimson;
-            _stateText.Foreground = Brushes.Crimson;
+            _statusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+            _diffText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+            _stateText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
             _stateText.Text = "اضافه‌پرداخت";
         }
     }
@@ -528,7 +528,7 @@ public sealed class ConvertPurchaseProformaDialog : Window
     private readonly TextBox _jDayBox = new() { Width = 36, MinHeight = 30, TextAlignment = TextAlignment.Center };
     private readonly ComboBox _typeBox = new() { MinHeight = 32, ItemsSource = new[] { "نسیه", "نقدی" }, SelectedIndex = 0 };
     private readonly ComboBox _treasuryBox = new() { MinHeight = 32, DisplayMemberPath = "Name" };
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
 
     public DateTime InvoiceDate { get; private set; }
     public InvoiceType InvoiceType { get; private set; }

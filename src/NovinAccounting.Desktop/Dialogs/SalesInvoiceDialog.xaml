@@ -8,7 +8,7 @@
         ResizeMode="CanResize"
         FlowDirection="RightToLeft"
         FontFamily="{StaticResource AppFontFamily}"
-        Background="{StaticResource SurfaceBrush}">
+        Background="{StaticResource MainBackgroundBrush}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -17,7 +17,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Background="{StaticResource NavyBrush}" Padding="18,10">
+        <Border Grid.Row="0" Background="{StaticResource PrimaryNavyBrush}" Padding="22,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -31,19 +31,19 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="انبار:" FontSize="11.5" Foreground="{StaticResource SidebarTextBrush}"
                                VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <ComboBox x:Name="WarehouseBox" Width="135" MinHeight="30" Padding="5,2" Margin="0,0,10,0"
+                    <ComboBox x:Name="WarehouseBox" Width="135" MinHeight="34" Padding="8,0" Margin="0,0,10,0"
                               DisplayMemberPath="Label"/>
                     <TextBlock Text="فروشنده:" FontSize="11.5" Foreground="{StaticResource SidebarTextBrush}"
                                VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <ComboBox x:Name="SellerBox" Width="135" MinHeight="30" Padding="5,2" Margin="0,0,10,0"
+                    <ComboBox x:Name="SellerBox" Width="135" MinHeight="34" Padding="8,0" Margin="0,0,10,0"
                               DisplayMemberPath="Label"/>
                     <TextBlock Text="نوع فروش:" FontSize="11.5" Foreground="{StaticResource SidebarTextBrush}"
                                VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <ComboBox x:Name="SaleTypeBox" Width="140" MinHeight="30" Padding="5,2" Margin="0,0,10,0"
+                    <ComboBox x:Name="SaleTypeBox" Width="140" MinHeight="34" Padding="8,0" Margin="0,0,10,0"
                               SelectionChanged="OnSaleTypeSelectionChanged" DisplayMemberPath="Label"/>
                     <TextBlock Text="تاریخ (شمسی):" FontSize="11.5" Foreground="{StaticResource SidebarTextBrush}"
                                VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <TextBox x:Name="JYearBox" Width="54" MinHeight="30" Padding="4,2" TextAlignment="Center"
+                    <TextBox x:Name="JYearBox" Width="54" MinHeight="34" Padding="6,0" TextAlignment="Center"
                              TextChanged="OnInvoiceDateTextChanged"/>
                     <TextBlock Text="/" Foreground="{StaticResource SidebarMutedBrush}" VerticalAlignment="Center" Margin="2,0"/>
                     <TextBox x:Name="JMonthBox" Width="34" MinHeight="30" Padding="3,2" TextAlignment="Center"
@@ -73,25 +73,25 @@
 
                 <!-- Customer Quick Selection Card -->
                 <Border Grid.Column="0" Style="{StaticResource SurfacePanel}" Padding="12,10"
-                        BorderBrush="{StaticResource BrandBlueBrush}" BorderThickness="0,3,0,0">
+                        BorderBrush="{StaticResource PrimaryNavyBrush}" BorderThickness="1,2,1,1">
                     <StackPanel>
                         <TextBlock Text="انتخاب سریع مشتری (نام، کد یا تلفن)" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{StaticResource NavyBrush}" Margin="0,0,0,6"/>
+                                   Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,0,0,6"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="155"/>
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="CustomerSearchBox" Grid.Column="0" MinHeight="32" Padding="8,4"
+                            <TextBox x:Name="CustomerSearchBox" Grid.Column="0" MinHeight="36" Padding="10,0"
                                      ToolTip="جست‌وجوی لحظه‌ای مشتری بر اساس نام، کد یا تلفن"
                                      TextChanged="OnCustomerSearchChanged" KeyDown="OnCustomerSearchKeyDown"/>
-                            <ComboBox x:Name="CustomerBox" Grid.Column="2" MinHeight="32" Padding="6,4"
+                            <ComboBox x:Name="CustomerBox" Grid.Column="2" MinHeight="36" Padding="8,0"
                                       SelectionChanged="OnCustomerSelectionChanged">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock>
-                                            <Run Text="{Binding Code}" FontWeight="SemiBold" Foreground="{StaticResource BrandBlueBrush}"/>
+                                            <Run Text="{Binding Code}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}"/>
                                             <Run Text=" — "/>
                                             <Run Text="{Binding Name}"/>
                                         </TextBlock>
@@ -99,8 +99,8 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </Grid>
-                        <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="6" Padding="8,5" Margin="0,7,0,0">
-                            <TextBlock x:Name="CustomerInfoText" FontSize="11.5" Foreground="{StaticResource TextBrush}"
+                        <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="8" Padding="8,5" Margin="0,7,0,0">
+                            <TextBlock x:Name="CustomerInfoText" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}"
                                        Text="مشتری انتخاب نشده است." TextTrimming="CharacterEllipsis"/>
                         </Border>
                     </StackPanel>
@@ -108,7 +108,7 @@
 
                 <!-- Product / Barcode Scanner Card -->
                 <Border Grid.Column="2" Style="{StaticResource SurfacePanel}" Padding="12,10"
-                        BorderBrush="{StaticResource BrandOrangeBrush}" BorderThickness="0,3,0,0">
+                        BorderBrush="{StaticResource AccentTealBrush}" BorderThickness="1,2,1,1">
                     <StackPanel>
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
@@ -116,7 +116,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="افزودن سریع کالا / بارکدخوان (نام، کد یا بارکد)" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{StaticResource NavyBrush}"/>
+                                       Foreground="{StaticResource PrimaryNavyBrush}"/>
                             <TextBlock x:Name="ProductStatusText" Grid.Column="1" FontSize="11" Foreground="{StaticResource SuccessBrush}"/>
                         </Grid>
                         <Grid>
@@ -129,10 +129,10 @@
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="BarcodeSearchBox" Grid.Column="0" MinHeight="32" Padding="8,4"
+                            <TextBox x:Name="BarcodeSearchBox" Grid.Column="0" MinHeight="36" Padding="10,0"
                                      ToolTip="بارکد را اسکن کنید یا نام/کد کالا را تایپ کرده و Enter بزنید"
                                      TextChanged="OnProductSearchChanged" PreviewKeyDown="OnBarcodeSearchPreviewKeyDown"/>
-                            <ComboBox x:Name="ProductBox" Grid.Column="2" MinHeight="32" Padding="6,4"
+                            <ComboBox x:Name="ProductBox" Grid.Column="2" MinHeight="36" Padding="8,0"
                                       SelectionChanged="OnProductSelectionChanged">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
@@ -140,13 +140,13 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            <TextBox x:Name="QuickQtyBox" Grid.Column="4" MinHeight="32" Padding="4,4" Text="1"
+                            <TextBox x:Name="QuickQtyBox" Grid.Column="4" MinHeight="36" Padding="6,0" Text="1"
                                      TextAlignment="Center" ToolTip="تعداد افزودن سریع"
                                      PreviewKeyDown="OnBarcodeSearchPreviewKeyDown"/>
                             <Button Grid.Column="6" Content="+ افزودن" Click="OnQuickAddProduct"
-                                    MinHeight="32" Padding="14,4" FontSize="12.5"/>
+                                    MinHeight="36" Padding="16,0" FontSize="12.5"/>
                         </Grid>
-                        <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="6" Padding="8,5" Margin="0,7,0,0">
+                        <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="8" Padding="8,5" Margin="0,7,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -156,11 +156,11 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="SelectedProductStockText" Grid.Column="0" FontSize="11.5" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextBrush}" Text="موجودی: —"/>
+                                           Foreground="{StaticResource TextPrimaryBrush}" Text="موجودی: —"/>
                                 <TextBlock x:Name="SelectedProductBuyText" Grid.Column="1" FontSize="11.5"
-                                           Foreground="{StaticResource TextLightBrush}" Margin="12,0,0,0" Text="خرید: —"/>
+                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="12,0,0,0" Text="خرید: —"/>
                                 <TextBlock x:Name="SelectedProductSellText" Grid.Column="2" FontSize="11.5"
-                                           Foreground="{StaticResource BrandBlueBrush}" Margin="12,0,0,0" Text="فروش: —"/>
+                                           Foreground="{StaticResource PrimaryNavyBrush}" Margin="12,0,0,0" Text="فروش: —"/>
                                 <TextBlock x:Name="SelectedProductProfitText" Grid.Column="3" FontSize="11.5" FontWeight="SemiBold"
                                            Foreground="{StaticResource SuccessBrush}" Margin="12,0,0,0" Text="سود واحد: —"/>
                             </Grid>
@@ -178,12 +178,12 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="اقلام فاکتور (ویرایش مستقیم تعداد، قیمت و تخفیف هر ردیف)"
-                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}"/>
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}"/>
                         <TextBlock x:Name="LineCountText" Grid.Column="1" FontSize="11.5"
-                                   Foreground="{StaticResource TextLightBrush}" Text="۰ ردیف"/>
+                                   Foreground="{StaticResource TextSecondaryBrush}" Text="۰ ردیف"/>
                     </Grid>
                       <DataGrid x:Name="LinesGrid" AutoGenerateColumns="False" CanUserAddRows="False"
-                              HeadersVisibility="Column" RowHeight="44" SelectionMode="Single">
+                              HeadersVisibility="Column" RowHeight="46" SelectionMode="Single">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="36"/>
                             <DataGridTextColumn Header="کد" Binding="{Binding ProductCode}" Width="76"/>
@@ -192,11 +192,11 @@
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center" Margin="2,0">
                                             <TextBlock Text="{Binding ProductName}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
-                                            <Border Background="{StaticResource BrandOrangeSoftBrush}" BorderBrush="{StaticResource BrandOrangeBrush}"
+                                            <Border Background="{StaticResource AccentLightBrush}" BorderBrush="{StaticResource AccentTealBrush}"
                                                     BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="0,2,0,0"
                                                     HorizontalAlignment="Right" Visibility="{Binding DiscountBadgeVisibility}">
                                                 <TextBlock Text="{Binding AppliedDiscountBadge}" FontSize="10.2" FontWeight="SemiBold"
-                                                           Foreground="{StaticResource BrandOrangeDarkBrush}" TextTrimming="CharacterEllipsis"/>
+                                                           Foreground="{StaticResource AccentHoverBrush}" TextTrimming="CharacterEllipsis"/>
                                             </Border>
                                         </StackPanel>
                                     </DataTemplate>
@@ -258,7 +258,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding LineTotalDisplay}" FontWeight="Bold"
-                                                   Foreground="{StaticResource NavyBrush}" FontSize="12"/>
+                                                   Foreground="{StaticResource PrimaryNavyBrush}" FontSize="12"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -296,7 +296,7 @@
                 <Border Grid.Column="0" Style="{StaticResource SurfacePanel}" Padding="12,9">
                     <StackPanel>
                         <TextBlock Text="تخفیف کلی، مالیات و عوارض، حمل، سایر هزینه‌ها و سود" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{StaticResource NavyBrush}" Margin="0,0,0,5"/>
+                                   Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,0,0,5"/>
                         <Grid Margin="0,0,0,5">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="68"/>
@@ -308,23 +308,23 @@
                                 <ColumnDefinition Width="64"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="تخفیف کل ٪" FontSize="10.8" Foreground="{StaticResource TextLightBrush}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="InvDiscountPctBox" Text="0" MinHeight="28" Padding="4,2" TextAlignment="Center"
+                                <TextBlock Text="تخفیف کل ٪" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBox x:Name="InvDiscountPctBox" Text="0" MinHeight="34" Padding="6,0" TextAlignment="Center"
                                          TextChanged="OnInvDiscountPctChanged"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="تخفیف کل (ریال)" FontSize="10.8" Foreground="{StaticResource TextLightBrush}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="InvDiscountAmtBox" Text="0" MinHeight="28" Padding="6,2" TextAlignment="Center"
+                                <TextBlock Text="تخفیف کل (ریال)" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBox x:Name="InvDiscountAmtBox" Text="0" MinHeight="34" Padding="8,0" TextAlignment="Center"
                                          TextChanged="OnInvDiscountAmtChanged"/>
                             </StackPanel>
                             <StackPanel Grid.Column="4">
-                                <TextBlock Text="مالیات ٪" FontSize="10.8" Foreground="{StaticResource TextLightBrush}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="TaxBox" Text="0" MinHeight="28" Padding="4,2" TextAlignment="Center"
+                                <TextBlock Text="مالیات ٪" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBox x:Name="TaxBox" Text="0" MinHeight="34" Padding="6,0" TextAlignment="Center"
                                          TextChanged="OnTotalsInputChanged"/>
                             </StackPanel>
                             <StackPanel Grid.Column="6">
-                                <TextBlock Text="عوارض ٪" FontSize="10.8" Foreground="{StaticResource TextLightBrush}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="DutiesBox" Text="0" MinHeight="28" Padding="4,2" TextAlignment="Center"
+                                <TextBlock Text="عوارض ٪" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBox x:Name="DutiesBox" Text="0" MinHeight="34" Padding="6,0" TextAlignment="Center"
                                          TextChanged="OnTotalsInputChanged"/>
                             </StackPanel>
                         </Grid>
@@ -337,60 +337,60 @@
                                 <ColumnDefinition Width="1.2*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="هزینه حمل (ریال)" FontSize="10.8" Foreground="{StaticResource TextLightBrush}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="ShippingBox" Text="0" MinHeight="28" Padding="5,2" TextAlignment="Center"
+                                <TextBlock Text="هزینه حمل (ریال)" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBox x:Name="ShippingBox" Text="0" MinHeight="34" Padding="8,0" TextAlignment="Center"
                                          TextChanged="OnTotalsInputChanged"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="سایر هزینه‌ها (ریال)" FontSize="10.8" Foreground="{StaticResource TextLightBrush}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="OtherChargesBox" Text="0" MinHeight="28" Padding="5,2" TextAlignment="Center"
+                                <TextBlock Text="سایر هزینه‌ها (ریال)" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBox x:Name="OtherChargesBox" Text="0" MinHeight="34" Padding="8,0" TextAlignment="Center"
                                          TextChanged="OnTotalsInputChanged"/>
                             </StackPanel>
                             <StackPanel Grid.Column="4">
-                                <TextBlock Text="توضیحات فاکتور" FontSize="10.8" Foreground="{StaticResource TextLightBrush}" Margin="0,0,0,2"/>
-                                <TextBox x:Name="NotesBox" MinHeight="28" Padding="5,2" ToolTip="یادداشت یا شرایط تحویل"/>
+                                <TextBlock Text="توضیحات فاکتور" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2"/>
+                                <TextBox x:Name="NotesBox" MinHeight="34" Padding="8,0" ToolTip="یادداشت یا شرایط تحویل"/>
                             </StackPanel>
                         </Grid>
 
                         <UniformGrid Columns="2" Margin="0,1,0,3">
-                            <TextBlock Text="جمع ناخالص اقلام:" FontSize="11.2" Foreground="{StaticResource TextLightBrush}" Margin="0,1.5"/>
+                            <TextBlock Text="جمع ناخالص اقلام:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1.5"/>
                             <TextBlock x:Name="SumGrossText" Text="۰ ریال" FontSize="11.2" HorizontalAlignment="Left" Margin="0,1.5"/>
 
-                            <TextBlock Text="تخفیف ردیف‌ها / تخفیف کل:" FontSize="11.2" Foreground="{StaticResource TextLightBrush}" Margin="0,1.5"/>
+                            <TextBlock Text="تخفیف ردیف‌ها / تخفیف کل:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1.5"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,1.5">
                                 <TextBlock x:Name="SumLineDiscText" Text="۰" FontSize="11.2" Foreground="{StaticResource WarningBrush}"/>
-                                <TextBlock Text=" / " FontSize="11.2" Foreground="{StaticResource TextLightBrush}"/>
+                                <TextBlock Text=" / " FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 <TextBlock x:Name="SumInvDiscText" Text="۰ ریال" FontSize="11.2" Foreground="{StaticResource WarningBrush}"/>
                             </StackPanel>
 
-                            <TextBlock Text="مالیات / عوارض:" FontSize="11.2" Foreground="{StaticResource TextLightBrush}" Margin="0,1.5"/>
+                            <TextBlock Text="مالیات / عوارض:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1.5"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,1.5">
                                 <TextBlock x:Name="SumTaxText" Text="۰" FontSize="11.2"/>
-                                <TextBlock Text=" / " FontSize="11.2" Foreground="{StaticResource TextLightBrush}"/>
+                                <TextBlock Text=" / " FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 <TextBlock x:Name="SumDutiesText" Text="۰ ریال" FontSize="11.2"/>
                             </StackPanel>
 
-                            <TextBlock Text="هزینه حمل / سایر هزینه‌ها:" FontSize="11.2" Foreground="{StaticResource TextLightBrush}" Margin="0,1.5"/>
+                            <TextBlock Text="هزینه حمل / سایر هزینه‌ها:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1.5"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,1.5">
                                 <TextBlock x:Name="SumShippingText" Text="۰" FontSize="11.2"/>
-                                <TextBlock Text=" / " FontSize="11.2" Foreground="{StaticResource TextLightBrush}"/>
+                                <TextBlock Text=" / " FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 <TextBlock x:Name="SumOtherChargesText" Text="۰ ریال" FontSize="11.2"/>
                             </StackPanel>
 
-                            <TextBlock Text="بهای تمام‌شده کل:" FontSize="11.2" Foreground="{StaticResource TextLightBrush}" Margin="0,1.5"/>
+                            <TextBlock Text="بهای تمام‌شده کل:" FontSize="11.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1.5"/>
                             <TextBlock x:Name="SumCostText" Text="۰ ریال" FontSize="11.2" HorizontalAlignment="Left" Margin="0,1.5"/>
 
-                            <TextBlock Text="سود تقریبی کل فاکتور:" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" Margin="0,2"/>
+                            <TextBlock Text="سود تقریبی کل فاکتور:" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="0,2"/>
                             <TextBlock x:Name="SumProfitText" Text="۰ ریال" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" HorizontalAlignment="Left" Margin="0,2"/>
                         </UniformGrid>
 
-                        <Border Background="{StaticResource BrandBlueSoftBrush}" BorderBrush="{StaticResource BrandBlueBrush}"
-                                BorderThickness="1" CornerRadius="7" Padding="10,6" Margin="0,3,0,0">
+                        <Border Background="{StaticResource PrimaryLightBrush}" BorderBrush="{StaticResource PrimaryNavyBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,3,0,0">
                             <Grid>
                                 <TextBlock Text="مبلغ قابل پرداخت نهایی:" FontSize="12.5" FontWeight="Bold"
-                                           Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
+                                           Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SumPayableText" Text="۰ ریال" FontSize="15.5" FontWeight="Bold"
-                                           Foreground="{StaticResource BrandBlueBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                           Foreground="{StaticResource PrimaryNavyBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                     </StackPanel>
@@ -405,18 +405,18 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="تسویه ترکیبی (نقدی، کارتخوان، حواله بانکی، چک و نسیه)" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                 <Button Content="تمام نقدی" Click="OnPresetAllCash" Style="{StaticResource SecondaryButton}"
-                                        MinHeight="25" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
+                                        MinHeight="30" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
                                 <Button Content="تمام POS" Click="OnPresetAllPos" Style="{StaticResource SecondaryButton}"
-                                        MinHeight="25" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
+                                        MinHeight="30" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
                                 <Button Content="تمام بانکی" Click="OnPresetAllBank" Style="{StaticResource SecondaryButton}"
-                                        MinHeight="25" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
+                                        MinHeight="30" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
                                 <Button Content="تمام نسیه" Click="OnPresetAllCredit" Style="{StaticResource SecondaryButton}"
-                                        MinHeight="25" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
+                                        MinHeight="30" Padding="7,2" FontSize="11" Margin="0,0,3,0"/>
                                 <Button Content="پاک" Click="OnClearSettlements" Style="{StaticResource SecondaryButton}"
-                                        MinHeight="25" Padding="7,2" FontSize="11"/>
+                                        MinHeight="30" Padding="7,2" FontSize="11"/>
                             </StackPanel>
                         </Grid>
 
@@ -430,10 +430,10 @@
                                 <ColumnDefinition Width="6"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="نقدی:" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
-                            <TextBox x:Name="CashAmountBox" Grid.Column="1" Text="0" MinHeight="28" Padding="5,2"
+                            <TextBlock Text="نقدی:" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
+                            <TextBox x:Name="CashAmountBox" Grid.Column="1" Text="0" MinHeight="34" Padding="8,0"
                                      TextAlignment="Center" TextChanged="OnSettlementChanged"/>
-                            <ComboBox x:Name="CashTreasuryBox" Grid.Column="3" MinHeight="28" Padding="5,2" DisplayMemberPath="Name"/>
+                            <ComboBox x:Name="CashTreasuryBox" Grid.Column="3" MinHeight="34" Padding="8,0" DisplayMemberPath="Name"/>
                             <Button Grid.Column="5" Content="مانده" Click="OnFillCashRemaining" Style="{StaticResource SecondaryButton}"
                                     MinHeight="28" Padding="9,2" FontSize="11"/>
                         </Grid>
@@ -450,11 +450,11 @@
                                 <ColumnDefinition Width="6"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="حواله بانکی:" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
-                            <TextBox x:Name="BankAmountBox" Grid.Column="1" Text="0" MinHeight="28" Padding="5,2"
+                            <TextBlock Text="حواله بانکی:" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
+                            <TextBox x:Name="BankAmountBox" Grid.Column="1" Text="0" MinHeight="34" Padding="8,0"
                                      TextAlignment="Center" TextChanged="OnSettlementChanged"/>
-                            <ComboBox x:Name="BankTreasuryBox" Grid.Column="3" MinHeight="28" Padding="5,2" DisplayMemberPath="Name"/>
-                            <TextBox x:Name="BankRefBox" Grid.Column="5" MinHeight="28" Padding="5,2"
+                            <ComboBox x:Name="BankTreasuryBox" Grid.Column="3" MinHeight="34" Padding="8,0" DisplayMemberPath="Name"/>
+                            <TextBox x:Name="BankRefBox" Grid.Column="5" MinHeight="34" Padding="8,0"
                                      ToolTip="شماره پیگیری / مرجع حواله بانکی (اختیاری)"/>
                             <Button Grid.Column="7" Content="مانده" Click="OnFillBankRemaining" Style="{StaticResource SecondaryButton}"
                                     MinHeight="28" Padding="9,2" FontSize="11"/>
@@ -473,11 +473,11 @@
                                     <ColumnDefinition Width="6"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="کارتخوان:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
-                                <TextBox x:Name="PosAmountBox" Grid.Column="1" Text="0" MinHeight="30" Padding="6,2"
+                                <TextBlock Text="کارتخوان:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
+                                <TextBox x:Name="PosAmountBox" Grid.Column="1" Text="0" MinHeight="34" Padding="8,0"
                                          TextAlignment="Center" TextChanged="OnSettlementChanged"/>
-                                <ComboBox x:Name="PosTreasuryBox" Grid.Column="3" MinHeight="30" Padding="6,2" DisplayMemberPath="Name"/>
-                                <TextBox x:Name="PosRefBox" Grid.Column="5" MinHeight="30" Padding="6,2"
+                                <ComboBox x:Name="PosTreasuryBox" Grid.Column="3" MinHeight="34" Padding="8,0" DisplayMemberPath="Name"/>
+                                <TextBox x:Name="PosRefBox" Grid.Column="5" MinHeight="34" Padding="8,0"
                                          ToolTip="شماره پیگیری تراکنش کارتخوان (اختیاری)"/>
                                 <Button Grid.Column="7" Content="مانده" Click="OnFillPosRemaining" Style="{StaticResource SecondaryButton}"
                                         MinHeight="30" Padding="10,2" FontSize="11.5"/>
@@ -489,15 +489,15 @@
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="دستگاه POS:" FontSize="11.5" Foreground="{StaticResource TextLightBrush}" VerticalAlignment="Center"/>
-                                <ComboBox x:Name="PosTerminalBox" Grid.Column="1" MinHeight="28" Padding="6,2"
+                                <TextBlock Text="دستگاه POS:" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="PosTerminalBox" Grid.Column="1" MinHeight="34" Padding="8,0"
                                           DisplayMemberPath="Name" SelectionChanged="OnPosTerminalSelectionChanged"/>
-                                <TextBlock x:Name="PosStatusHintText" Grid.Column="3" FontSize="11" Foreground="{StaticResource TextLightBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="PosStatusHintText" Grid.Column="3" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
                         </StackPanel>
 
                         <!-- Check Section -->
-                        <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="6" Padding="8,6" Margin="0,4">
+                        <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="8" Padding="8,6" Margin="0,4">
                             <StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -512,10 +512,10 @@
                                         <ColumnDefinition Width="5"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="چک:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="CheckAmountBox" Grid.Column="1" MinHeight="28" Padding="4,2" TextAlignment="Center" ToolTip="مبلغ چک"/>
-                                    <TextBox x:Name="CheckNumberBox" Grid.Column="3" MinHeight="28" Padding="4,2" TextAlignment="Center" ToolTip="شماره چک"/>
-                                    <TextBox x:Name="CheckBankBox" Grid.Column="5" MinHeight="28" Padding="4,2" ToolTip="نام بانک"/>
+                                    <TextBlock Text="چک:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="CheckAmountBox" Grid.Column="1" MinHeight="34" Padding="6,0" TextAlignment="Center" ToolTip="مبلغ چک"/>
+                                    <TextBox x:Name="CheckNumberBox" Grid.Column="3" MinHeight="34" Padding="6,0" TextAlignment="Center" ToolTip="شماره چک"/>
+                                    <TextBox x:Name="CheckBankBox" Grid.Column="5" MinHeight="34" Padding="6,0" ToolTip="نام بانک"/>
                                     <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBox x:Name="CheckJYearBox" Width="46" MinHeight="28" Padding="2" TextAlignment="Center" ToolTip="سال سررسید"/>
                                         <TextBlock Text="/" VerticalAlignment="Center" Margin="2,0"/>
@@ -530,7 +530,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                                                    CornerRadius="5" Padding="6,3" Margin="0,2">
+                                                    CornerRadius="6" Padding="6,3" Margin="0,2">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
@@ -556,20 +556,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="نسیه:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
-                            <TextBox x:Name="CreditAmountBox" Grid.Column="1" Text="0" MinHeight="30" Padding="6,2"
+                            <TextBlock Text="نسیه:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}" VerticalAlignment="Center"/>
+                            <TextBox x:Name="CreditAmountBox" Grid.Column="1" Text="0" MinHeight="34" Padding="8,0"
                                      TextAlignment="Center" TextChanged="OnSettlementChanged"/>
                             <Button Grid.Column="3" Content="مانده" Click="OnFillCreditRemaining" Style="{StaticResource SecondaryButton}"
                                     MinHeight="30" Padding="10,2" FontSize="11.5"/>
                             <TextBlock x:Name="NewCustomerBalanceText" Grid.Column="4" FontSize="11.5"
-                                       Foreground="{StaticResource TextLightBrush}" HorizontalAlignment="Left"
+                                       Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Left"
                                        VerticalAlignment="Center" Margin="8,0,0,0" Text="مانده جدید مشتری: —"/>
                         </Grid>
 
                         <!-- Settlement Status Bar -->
                         <Border x:Name="SettlementStatusBorder" Background="{StaticResource SurfaceAltBrush}"
-                                BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1"
-                                CornerRadius="7" Padding="10,6" Margin="0,6,0,0">
+                                BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                CornerRadius="8" Padding="10,6" Margin="0,6,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -587,16 +587,16 @@
         </Grid>
 
         <!-- Footer Bar -->
-        <Border Grid.Row="2" Background="{StaticResource WhiteBrush}" BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="0,1,0,0" Padding="18,10">
+        <Border Grid.Row="2" Background="{StaticResource ContentBackgroundBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="22,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border x:Name="ValidationBanner" Visibility="Collapsed" Background="#FEE2E2" BorderBrush="#FCA5A5"
-                        BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="ValidationText" Foreground="{StaticResource DangerDarkBrush}" FontSize="12" TextWrapping="Wrap"/>
+                <Border x:Name="ValidationBanner" Visibility="Collapsed" Background="{StaticResource ErrorBgBrush}" BorderBrush="{StaticResource ErrorBorderBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="ValidationText" Foreground="{StaticResource ErrorDarkBrush}" FontSize="12" TextWrapping="Wrap"/>
                 </Border>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="SaveButton" Content="ثبت نهایی فاکتور" Click="OnSave" MinWidth="140" Margin="0,0,8,0"/>

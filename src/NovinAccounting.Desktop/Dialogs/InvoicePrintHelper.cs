@@ -287,7 +287,7 @@ public static class InvoicePrintHelper
             Text = titleText,
             FontSize = 14,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
@@ -366,12 +366,12 @@ public static class InvoicePrintHelper
 
     private static FlowDocument BuildSheetDocument(InvoicePrintModel model, bool isA5)
     {
-        var navy = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E));
-        var blue = new SolidColorBrush(Color.FromRgb(0x1D, 0x4E, 0xD8));
-        var orange = new SolidColorBrush(Color.FromRgb(0xF5, 0x99, 0x22));
+        var navy = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A));
+        var blue = new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1));
+        var orange = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
         var borderBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
-        var softBg = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
-        var headerBg = new SolidColorBrush(Color.FromRgb(0xEF, 0xF6, 0xFF));
+        var softBg = new SolidColorBrush(Color.FromRgb(0xF3, 0xF6, 0xFA));
+        var headerBg = new SolidColorBrush(Color.FromRgb(0xE0, 0xF2, 0xFE));
         var muted = new SolidColorBrush(Color.FromRgb(0x47, 0x55, 0x69));
 
         var baseFont = isA5 ? 9.3 : 11.2;
@@ -383,7 +383,7 @@ public static class InvoicePrintHelper
             FlowDirection = FlowDirection.RightToLeft,
             FontFamily = ResolveFont(),
             FontSize = baseFont,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x18, 0x25, 0x38)),
             PagePadding = pad,
             Background = Brushes.White,
             ColumnWidth = colWidth,
@@ -466,7 +466,7 @@ public static class InvoicePrintHelper
             var bannerBg = model.Status == InvoiceStatus.Cancelled
                 ? Color.FromRgb(0xFE, 0xE2, 0xE2)
                 : Color.FromRgb(0xFE, 0xF3, 0xC7);
-            var bannerFg = model.Status == InvoiceStatus.Cancelled ? Brushes.Crimson : Brushes.DarkOrange;
+            var bannerFg = model.Status == InvoiceStatus.Cancelled ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
             var msg = $"وضعیت فاکتور: {SalesInvoiceSummary.InvoiceStatusLabel(model.Status)}";
             if (!string.IsNullOrWhiteSpace(model.CancelReason))
                 msg += $" — علت ابطال: {model.CancelReason}";
@@ -590,8 +590,8 @@ public static class InvoicePrintHelper
         if (model.Status == InvoiceStatus.Confirmed)
         {
             settStack.Children.Add(new Border { Height = 1, Background = borderBrush, Margin = new Thickness(0, 6, 0, 5) });
-            AddKv(settStack, "دریافتی / پرداختی:", PersianNumberHelper.FormatMoneyRial(model.PaidAmount), muted, Brushes.SeaGreen, baseFont - 0.4);
-            AddKv(settStack, "مانده فاکتور:", PersianNumberHelper.FormatMoneyRial(model.RemainingAmount), muted, model.RemainingAmount > 0m ? Brushes.Crimson : Brushes.SeaGreen, baseFont - 0.4);
+            AddKv(settStack, "دریافتی / پرداختی:", PersianNumberHelper.FormatMoneyRial(model.PaidAmount), muted, new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)), baseFont - 0.4);
+            AddKv(settStack, "مانده فاکتور:", PersianNumberHelper.FormatMoneyRial(model.RemainingAmount), muted, model.RemainingAmount > 0m ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)), baseFont - 0.4);
         }
         if (!string.IsNullOrWhiteSpace(model.Notes))
         {
@@ -606,9 +606,9 @@ public static class InvoicePrintHelper
         var sumStack = new StackPanel();
         AddSummaryRow(sumStack, "جمع ناخالص اقلام:", PersianNumberHelper.FormatMoneyRial(model.GrossSubTotal), muted, navy, baseFont - 0.3);
         if (model.LineDiscountsTotal > 0m)
-            AddSummaryRow(sumStack, "تخفیف ردیف‌ها:", PersianNumberHelper.FormatMoneyRial(model.LineDiscountsTotal), muted, Brushes.DarkOrange, baseFont - 0.3);
+            AddSummaryRow(sumStack, "تخفیف ردیف‌ها:", PersianNumberHelper.FormatMoneyRial(model.LineDiscountsTotal), muted, new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)), baseFont - 0.3);
         if (model.InvoiceDiscount > 0m)
-            AddSummaryRow(sumStack, $"تخفیف کل فاکتور{(model.InvoiceDiscountPercent > 0m ? $" ({PersianNumberHelper.ToPersianDigits(model.InvoiceDiscountPercent.ToString("0.##"))}٪)" : "")}:", PersianNumberHelper.FormatMoneyRial(model.InvoiceDiscount), muted, Brushes.DarkOrange, baseFont - 0.3);
+            AddSummaryRow(sumStack, $"تخفیف کل فاکتور{(model.InvoiceDiscountPercent > 0m ? $" ({PersianNumberHelper.ToPersianDigits(model.InvoiceDiscountPercent.ToString("0.##"))}٪)" : "")}:", PersianNumberHelper.FormatMoneyRial(model.InvoiceDiscount), muted, new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)), baseFont - 0.3);
         if (model.TaxAmount > 0m)
             AddSummaryRow(sumStack, $"مالیات بر ارزش افزوده ({PersianNumberHelper.ToPersianDigits(model.TaxRate.ToString("0.##"))}٪):", PersianNumberHelper.FormatMoneyRial(model.TaxAmount), muted, navy, baseFont - 0.3);
         if (model.DutiesAmount > 0m)
@@ -650,7 +650,7 @@ public static class InvoicePrintHelper
 
     private static FlowDocument BuildThermalReceiptDocument(InvoicePrintModel model)
     {
-        var dark = new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x2A));
+        var dark = new SolidColorBrush(Color.FromRgb(0x18, 0x25, 0x38));
         var muted = new SolidColorBrush(Color.FromRgb(0x47, 0x55, 0x69));
         var lineBrush = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
 
@@ -687,7 +687,7 @@ public static class InvoicePrintHelper
             Margin = new Thickness(0, 4, 0, 2),
         });
         if (model.Status != InvoiceStatus.Confirmed)
-            stack.Children.Add(new TextBlock { Text = $"*** {SalesInvoiceSummary.InvoiceStatusLabel(model.Status)} ***", FontSize = 9, FontWeight = FontWeights.Bold, Foreground = Brushes.Crimson, HorizontalAlignment = HorizontalAlignment.Center });
+            stack.Children.Add(new TextBlock { Text = $"*** {SalesInvoiceSummary.InvoiceStatusLabel(model.Status)} ***", FontSize = 9, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), HorizontalAlignment = HorizontalAlignment.Center });
 
         stack.Children.Add(ReceiptDivider(lineBrush));
         AddSummaryRow(stack, "تاریخ:", FormatJalali(model.Date), muted, dark, 8.6);
@@ -736,7 +736,7 @@ public static class InvoicePrintHelper
         foreach (var s in model.Settlements)
             AddSummaryRow(stack, s.MethodLabel + ":", PersianNumberHelper.FormatMoneyRial(s.Amount), muted, dark, 8.5);
         if (model.Status == InvoiceStatus.Confirmed && model.RemainingAmount > 0m)
-            AddSummaryRow(stack, "مانده حساب:", PersianNumberHelper.FormatMoneyRial(model.RemainingAmount), dark, Brushes.Crimson, 8.8, bold: true);
+            AddSummaryRow(stack, "مانده حساب:", PersianNumberHelper.FormatMoneyRial(model.RemainingAmount), dark, new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), 8.8, bold: true);
 
         if (!string.IsNullOrWhiteSpace(model.Notes))
         {
@@ -779,7 +779,7 @@ public static class InvoicePrintHelper
             TextAlignment = isHeader ? TextAlignment.Center : alignment,
             FontWeight = isHeader || bold ? FontWeights.Bold : FontWeights.Normal,
             FontSize = fontSize,
-            Foreground = foreground ?? new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
+            Foreground = foreground ?? new SolidColorBrush(Color.FromRgb(0x18, 0x25, 0x38)),
         };
         return new TableCell(p)
         {

@@ -31,14 +31,14 @@ public sealed class PosTerminalRowVm
     public string StatusLabel => Row.StatusLabel;
     public Brush StatusBrush => Row.Terminal.LastConnectionStatus switch
     {
-        PosConnectionStatus.Connected => Brushes.SeaGreen,
-        PosConnectionStatus.SdkRequired => Brushes.DarkOrange,
-        PosConnectionStatus.Disconnected or PosConnectionStatus.Error => Brushes.Crimson,
-        _ => Brushes.SlateGray,
+        PosConnectionStatus.Connected => new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)),
+        PosConnectionStatus.SdkRequired => new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
+        PosConnectionStatus.Disconnected or PosConnectionStatus.Error => new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)),
+        _ => new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)),
     };
     public string DefaultLabel => Row.Terminal.IsDefault ? "پیش‌فرض" : "—";
     public string ActiveLabel => Row.Terminal.IsActive ? "فعال" : "غیرفعال";
-    public Brush ActiveBrush => Row.Terminal.IsActive ? Brushes.SeaGreen : Brushes.SlateGray;
+    public Brush ActiveBrush => Row.Terminal.IsActive ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
     public string TransactionCountText => PersianNumberHelper.ToPersianDigits(Row.TransactionCount.ToString("N0"));
     public string SucceededTotalText => PersianNumberHelper.FormatMoneyRial(Row.SucceededTotal);
 }
@@ -72,10 +72,10 @@ public sealed class PosTransactionRowVm
     public PosTransactionStatus Status => Row.Transaction.Status;
     public Brush StatusBrush => Row.Transaction.Status switch
     {
-        PosTransactionStatus.Succeeded => Brushes.SeaGreen,
-        PosTransactionStatus.Failed or PosTransactionStatus.Cancelled => Brushes.Crimson,
-        PosTransactionStatus.Unknown => Brushes.DarkOrange,
-        _ => Brushes.SteelBlue,
+        PosTransactionStatus.Succeeded => new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)),
+        PosTransactionStatus.Failed or PosTransactionStatus.Cancelled => new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)),
+        PosTransactionStatus.Unknown => new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
+        _ => new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1)),
     };
     public string MessageText => string.IsNullOrWhiteSpace(Row.Transaction.ResponseMessage) ? "—" : Row.Transaction.ResponseMessage;
 }
@@ -88,7 +88,7 @@ public sealed class PosTerminalsManageDialog : Window
     private readonly string _dbPath;
     private readonly PosTerminalService _terminalService;
     private readonly DataGrid _grid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 36 };
-    private readonly TextBlock _hintText = new() { FontSize = 12, Foreground = Brushes.SlateGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+    private readonly TextBlock _hintText = new() { FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
     private List<PosTerminalRowVm> _rows = new();
 
     public bool HasChanges { get; private set; }
@@ -106,7 +106,7 @@ public sealed class PosTerminalsManageDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var root = new Grid { Margin = new Thickness(14) };
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -173,7 +173,7 @@ public sealed class PosTerminalsManageDialog : Window
         pspGrid.Children.Add(new TextBlock
         {
             Text = "NovinBin هیچ تراکنش کارتخوانی را شبیه‌سازی نمی‌کند. برای اتصال مستقیم، از سرویس واسط محلی HTTP/JSON یا SDK رسمی هر شرکت PSP استفاده کنید.",
-            Foreground = new SolidColorBrush(Color.FromRgb(0x92, 0x40, 0x0E)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
             Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xC7)),
             Padding = new Thickness(12, 8, 12, 8),
             Margin = new Thickness(0, 0, 0, 10),
@@ -390,7 +390,7 @@ public sealed class PosTerminalEditDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var root = new Grid { Margin = new Thickness(16) };
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -402,7 +402,7 @@ public sealed class PosTerminalEditDialog : Window
         var noticeBorder = new Border
         {
             Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xC7)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x99, 0x22)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(10, 7, 10, 7),
@@ -634,7 +634,7 @@ public sealed class PosPaymentProgressDialog : Window
     private readonly TextBlock _statusTitle = new() { FontSize = 15, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center };
     private readonly TextBlock _statusDetail = new() { FontSize = 12.5, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
     private readonly ProgressBar _progress = new() { IsIndeterminate = true, Height = 6, Margin = new Thickness(0, 8, 0, 0) };
-    private readonly TextBlock _metaText = new() { FontSize = 12, Foreground = Brushes.SlateGray, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+    private readonly TextBlock _metaText = new() { FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
     private readonly Button _btnStart = new() { Content = "ارسال مبلغ به کارتخوان", MinWidth = 160, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _btnInquire = new() { Content = "استعلام نتیجه تراکنش", MinWidth = 155, Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
     private readonly Button _btnRetry = new() { Content = "تلاش مجدد", MinWidth = 110, Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
@@ -679,14 +679,14 @@ public sealed class PosPaymentProgressDialog : Window
             Text = $"مبلغ ارسالی به کارتخوان: {PersianNumberHelper.FormatMoneyRial(_amount)}",
             FontSize = 18,
             FontWeight = FontWeights.Bold,
-            Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E)),
+            Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)),
             TextAlignment = TextAlignment.Center,
         });
         header.Children.Add(new TextBlock
         {
             Text = $"دستگاه: {_terminal.Name} ({PosHelper.PspLabel(_terminal.PspType)}) | ترمینال: {_terminal.TerminalId}\nحساب متصل: {_terminal.TreasuryAccount?.Name ?? "—"}",
             FontSize = 12,
-            Foreground = Brushes.SlateGray,
+            Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)),
             TextAlignment = TextAlignment.Center,
             Margin = new Thickness(0, 6, 0, 0),
         });
@@ -857,10 +857,10 @@ public sealed class PosPaymentProgressDialog : Window
     {
         var (bg, border, fg) = status switch
         {
-            PosTransactionStatus.Succeeded => (Color.FromRgb(0xEC, 0xFD, 0xF5), Color.FromRgb(0x10, 0xB9, 0x81), Color.FromRgb(0x04, 0x78, 0x57)),
-            PosTransactionStatus.Failed or PosTransactionStatus.Cancelled => (Color.FromRgb(0xFE, 0xE2, 0xE2), Color.FromRgb(0xDC, 0x26, 0x26), Color.FromRgb(0x99, 0x1B, 0x1B)),
-            PosTransactionStatus.Unknown => (Color.FromRgb(0xFE, 0xF3, 0xC7), Color.FromRgb(0xF5, 0x99, 0x22), Color.FromRgb(0x92, 0x40, 0x0E)),
-            _ => (Color.FromRgb(0xEF, 0xF6, 0xFF), Color.FromRgb(0x3B, 0x82, 0xF6), Color.FromRgb(0x1E, 0x40, 0xAF)),
+            PosTransactionStatus.Succeeded => (Color.FromRgb(0xDC, 0xFC, 0xE7), Color.FromRgb(0x86, 0xEF, 0xAC), Color.FromRgb(0x15, 0x80, 0x3D)),
+            PosTransactionStatus.Failed or PosTransactionStatus.Cancelled => (Color.FromRgb(0xFE, 0xE2, 0xE2), Color.FromRgb(0xB9, 0x1C, 0x1C), Color.FromRgb(0xB9, 0x1C, 0x1C)),
+            PosTransactionStatus.Unknown => (Color.FromRgb(0xFE, 0xF3, 0xC7), Color.FromRgb(0xB4, 0x53, 0x09), Color.FromRgb(0xB4, 0x53, 0x09)),
+            _ => (Color.FromRgb(0xE0, 0xF2, 0xFE), Color.FromRgb(0x7D, 0xD3, 0xFC), Color.FromRgb(0x03, 0x69, 0xA1)),
         };
 
         _statusBanner.Background = new SolidColorBrush(bg);
@@ -904,7 +904,7 @@ public sealed class PosUnlinkedRecoveryDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var root = new Grid { Margin = new Thickness(14) };
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -924,7 +924,7 @@ public sealed class PosUnlinkedRecoveryDialog : Window
         bar1.Children.Add(new TextBlock
         {
             Text = "اگر پس از پرداخت موفق کارتخوان، ذخیره فاکتور متوقف شده باشد، می‌توانید اینجا سند و رسید بانکی آن را ثبت کنید.",
-            Foreground = Brushes.SlateGray,
+            Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)),
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = 11.5,
         });
@@ -954,7 +954,7 @@ public sealed class PosUnlinkedRecoveryDialog : Window
         bar2.Children.Add(new TextBlock
         {
             Text = "هرگز قطع ارتباط یا Timeout را به‌معنای ناموفق فرض نکنید؛ ابتدا استعلام بگیرید.",
-            Foreground = new SolidColorBrush(Color.FromRgb(0x92, 0x40, 0x0E)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = 11.5,
         });
@@ -1106,7 +1106,7 @@ public sealed class PosReportsDialog : Window
     private readonly DataGrid _byBankGrid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 34 };
     private readonly DataGrid _dailyGrid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 34 };
     private readonly DataGrid _monthlyGrid = new() { AutoGenerateColumns = false, IsReadOnly = true, RowHeight = 34 };
-    private readonly TextBlock _summaryBar = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E)) };
+    private readonly TextBlock _summaryBar = new() { FontWeight = FontWeights.SemiBold, Foreground = BankUiUtil.TryBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)) };
     private readonly TabControl _tabs = new();
 
     private List<PosTransactionRowVm> _currentTxns = new();
@@ -1127,7 +1127,7 @@ public sealed class PosReportsDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = BankUiUtil.ResolveFont();
-        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = BankUiUtil.TryBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var root = new Grid { Margin = new Thickness(14) };
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -1218,7 +1218,7 @@ public sealed class PosReportsDialog : Window
         return g;
     }
 
-    private static TextBlock Lbl(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 4), FontSize = 12, Foreground = Brushes.SlateGray };
+    private static TextBlock Lbl(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 4), FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)) };
     private static FrameworkElement M(FrameworkElement el) { el.Margin = new Thickness(0, 0, 8, 4); return el; }
 
     private void SetupGrids()

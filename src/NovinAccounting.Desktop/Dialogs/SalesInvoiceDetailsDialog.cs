@@ -27,7 +27,7 @@ public sealed class SalesInvoiceDetailsDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FlowDirection = FlowDirection.RightToLeft;
         FontFamily = ResolveFont();
-        Background = ResBrush("SurfaceBrush", Color.FromRgb(0xF8, 0xFA, 0xFC));
+        Background = ResBrush("SurfaceBrush", Color.FromRgb(0xF3, 0xF6, 0xFA));
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -37,7 +37,7 @@ public sealed class SalesInvoiceDetailsDialog : Window
         // Header
         var header = new Border
         {
-            Background = ResBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E)),
+            Background = ResBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)),
             Padding = new Thickness(20, 14, 20, 14),
         };
         var headerStack = new StackPanel();
@@ -259,13 +259,13 @@ public sealed class SalesInvoiceDetailsDialog : Window
         for (int i = 0; i < 6; i++)
             totalsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var navy = ResBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E));
+        var navy = ResBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A));
         AddMetric(totalsGrid, 0, "جمع کل فاکتور", PersianNumberHelper.FormatMoneyRial(inv.Total), navy);
-        AddMetric(totalsGrid, 1, "مجموع تخفیف", PersianNumberHelper.FormatMoneyRial(inv.TotalDiscount), Brushes.DarkOrange);
+        AddMetric(totalsGrid, 1, "مجموع تخفیف", PersianNumberHelper.FormatMoneyRial(inv.TotalDiscount), new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)));
         AddMetric(totalsGrid, 2, "مالیات و عوارض", PersianNumberHelper.FormatMoneyRial(inv.TaxAmount + inv.DutiesAmount), navy);
         AddMetric(totalsGrid, 3, "حمل و سایر هزینه‌ها", PersianNumberHelper.FormatMoneyRial(inv.ShippingCost + inv.OtherCharges), navy);
-        AddMetric(totalsGrid, 4, "دریافتی / مانده", $"{PersianNumberHelper.FormatMoney(summary.PaidAmount)} / {PersianNumberHelper.FormatMoney(summary.RemainingAmount)}", summary.RemainingAmount > 0m ? Brushes.Crimson : Brushes.SeaGreen);
-        AddMetric(totalsGrid, 5, "سود واقعی / تقریبی", PersianNumberHelper.FormatMoneyRial(summary.EstimatedProfit), summary.EstimatedProfit >= 0m ? Brushes.SeaGreen : Brushes.Crimson);
+        AddMetric(totalsGrid, 4, "دریافتی / مانده", $"{PersianNumberHelper.FormatMoney(summary.PaidAmount)} / {PersianNumberHelper.FormatMoney(summary.RemainingAmount)}", summary.RemainingAmount > 0m ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)));
+        AddMetric(totalsGrid, 5, "سود واقعی / تقریبی", PersianNumberHelper.FormatMoneyRial(summary.EstimatedProfit), summary.EstimatedProfit >= 0m ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)));
         stack.Children.Add(totalsGrid);
 
         if (!string.IsNullOrWhiteSpace(inv.Notes) || !string.IsNullOrWhiteSpace(inv.CancelReason))
@@ -278,7 +278,7 @@ public sealed class SalesInvoiceDetailsDialog : Window
             {
                 Text = noteText,
                 FontSize = 11.5,
-                Foreground = !string.IsNullOrWhiteSpace(inv.CancelReason) ? Brushes.Crimson : Brushes.SlateGray,
+                Foreground = !string.IsNullOrWhiteSpace(inv.CancelReason) ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)),
                 Margin = new Thickness(0, 8, 0, 0),
                 TextWrapping = TextWrapping.Wrap,
             });
@@ -495,7 +495,7 @@ public sealed class SalesInvoiceDetailsDialog : Window
         Text = text,
         FontSize = 13,
         FontWeight = FontWeights.Bold,
-        Foreground = ResBrush("NavyBrush", Color.FromRgb(0x0F, 0x25, 0x4E)),
+        Foreground = ResBrush("NavyBrush", Color.FromRgb(0x14, 0x2B, 0x4A)),
         Margin = new Thickness(0, 0, 0, 6),
     };
 
@@ -503,7 +503,7 @@ public sealed class SalesInvoiceDetailsDialog : Window
     {
         Text = text,
         FontSize = 12.5,
-        Foreground = Brushes.SlateGray,
+        Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)),
         HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(20),

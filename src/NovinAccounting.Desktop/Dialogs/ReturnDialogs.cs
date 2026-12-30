@@ -380,17 +380,17 @@ internal sealed class ReturnSettlementEditor
         else if (diff == 0m)
         {
             _statusText.Text = $"جمع تسویه‌ها: {PersianNumberHelper.FormatMoneyRial(sum)} — تراز است ✓";
-            _statusText.Foreground = Brushes.SeaGreen;
+            _statusText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
         }
         else if (diff > 0m)
         {
             _statusText.Text = $"جمع تسویه‌ها: {PersianNumberHelper.FormatMoneyRial(sum)} | باقی‌مانده: {PersianNumberHelper.FormatMoneyRial(diff)}";
-            _statusText.Foreground = Brushes.DarkOrange;
+            _statusText.Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
         }
         else
         {
             _statusText.Text = $"جمع تسویه‌ها از مبلغ کل بیشتر است ({PersianNumberHelper.FormatMoneyRial(-diff)})";
-            _statusText.Foreground = Brushes.Crimson;
+            _statusText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
         }
     }
 
@@ -697,8 +697,8 @@ public sealed class SalesReturnDialog : Window
     private readonly TextBlock _sumTaxText = new();
     private readonly TextBlock _sumShipText = new();
     private readonly TextBlock _sumTotalText = new();
-    private readonly TextBlock _scrapNoticeText = new() { FontSize = 11, Foreground = Brushes.DarkOrange, Margin = new Thickness(0, 4, 0, 0) };
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    private readonly TextBlock _scrapNoticeText = new() { FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)), Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
 
     private SalesInvoiceReturnContext? _ctx;
     private bool _suppressRecalc;
@@ -1499,7 +1499,7 @@ public sealed class PurchaseReturnDialog : Window
     private readonly TextBlock _sumTaxText = new();
     private readonly TextBlock _sumShipText = new();
     private readonly TextBlock _sumTotalText = new();
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
 
     private PurchaseInvoiceReturnContext? _ctx;
     private bool _suppressRecalc;

@@ -110,15 +110,15 @@ public sealed class SalesInvoiceLineVm : INotifyPropertyChanged
     {
         get
         {
-            if (!Product.TrackInventory) return Brushes.SlateGray;
+            if (!Product.TrackInventory) return new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
             var totalRequested = Quantity + _otherLinesQtyForSameProduct;
-            if (totalRequested > Stock || Stock <= 0m) return Brushes.Crimson;
-            if (Stock <= Product.MinimumStock && Product.MinimumStock > 0m) return Brushes.DarkOrange;
-            return Brushes.SeaGreen;
+            if (totalRequested > Stock || Stock <= 0m) return new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+            if (Stock <= Product.MinimumStock && Product.MinimumStock > 0m) return new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+            return new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
         }
     }
 
-    public Brush ProfitBrush => EstimatedProfit >= 0m ? Brushes.SeaGreen : Brushes.Crimson;
+    public Brush ProfitBrush => EstimatedProfit >= 0m ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
 
     public string QuantityText
     {
@@ -769,17 +769,17 @@ public partial class SalesInvoiceDialog : Window
             ? $"موجودی: {PersianNumberHelper.FormatMoney(item.Stock)} {p.UnitName}"
             : "موجودی: نامحدود";
         SelectedProductStockText.Foreground = !p.TrackInventory
-            ? Brushes.SlateGray
+            ? new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B))
             : item.Stock <= 0m
-                ? Brushes.Crimson
+                ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C))
                 : item.Stock <= p.MinimumStock && p.MinimumStock > 0m
-                    ? Brushes.DarkOrange
-                    : Brushes.SeaGreen;
+                    ? new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09))
+                    : new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
 
         SelectedProductBuyText.Text = $"خرید: {PersianNumberHelper.FormatMoney(p.AverageCost)}";
         SelectedProductSellText.Text = $"فروش: {PersianNumberHelper.FormatMoney(unitPrice)}";
         SelectedProductProfitText.Text = $"سود واحد: {PersianNumberHelper.FormatMoney(unitProfit)}";
-        SelectedProductProfitText.Foreground = unitProfit >= 0m ? Brushes.SeaGreen : Brushes.Crimson;
+        SelectedProductProfitText.Foreground = unitProfit >= 0m ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
     }
 
     private void OnQuickAddProduct(object sender, RoutedEventArgs e)
@@ -814,7 +814,7 @@ public partial class SalesInvoiceDialog : Window
             ProductStatusText.Text = $"«{item.Product.Name}» اضافه شد";
         }
 
-        ProductStatusText.Foreground = Brushes.SeaGreen;
+        ProductStatusText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
         HideValidation();
         RecalculateAll();
     }
@@ -947,7 +947,7 @@ public partial class SalesInvoiceDialog : Window
             SumProfitText.Text = netSales > 0m
                 ? $"{PersianNumberHelper.FormatMoneyRial(profit)} ({PersianNumberHelper.ToPersianDigits(marginPct.ToString("0.#"))}٪)"
                 : PersianNumberHelper.FormatMoneyRial(profit);
-            SumProfitText.Foreground = profit >= 0m ? Brushes.SeaGreen : Brushes.Crimson;
+            SumProfitText.Foreground = profit >= 0m ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
             SumPayableText.Text = PersianNumberHelper.FormatMoneyRial(total);
 
             if (_autoFollowMode)
@@ -997,26 +997,26 @@ public partial class SalesInvoiceDialog : Window
 
         if (diff == 0m)
         {
-            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xFD, 0xF5));
-            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
-            SettlementStateText.Foreground = Brushes.SeaGreen;
-            SettlementDiffText.Foreground = Brushes.SeaGreen;
+            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7));
+            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x86, 0xEF, 0xAC));
+            SettlementStateText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
+            SettlementDiffText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
             SettlementStateText.Text = "تراز کامل";
         }
         else if (diff > 0m)
         {
-            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xE2));
-            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x99, 0x22));
-            SettlementStateText.Foreground = Brushes.DarkOrange;
-            SettlementDiffText.Foreground = Brushes.DarkOrange;
+            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xC7));
+            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+            SettlementStateText.Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+            SettlementDiffText.Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
             SettlementStateText.Text = "کسر تسویه";
         }
         else
         {
             SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xE2, 0xE2));
-            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26));
-            SettlementStateText.Foreground = Brushes.Crimson;
-            SettlementDiffText.Foreground = Brushes.Crimson;
+            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+            SettlementStateText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+            SettlementDiffText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
             SettlementStateText.Text = "اضافه‌پرداخت";
         }
 
@@ -1025,7 +1025,7 @@ public partial class SalesInvoiceDialog : Window
             var prev = _customerBalances.TryGetValue(c.Id, out var b) ? b : 0m;
             var next = prev + credit;
             NewCustomerBalanceText.Text = $"مانده جدید مشتری: {PersianNumberHelper.FormatMoneyRial(next)}";
-            NewCustomerBalanceText.Foreground = c.CreditLimit > 0m && next > c.CreditLimit ? Brushes.Crimson : Brushes.SlateGray;
+            NewCustomerBalanceText.Foreground = c.CreditLimit > 0m && next > c.CreditLimit ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
         }
         else
         {

@@ -12,7 +12,7 @@ public sealed class EditProductPricesDialog : Window
 {
     private readonly List<(int SaleTypeId, TextBox Box)> _saleTypeBoxes = new();
     private readonly TextBox _basePriceBox = new() { MinHeight = 30, TextAlignment = TextAlignment.Center };
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
 
     public decimal BaseSalesPrice { get; private set; }
     public List<(int SaleTypeId, decimal? Price)> SaleTypePrices { get; private set; } = new();
@@ -200,7 +200,7 @@ public sealed class BulkPriceChangeDialog : Window
     private readonly TextBox _valueBox = new() { MinHeight = 32, TextAlignment = TextAlignment.Center, Text = "0" };
     private readonly CheckBox _baseCheck = new() { Content = "قیمت اصلی فروش", IsChecked = false, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 3) };
     private readonly List<(SaleType Type, CheckBox Box)> _saleTypeChecks = new();
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
 
     public BulkPriceChangeRequest? ResultRequest { get; private set; }
     private readonly IReadOnlyList<int> _productIds;
@@ -419,7 +419,7 @@ public sealed class DiscountRuleDialog : Window
     private readonly CheckBox _allCustomersCheck = new() { Content = "شامل همه مشتریان", IsChecked = true, FontWeight = FontWeights.SemiBold };
     private readonly List<(Customer Customer, CheckBox Box)> _customerChecks = new();
     private readonly TextBox _notesBox = new() { MinHeight = 48, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
 
     public DiscountRuleInput? ResultInput { get; private set; }
 
@@ -507,7 +507,7 @@ public sealed class DiscountRuleDialog : Window
         var hint = new TextBlock
         {
             Text = "برای تخفیف درصدی مقدار بین ۰ تا ۱۰۰ و برای مبلغی مقدار به ریال وارد کنید.",
-            FontSize = 11, Foreground = Brushes.SlateGray, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 0, 6), TextWrapping = TextWrapping.Wrap,
+            FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 0, 6), TextWrapping = TextWrapping.Wrap,
         };
         Grid.SetColumn(hint, 3);
         vg.Children.Add(hint);
@@ -869,7 +869,7 @@ public sealed class AssignDiscountDialog : Window
     private readonly CheckBox _overrideTypesCheck = new() { Content = "محدودکردن انواع فروش مشمول برای این اختصاص", Margin = new Thickness(0, 8, 0, 4) };
     private readonly CheckBox _baseCheck = new() { Content = "قیمت اصلی فروش", IsChecked = true, Margin = new Thickness(0, 3, 12, 3) };
     private readonly List<(SaleType Type, CheckBox Box)> _saleTypeChecks = new();
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
 
     public int RuleId { get; private set; }
     public DateTime? StartDateOverride { get; private set; }

@@ -498,7 +498,7 @@ public partial class PurchaseInvoiceDialog : Window
             RenumberLines();
             ProductStatusText.Text = $"«{item.Product.Name}» اضافه شد";
         }
-        ProductStatusText.Foreground = Brushes.SeaGreen;
+        ProductStatusText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
         HideValidation();
         RecalculateAll();
     }
@@ -636,26 +636,26 @@ public partial class PurchaseInvoiceDialog : Window
 
         if (diff == 0m)
         {
-            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xFD, 0xF5));
-            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
-            SettlementStateText.Foreground = Brushes.SeaGreen;
-            SettlementDiffText.Foreground = Brushes.SeaGreen;
+            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7));
+            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x86, 0xEF, 0xAC));
+            SettlementStateText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
+            SettlementDiffText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
             SettlementStateText.Text = "تراز کامل";
         }
         else if (diff > 0m)
         {
-            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xE2));
-            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x99, 0x22));
-            SettlementStateText.Foreground = Brushes.DarkOrange;
-            SettlementDiffText.Foreground = Brushes.DarkOrange;
+            SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xC7));
+            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+            SettlementStateText.Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+            SettlementDiffText.Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
             SettlementStateText.Text = "کسر تسویه";
         }
         else
         {
             SettlementStatusBorder.Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xE2, 0xE2));
-            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26));
-            SettlementStateText.Foreground = Brushes.Crimson;
-            SettlementDiffText.Foreground = Brushes.Crimson;
+            SettlementStatusBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+            SettlementStateText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+            SettlementDiffText.Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
             SettlementStateText.Text = "اضافه‌پرداخت";
         }
 

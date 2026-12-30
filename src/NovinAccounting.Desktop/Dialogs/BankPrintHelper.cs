@@ -84,7 +84,7 @@ public static class BankPrintHelper
             Text = headerTitle,
             FontSize = 14,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A)),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
@@ -133,11 +133,11 @@ public static class BankPrintHelper
         string? partyName,
         int? docNumber)
     {
-        var navy = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E));
-        var blue = new SolidColorBrush(Color.FromRgb(0x1D, 0x4E, 0xD8));
-        var orange = new SolidColorBrush(Color.FromRgb(0xF5, 0x99, 0x22));
+        var navy = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A));
+        var blue = new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1));
+        var orange = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
         var border = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
-        var softBg = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
+        var softBg = new SolidColorBrush(Color.FromRgb(0xF3, 0xF6, 0xFA));
         var muted = new SolidColorBrush(Color.FromRgb(0x47, 0x55, 0x69));
 
         var doc = new FlowDocument
@@ -145,7 +145,7 @@ public static class BankPrintHelper
             FlowDirection = FlowDirection.RightToLeft,
             FontFamily = ResolveFont(),
             FontSize = 11.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x18, 0x25, 0x38)),
             PagePadding = new Thickness(34, 28, 34, 28),
             Background = Brushes.White,
             ColumnWidth = 740,
@@ -177,13 +177,13 @@ public static class BankPrintHelper
         AddKv(stack, "شماره سند حسابداری:", docNumber.HasValue ? PersianNumberHelper.ToPersianDigits(docNumber.Value.ToString()) : "—", muted, navy);
         AddKv(stack, "شرح:", txn.Description, muted, navy);
         if (txn.IsCancelled)
-            AddKv(stack, "وضعیت:", $"ابطال‌شده ({txn.CancelReason ?? "سند معکوس صادر شده"})", muted, Brushes.Crimson);
+            AddKv(stack, "وضعیت:", $"ابطال‌شده ({txn.CancelReason ?? "سند معکوس صادر شده"})", muted, new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)));
         box.Child = stack;
         doc.Blocks.Add(new BlockUIContainer(box));
 
         var amountBanner = new Border
         {
-            Background = new SolidColorBrush(Color.FromRgb(0xEF, 0xF6, 0xFF)),
+            Background = new SolidColorBrush(Color.FromRgb(0xE0, 0xF2, 0xFE)),
             BorderBrush = blue,
             BorderThickness = new Thickness(1.5),
             CornerRadius = new CornerRadius(8),
@@ -220,11 +220,11 @@ public static class BankPrintHelper
         IReadOnlyList<IReadOnlyList<string>> rows,
         string? footerSummary)
     {
-        var navy = new SolidColorBrush(Color.FromRgb(0x0F, 0x25, 0x4E));
-        var orange = new SolidColorBrush(Color.FromRgb(0xF5, 0x99, 0x22));
+        var navy = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x4A));
+        var orange = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
         var border = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
-        var headerBg = new SolidColorBrush(Color.FromRgb(0xEF, 0xF6, 0xFF));
-        var softBg = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
+        var headerBg = new SolidColorBrush(Color.FromRgb(0xE0, 0xF2, 0xFE));
+        var softBg = new SolidColorBrush(Color.FromRgb(0xF3, 0xF6, 0xFA));
         var muted = new SolidColorBrush(Color.FromRgb(0x47, 0x55, 0x69));
 
         var doc = new FlowDocument
@@ -232,7 +232,7 @@ public static class BankPrintHelper
             FlowDirection = FlowDirection.RightToLeft,
             FontFamily = ResolveFont(),
             FontSize = 10.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0x18, 0x25, 0x38)),
             PagePadding = new Thickness(26, 22, 26, 22),
             Background = Brushes.White,
             ColumnWidth = 820,

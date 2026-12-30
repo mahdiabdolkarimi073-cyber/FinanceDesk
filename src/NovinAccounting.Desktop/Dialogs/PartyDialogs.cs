@@ -148,7 +148,7 @@ public sealed class PartyEditorDialog : Window
 {
     private readonly int? _editingId;
     private readonly string _suggestedCode;
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, Visibility = Visibility.Collapsed };
 
     // Tab 1: Basic Info
     private readonly TextBox _codeBox = new() { MinHeight = 32, Padding = new Thickness(8, 3, 8, 3) };
@@ -1075,7 +1075,7 @@ public sealed class PartyGroupDialog : Window
     private readonly TextBox _nameBox = new() { MinHeight = 32, Padding = new Thickness(8, 3, 8, 3) };
     private readonly TextBox _descBox = new() { MinHeight = 64, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Padding = new Thickness(8, 6, 8, 6) };
     private readonly CheckBox _activeBox = new() { Content = "گروه فعال است", IsChecked = true, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) };
-    private readonly TextBlock _errText = new() { Foreground = Brushes.DarkRed, FontSize = 12, Visibility = Visibility.Collapsed };
+    private readonly TextBlock _errText = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 12, Visibility = Visibility.Collapsed };
 
     public string GroupCode { get; private set; } = "";
     public string GroupName { get; private set; } = "";

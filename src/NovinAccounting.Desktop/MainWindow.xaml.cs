@@ -52,13 +52,13 @@ public sealed class PriceListRowVm : INotifyPropertyChanged
         : "";
 
     public Brush DiscountBadgeBg => Row.HasActiveDiscount
-        ? new SolidColorBrush(Color.FromRgb(0xEC, 0xFD, 0xF5))
+        ? new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7))
         : new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9));
     public Brush DiscountBadgeBorder => Row.HasActiveDiscount
-        ? new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81))
+        ? new SolidColorBrush(Color.FromRgb(0x86, 0xEF, 0xAC))
         : new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
     public Brush DiscountBadgeFg => Row.HasActiveDiscount
-        ? new SolidColorBrush(Color.FromRgb(0x04, 0x78, 0x57))
+        ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D))
         : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
 
     private string FormatSlot(int idx) =>
@@ -110,12 +110,14 @@ public sealed class PartyListRowVm : INotifyPropertyChanged
     public string CreditText => Row.CreditBalance > 0m ? PersianNumberHelper.FormatMoney(Row.CreditBalance) : "—";
     public string BalanceText => Row.BalanceText;
     public Brush BalanceBrush => Row.NetBalance > 0m
-        ? Brushes.Crimson
+        ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C))
         : Row.NetBalance < 0m
-            ? Brushes.SeaGreen
-            : Brushes.SlateGray;
+            ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D))
+            : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
     public string StatusLabel => Row.StatusLabel;
-    public Brush StatusBrush => Row.Party.IsActive ? Brushes.SeaGreen : Brushes.SlateGray;
+    public Brush StatusBrush => Row.Party.IsActive
+        ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D))
+        : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
 
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? name = null) =>
@@ -159,10 +161,10 @@ public sealed class SalesReturnSummaryRowVm
     public string StatusLabel => Row.StatusLabel;
     public Brush StatusBrush => Row.Status switch
     {
-        ReturnStatus.Confirmed => Brushes.SeaGreen,
-        ReturnStatus.Suspended => Brushes.DarkOrange,
-        ReturnStatus.Cancelled => Brushes.Crimson,
-        _ => Brushes.SteelBlue,
+        ReturnStatus.Confirmed => new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)),
+        ReturnStatus.Suspended => new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
+        ReturnStatus.Cancelled => new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)),
+        _ => new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1)),
     };
     public string Reason => string.IsNullOrWhiteSpace(Row.Reason) ? "—" : Row.Reason;
 }
@@ -191,10 +193,10 @@ public sealed class PurchaseReturnSummaryRowVm
     public string StatusLabel => Row.StatusLabel;
     public Brush StatusBrush => Row.Status switch
     {
-        ReturnStatus.Confirmed => Brushes.SeaGreen,
-        ReturnStatus.Suspended => Brushes.DarkOrange,
-        ReturnStatus.Cancelled => Brushes.Crimson,
-        _ => Brushes.SteelBlue,
+        ReturnStatus.Confirmed => new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)),
+        ReturnStatus.Suspended => new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09)),
+        ReturnStatus.Cancelled => new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)),
+        _ => new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1)),
     };
     public string Reason => string.IsNullOrWhiteSpace(Row.Reason) ? "—" : Row.Reason;
 }
@@ -222,7 +224,7 @@ public sealed class BankAccountRowVm
     public string PendingChecksText => Row.PendingPayableChecks > 0m ? PersianNumberHelper.FormatMoney(Row.PendingPayableChecks) : "—";
     public string AvailableBalanceText => PersianNumberHelper.FormatMoney(Row.AvailableBalance);
     public string StatusLabel => Row.Account.IsActive ? "فعال" : "غیرفعال";
-    public Brush StatusBrush => Row.Account.IsActive ? Brushes.SeaGreen : Brushes.SlateGray;
+    public Brush StatusBrush => Row.Account.IsActive ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)) : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
 }
 
 public sealed class BankTxnRowVm
@@ -240,7 +242,9 @@ public sealed class BankTxnRowVm
     public string DocNumberText => Row.DocumentNumber.HasValue ? PersianNumberHelper.ToPersianDigits(Row.DocumentNumber.Value.ToString()) : "—";
     public bool IsCancelled => Row.Transaction.IsCancelled;
     public string StatusLabel => Row.Transaction.IsCancelled ? "ابطال‌شده" : "ثبت‌شده";
-    public Brush StatusBrush => Row.Transaction.IsCancelled ? Brushes.Crimson : Brushes.SeaGreen;
+    public Brush StatusBrush => Row.Transaction.IsCancelled
+        ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C))
+        : new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
     public string Description => Row.Transaction.Description;
 }
 
@@ -258,7 +262,9 @@ public sealed class PaymentTypeRowVm
     public string OriginLabel => Row.Entity.IsSystem ? "سیستمی" : "سفارشی";
     public bool IsActive => Row.Entity.IsActive;
     public string StatusLabel => Row.Entity.IsActive ? "فعال" : "غیرفعال";
-    public Brush StatusBrush => Row.Entity.IsActive ? Brushes.SeaGreen : Brushes.SlateGray;
+    public Brush StatusBrush => Row.Entity.IsActive
+        ? new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D))
+        : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
 }
 
 public sealed class ReceiptVoucherRowVm
@@ -277,7 +283,9 @@ public sealed class ReceiptVoucherRowVm
     public bool IsCancelled => Row.Receipt.IsCancelled;
     public bool IsTransferLinked => Row.IsTransferLinked;
     public string StatusLabel => Row.StatusLabel;
-    public Brush StatusBrush => Row.Receipt.IsCancelled ? Brushes.Crimson : Brushes.SeaGreen;
+    public Brush StatusBrush => Row.Receipt.IsCancelled
+        ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C))
+        : new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
     public string Description => Row.Receipt.Description;
 }
 
@@ -298,7 +306,9 @@ public sealed class PaymentVoucherRowVm
     public bool IsCancelled => Row.Payment.IsCancelled;
     public bool IsTransferLinked => Row.IsTransferLinked;
     public string StatusLabel => Row.StatusLabel;
-    public Brush StatusBrush => Row.Payment.IsCancelled ? Brushes.Crimson : Brushes.SeaGreen;
+    public Brush StatusBrush => Row.Payment.IsCancelled
+        ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C))
+        : new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
     public string Description => Row.Payment.Description;
 }
 
@@ -579,14 +589,15 @@ public partial class MainWindow : Window
     private void UpdateTopNavHighlight(TopNavSection section)
     {
         _activeTopNav = section;
-        var activeBg = (Brush)FindResource("BrandBlueBrush");
-        var inactiveFg = (Brush)FindResource("NavyBrush");
+        var activeBg = (Brush)FindResource("AccentTealBrush");
+        var inactiveFg = (Brush)FindResource("SidebarTextBrush");
 
         void StyleBtn(Button? btn, bool active)
         {
             if (btn is null) return;
             btn.Background = active ? activeBg : Brushes.Transparent;
             btn.Foreground = active ? Brushes.White : inactiveFg;
+            btn.FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium;
         }
 
         StyleBtn(TopNavPriceList, section == TopNavSection.PriceList);
@@ -875,17 +886,17 @@ public partial class MainWindow : Window
         BuildBarChart(PerformanceChartHost, new[]
         {
             ("کل فروش", data.TotalSales, (Brush)FindResource("SuccessBrush")),
-            ("بهای تمام‌شده", data.TotalPurchases, (Brush)FindResource("NavyBrush")),
-            ("هزینه‌های عملیاتی", data.OperatingExpenses, (Brush)FindResource("DangerBrush")),
-            ("سود خالص", data.NetProfit, (Brush)FindResource(data.NetProfit >= 0 ? "TurquoiseBrush" : "DangerBrush")),
+            ("بهای تمام‌شده", data.TotalPurchases, (Brush)FindResource("PrimaryNavyBrush")),
+            ("هزینه‌های عملیاتی", data.OperatingExpenses, (Brush)FindResource("ErrorBrush")),
+            ("سود خالص", data.NetProfit, (Brush)FindResource(data.NetProfit >= 0 ? "AccentTealBrush" : "ErrorBrush")),
         });
 
         BuildBarChart(LiquidityChartHost, new[]
         {
-            ("موجودی صندوق", data.CashBalance, (Brush)FindResource("TurquoiseBrush")),
+            ("موجودی صندوق", data.CashBalance, (Brush)FindResource("AccentTealBrush")),
             ("موجودی بانک", data.BankBalance, (Brush)FindResource("InfoBrush")),
             ("مطالبات", data.AccountsReceivable, (Brush)FindResource("WarningBrush")),
-            ("بدهی‌ها", data.AccountsPayable, (Brush)FindResource("DangerBrush")),
+            ("بدهی‌ها", data.AccountsPayable, (Brush)FindResource("ErrorBrush")),
         });
     }
 
@@ -898,29 +909,29 @@ public partial class MainWindow : Window
         foreach (var (label, value, brush) in items)
         {
             var ratio = (double)Math.Min(1m, Math.Abs(value) / max);
-            var row = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
+            var row = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
 
-            var header = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            var header = new Grid { Margin = new Thickness(0, 0, 0, 6) };
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var lbl = new TextBlock { Text = label, FontSize = 12, Foreground = (Brush)FindResource("TextBrush") };
+            var lbl = new TextBlock { Text = label, FontSize = 12.5, Foreground = (Brush)FindResource("TextLabelBrush") };
             var val = new TextBlock
             {
                 Text = PersianNumberHelper.FormatMoneyRial(value),
-                FontSize = 12,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)FindResource("NavyBrush"),
+                FontSize = 12.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = (Brush)FindResource("TextPrimaryBrush"),
             };
             Grid.SetColumn(lbl, 0);
             Grid.SetColumn(val, 1);
             header.Children.Add(lbl);
             header.Children.Add(val);
 
-            var track = new Grid { Height = 10 };
+            var track = new Grid { Height = 11 };
             track.Children.Add(new Border
             {
-                Background = (Brush)FindResource("SurfaceAltBrush"),
-                CornerRadius = new CornerRadius(5),
+                Background = (Brush)FindResource("DividerBrush"),
+                CornerRadius = new CornerRadius(6),
             });
 
             if (ratio > 0.005)
@@ -928,7 +939,7 @@ public partial class MainWindow : Window
                 var fillGrid = new Grid();
                 fillGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ratio, GridUnitType.Star) });
                 fillGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - ratio, GridUnitType.Star) });
-                var bar = new Border { Background = brush, CornerRadius = new CornerRadius(5) };
+                var bar = new Border { Background = brush, CornerRadius = new CornerRadius(6) };
                 Grid.SetColumn(bar, 0);
                 fillGrid.Children.Add(bar);
                 track.Children.Add(fillGrid);
