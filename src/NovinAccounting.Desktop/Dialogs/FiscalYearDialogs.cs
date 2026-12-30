@@ -607,17 +607,24 @@ public sealed class CarryForwardDialog : Window
         }
     }
 
-    private static object MapSub(List<CarryForwardSubLedgerLine> list) =>
-        list.Select(x => new
-        {
+    private sealed record SubLedgerGridRow(
+        string Kind,
+        string Code,
+        string Name,
+        string DebitText,
+        string CreditText,
+        string NetText,
+        string Note);
+
+    private static List<SubLedgerGridRow> MapSub(List<CarryForwardSubLedgerLine> list) =>
+        list.Select(x => new SubLedgerGridRow(
             x.Kind,
             x.Code,
             x.Name,
-            DebitText = PersianNumberHelper.FormatMoney(x.Debit),
-            CreditText = PersianNumberHelper.FormatMoney(x.Credit),
-            NetText = PersianNumberHelper.FormatMoney(x.NetBalance),
-            x.Note,
-        }).ToList();
+            PersianNumberHelper.FormatMoney(x.Debit),
+            PersianNumberHelper.FormatMoney(x.Credit),
+            PersianNumberHelper.FormatMoney(x.NetBalance),
+            x.Note)).ToList();
 
     private void OnCloseTempClick(object sender, RoutedEventArgs e)
     {
@@ -992,7 +999,7 @@ public sealed class MultiYearCompareDialog : Window
 
             var data = rows.Select(r =>
             {
-                var exp = new System.Dynamic.ExpandoObject() as IDictionary<string, object?>;
+                IDictionary<string, object?> exp = new System.Dynamic.ExpandoObject();
                 exp["Label"] = r.Label;
                 for (var i = 0; i < selected.Count; i++)
                 {

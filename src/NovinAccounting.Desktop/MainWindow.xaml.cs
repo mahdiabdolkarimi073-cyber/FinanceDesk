@@ -1364,7 +1364,10 @@ public partial class MainWindow : Window
     private async void OnNewDocument(object sender, RoutedEventArgs e)
     {
         if (!EnsureFiscalYearWritable("ثبت سند حسابداری جدید")) return;
-        var accounts = await Task.Run(() => _accountService.GetAll(_fiscalYear!.Id).Where(a => !a.IsGroup).ToList());
+        var activeFy = _fiscalYear;
+        if (activeFy is null) { ShowError("سال مالی فعالی انتخاب نشده است."); return; }
+        var fyId = activeFy.Id;
+        var accounts = await Task.Run(() => _accountService.GetAll(fyId).Where(a => !a.IsGroup).ToList());
         var dlg = new Dialogs.JournalEntryDialog(accounts) { Owner = this };
         if (dlg.ShowDialog() != true) return;
         try
@@ -1372,7 +1375,6 @@ public partial class MainWindow : Window
             var lines = dlg.GetLines();
             var docDate = dlg.DocumentDate;
             var desc = dlg.Description;
-            var fyId = _fiscalYear.Id;
             await Task.Run(() => _documentService.CreateManual(fyId, docDate, desc, lines));
             await LoadActivePanelAsync();
             ShowInfo("سند با موفقیت ثبت شد.");
@@ -1500,6 +1502,9 @@ public partial class MainWindow : Window
     private async void OnNewSalesInvoice(object sender, RoutedEventArgs e)
     {
         if (!EnsureFiscalYearWritable("ثبت فاکتور فروش جدید")) return;
+        var activeFy = _fiscalYear;
+        if (activeFy is null) { ShowError("سال مالی فعالی انتخاب نشده است."); return; }
+        var fyId = activeFy.Id;
         var data = await Task.Run(() =>
         {
             var customers = _customerSupplierService.GetCustomers().Where(c => c.IsActive).ToList();
@@ -1534,13 +1539,12 @@ public partial class MainWindow : Window
             data.Customers, data.Products, data.Treasury, data.StockMap, data.CustomerBalances,
             data.SaleTypes, data.SaleTypePrices, data.DiscountRules,
             data.Sellers, (cid, amt) => _partyService.CheckCustomerCreditStatus(cid, amt),
-            data.PosTerminals, App.DatabasePath, _fiscalYear.Id, App.CurrentUsername,
+            data.PosTerminals, App.DatabasePath, fyId, App.CurrentUsername,
             warehouses: data.Warehouses)
         { Owner = this };
         if (dlg.ShowDialog() != true) return;
         try
         {
-            var fyId = _fiscalYear.Id;
             var confirmImmediately = !dlg.SaveAsDraft && !dlg.SaveAsSuspended;
             await Task.Run(() => _salesService.CreateAdvanced(
                 fyId, dlg.InvoiceDate, dlg.CustomerId, dlg.CashAccountId, dlg.Items,
@@ -1879,6 +1883,9 @@ public partial class MainWindow : Window
     private async void OnNewPurchaseInvoice(object sender, RoutedEventArgs e)
     {
         if (!EnsureFiscalYearWritable("ثبت فاکتور خرید جدید")) return;
+        var activeFy = _fiscalYear;
+        if (activeFy is null) { ShowError("سال مالی فعالی انتخاب نشده است."); return; }
+        var fyId = activeFy.Id;
         var data = await Task.Run(() =>
         {
             var suppliers = _customerSupplierService.GetSuppliers().Where(s => s.IsActive).ToList();
@@ -1905,7 +1912,6 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() != true) return;
         try
         {
-            var fyId = _fiscalYear.Id;
             var confirmImmediately = !dlg.SaveAsDraft && !dlg.SaveAsSuspended;
             await Task.Run(() => _purchaseService.CreateAdvanced(
                 fyId, dlg.InvoiceDate, dlg.SupplierId, dlg.InvoiceType, dlg.CashAccountId, dlg.Items,
