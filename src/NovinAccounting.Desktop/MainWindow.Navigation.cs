@@ -11,7 +11,7 @@ public partial class MainWindow
     private FrameworkElement? _activePanel;
 
     /// <summary>
-    /// Returns all 34 main page panels hosted inside MainContentHost.
+    /// Returns all 35 main page panels hosted inside MainContentHost.
     /// Hidden panels stay alive in memory (Collapsed) so filters, drafts,
     /// selections, and scroll positions are preserved across navigation.
     /// </summary>
@@ -50,6 +50,7 @@ public partial class MainWindow
         PanelFixedAssetEntry,
         PanelFixedAssetExit,
         PanelFiscalYears,
+        PanelAiReports,
         PanelSettings,
     };
 

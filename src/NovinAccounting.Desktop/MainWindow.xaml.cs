@@ -340,6 +340,7 @@ internal enum TopNavSection
     FixedAssetEntry = 17,
     FixedAssetExit = 18,
     FiscalYears = 19,
+    AiReports = 20,
 }
 
 public partial class MainWindow : Window
@@ -455,7 +456,11 @@ public partial class MainWindow : Window
         SettingsDbPath.Text = App.DatabasePath;
 
         Loaded += OnLoaded;
-        Closed += (_, _) => _loadGate.Dispose();
+        Closed += (_, _) =>
+        {
+            try { _aiRunCts?.Cancel(); _aiRunCts?.Dispose(); } catch { }
+            _loadGate.Dispose();
+        };
         foreach (var rb in AllNavButtons())
             rb.Click += OnNavButtonClick;
     }
@@ -645,6 +650,7 @@ public partial class MainWindow : Window
         StyleBtn(TopNavFixedAssetEntry, section == TopNavSection.FixedAssetEntry);
         StyleBtn(TopNavFixedAssetExit, section == TopNavSection.FixedAssetExit);
         StyleBtn(TopNavFiscalYears, section == TopNavSection.FiscalYears);
+        UpdateAiReportsTopNavButton(section == TopNavSection.AiReports);
     }
 
     private async Task SwitchToTopNavAsync(TopNavSection section, string title, FrameworkElement panel, Func<Task> loadAction)
@@ -792,6 +798,8 @@ public partial class MainWindow : Window
             await LoadFixedAssetExitAsync();
         else if (ReferenceEquals(active, PanelFiscalYears))
             await LoadFiscalYearsPanelAsync();
+        else if (ReferenceEquals(active, PanelAiReports))
+            await LoadAiReportsPanelAsync();
         else if (ReferenceEquals(active, PanelDashboard))
             await LoadDashboardAsync(fyId);
         else if (ReferenceEquals(active, PanelDocuments))
